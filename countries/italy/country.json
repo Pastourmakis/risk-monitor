@@ -1,0 +1,43 @@
+{
+  "name": "Italy",
+  "title": "Italy risk monitor",
+  "output": "Italy_Risk_Monitor.html",
+  "geo": "IT",
+  "peers": [
+    "DE",
+    "FR",
+    "ES",
+    "EL"
+  ],
+  "benchmark": "DE",
+  "ea_geo_macro": "EA21",
+  "ea_geo_gdp": "EA20",
+  "yields_start": "2018-01",
+  "fiscal_start": "2014-Q1",
+  "gdp_start": "2019-Q1",
+  "macro_start": "2021-01",
+  "holders_start": "2015-Q1",
+  "spread_avg_key": "spread_it_20y_avg",
+  "daily": {
+    "start": "2023-11-01",
+    "bdi_cube": "BMK0200",
+    "bdi_series": "MFN_BMK.D.020.922.0.EUR.210",
+    "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
+    "index_key": "FTSEMIB.IDX"
+  },
+  "iso3": "ITA",
+  "gdp_usd": {
+    "countries": {
+      "DEU": "Germany",
+      "JPN": "Japan",
+      "GBR": "United Kingdom",
+      "FRA": "France",
+      "ITA": "Italy",
+      "CAN": "Canada",
+      "ESP": "Spain",
+      "KOR": "Korea",
+      "NLD": "Netherlands",
+      "USA": "United States"
+    }
+  }
+}

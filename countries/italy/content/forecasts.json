@@ -1,0 +1,9 @@
+[
+{"indicator":"gdp","label":"Real GDP growth, %","source":"European Commission","published":"2026-11-17","y2026":1.0,"y2027":0.7,"y2028":0.8,"url":"https://lespresso.it/c/economia/2026/11/17/stime-commissione-ue-crescita-italia-procedura-d-infrazione-dombrovskis/65955"},
+{"indicator":"gdp","label":"Real GDP growth, %","source":"OECD","published":"2026-12-04","y2026":0.8,"y2027":0.6,"y2028":null,"url":"https://www.borsaitaliana.it/borsa/notizie/teleborsa/commenti/europa-migliora-milano-azzera-le-perdite-77_2026-12-04_TLB.html?lang=it"},
+{"indicator":"deficit","label":"General government deficit, % of GDP","source":"European Commission","published":"2026-11-17","y2026":2.9,"y2027":3.5,"y2028":3.2,"url":"https://www.doppiominimo.com/previsioni-autunno-commissione-ue-italia-deficit-procedura-2027/"},
+{"indicator":"deficit","label":"General government deficit, % of GDP","source":"Government (DPFP)","published":"2026-10-02","y2026":2.9,"y2027":3.4,"y2028":3.2,"url":"https://www.doppiominimo.com/previsioni-autunno-commissione-ue-italia-deficit-procedura-2027/"},
+{"indicator":"debt","label":"Gross debt, % of GDP","source":"European Commission","published":"2026-11-17","y2026":137.9,"y2027":138.8,"y2028":138.2,"url":"https://www.doppiominimo.com/previsioni-autunno-commissione-ue-italia-deficit-procedura-2027/"},
+{"indicator":"debt","label":"Gross debt, % of GDP","source":"Government (DPFP)","published":"2026-10-02","y2026":138.1,"y2027":138.5,"y2028":137.9,"url":"https://www.doppiominimo.com/previsioni-autunno-commissione-ue-italia-deficit-procedura-2027/"},
+{"indicator":"interest","label":"Interest spending, % of GDP","source":"European Commission","published":"2026-11-17","y2026":4.2,"y2027":4.4,"y2028":4.6,"url":"https://www.assoesercenti.it/previsioni-autunno-ue-2026-deficit-italia-uscita-procedura-infrazione-2027/"}
+]

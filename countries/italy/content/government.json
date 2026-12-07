@@ -1,0 +1,29 @@
+[
+ {
+  "role": "Prime Minister",
+  "name": "Giorgia Meloni",
+  "party_id": "fdi",
+  "since": "2022-10-22",
+  "note": "Leader of Fratelli d'Italia. Heads a coalition of Fratelli d'Italia, Lega, Forza Italia and Noi Moderati.",
+  "source": "Governo italiano",
+  "url": "https://www.governo.it/it/presidente-del-consiglio"
+ },
+ {
+  "role": "Deputy Prime Minister",
+  "name": "Antonio Tajani",
+  "party_id": "fi",
+  "since": "2022-10-22",
+  "note": "Foreign Minister, leader of Forza Italia.",
+  "source": "Ministero degli Esteri",
+  "url": "https://www.esteri.it/en/?p=153923"
+ },
+ {
+  "role": "Deputy Prime Minister",
+  "name": "Matteo Salvini",
+  "party_id": "lega",
+  "since": "2022-10-22",
+  "note": "Leader of the Lega.",
+  "source": "Il Sole 24 Ore",
+  "url": "https://en.ilsole24ore.com/art/salvini-if-i-win-i-wont-be-on-my-own-zaia-will-have-a-role-to-play-AJvlmmMB"
+ }
+]

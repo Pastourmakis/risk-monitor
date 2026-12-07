@@ -1,0 +1,393 @@
+[
+ {
+  "id": "fdi",
+  "abbr": "FdI",
+  "name_it": "Fratelli d'Italia",
+  "name_en": "Brothers of Italy",
+  "leader": "Giorgia Meloni",
+  "leader_role": "President of the party, Prime Minister",
+  "coalition": "cdx",
+  "eu_group": "ECR",
+  "color": "#1f3d7a",
+  "tag": "National conservative right",
+  "bullets": [
+   "Has led the government since October 2022, stays close to NATO and backs Ukraine, and reported 2.8% of GDP for defence and security at the 2026 NATO summit.",
+   "Runs a cautious budget aimed at closing the EU excessive deficit procedure, and has started the legal path back to nuclear power.",
+   "Steered the Stabilicum electoral law with its 42% majority bonus, while its justice reform separating judges' and prosecutors' careers was rejected in the March 2026 referendum."
+  ],
+  "sources": [
+   {
+    "label": "Milano Finanza, 11 Jun 2026",
+    "url": "https://www.milanofinanza.it/news/guerra-in-ucraina-meloni-l-europa-deve-guidare-il-dialogo-con-la-russia-serve-un-rappresentante-ue-per-202606111050345737"
+   },
+   {
+    "label": "Avvenire, 15 May 2026",
+    "url": "https://www.avvenire.it/politica/nucleare-il-governo-traccia-la-rotta-ma-la-politica-e-divisa-le-nostre-interviste-a-calenda-e-bonelli_108404"
+   },
+   {
+    "label": "Il Post, 23 Mar 2026",
+    "url": "https://www.ilpost.it/2026/03/23/referendum-costituzionale-giustizia-chi-ha-vinto-no/"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "pd",
+  "abbr": "PD",
+  "name_it": "Partito Democratico",
+  "name_en": "Democratic Party",
+  "leader": "Elly Schlein",
+  "leader_role": "Secretary",
+  "coalition": "csx",
+  "eu_group": "S&D",
+  "color": "#d62728",
+  "tag": "Centre-left, social democratic",
+  "bullets": [
+   "Puts a statutory minimum wage, lower energy costs and more public health spending at the top of its programme.",
+   "Still supports military aid to Ukraine, with caveats, which is the main point of friction with the Five Star Movement.",
+   "Schlein is the party's candidate in the planned centre-left primaries and has opened to a tax on the very rich."
+  ],
+  "sources": [
+   {
+    "label": "L'Espresso, 4 Sep 2026",
+    "url": "https://lespresso.it/c/politica/2026/9/4/elly-schlein-intervista-centrosinistra-campo-largo-dichiarazioni/64425"
+   },
+   {
+    "label": "Il Sole 24 Ore, Oct 2026",
+    "url": "https://en.ilsole24ore.com/art/il-neoliberalismo-ha-fallito-schlein-punta-sinistra-l-occhio-disagio-sociale-e-giovani-piazza-AJYb36tB"
+   },
+   {
+    "label": "Avvenire, 3 Nov 2026",
+    "url": "https://www.avvenire.it/politica/ora-elly-schlein-apre-alla-patrimoniale_115203"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "m5s",
+  "abbr": "M5S",
+  "name_it": "Movimento 5 Stelle",
+  "name_en": "Five Star Movement",
+  "leader": "Giuseppe Conte",
+  "leader_role": "President",
+  "coalition": "csx",
+  "eu_group": "The Left",
+  "color": "#e6b800",
+  "tag": "Populist, left-leaning",
+  "bullets": [
+   "Opposes further arms to Ukraine, the EU rearmament plan and NATO's 5% of GDP target, and calls the stop on arms non-negotiable for the alliance.",
+   "Wants money moved from defence to health and education, and has said it is against a tax on the very rich.",
+   "Conte wants the coalition leader chosen in primaries and is Schlein's main rival for the role."
+  ],
+  "sources": [
+   {
+    "label": "Avvenire, 21 Sep 2026",
+    "url": "https://www.avvenire.it/politica/conte-avverte-il-pd-dalla-base-un-mandato-chiaro-per-cambiare-politica-estera_113283"
+   },
+   {
+    "label": "Open, 13 Oct 2026",
+    "url": "https://www.open.online/2026/10/13/conte-manovra-armi-italiani-non-mangiano-risorse-vadano-sanita-istruzione/"
+   },
+   {
+    "label": "Avvenire, 3 Nov 2026",
+    "url": "https://www.avvenire.it/politica/ora-elly-schlein-apre-alla-patrimoniale_115203"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "fi",
+  "abbr": "FI",
+  "name_it": "Forza Italia",
+  "name_en": "Forward Italy",
+  "leader": "Antonio Tajani",
+  "leader_role": "National Secretary, Deputy PM and Foreign Minister",
+  "coalition": "cdx",
+  "eu_group": "EPP",
+  "color": "#2e86de",
+  "tag": "Liberal conservative centre-right",
+  "bullets": [
+   "Its flagship is lower income tax for the middle class, and it claims the 2027 budget's extension of the 33% IRPEF rate to incomes of €55,000.",
+   "Rejects any windfall tax on banks and prefers a negotiated contribution from the financial sector.",
+   "Pro-European member of the EPP whose leader runs foreign policy as Foreign Minister."
+  ],
+  "sources": [
+   {
+    "label": "Milano Finanza, Tajani interview",
+    "url": "https://www.milanofinanza.it/news/l-utile-non-e-una-colpa-2722671"
+   },
+   {
+    "label": "Sky TG24, 16 Oct 2026",
+    "url": "https://tg24.sky.it/politica/2026/10/16/tajani-manovra-2027-intervista"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "lega",
+  "abbr": "Lega",
+  "name_it": "Lega",
+  "name_en": "League",
+  "leader": "Matteo Salvini",
+  "leader_role": "Federal Secretary, Deputy PM",
+  "coalition": "cdx",
+  "eu_group": "Patriots for Europe",
+  "color": "#2e8b57",
+  "tag": "Sovereigntist right with northern regionalist roots",
+  "bullets": [
+   "Wants retirement at 64 as a way past the Fornero pension law and a flat tax for the self-employed up to €100,000.",
+   "Proposes a contribution from the largest banks to pay for these measures, which puts it at odds with Forza Italia.",
+   "Opposes sending more money to Ukraine, and reconfirmed Salvini as leader at its October 2026 congress with 76% of the vote."
+  ],
+  "sources": [
+   {
+    "label": "Il Sole 24 Ore, Sep 2026",
+    "url": "https://en.ilsole24ore.com/art/salvini-if-i-win-i-wont-be-on-my-own-zaia-will-have-a-role-to-play-AJvlmmMB"
+   },
+   {
+    "label": "Open, 9 Sep 2026",
+    "url": "https://www.open.online/2026/09/09/matteo-salvini-apertura-nordisti/"
+   },
+   {
+    "label": "L'Espresso, 6 Nov 2026",
+    "url": "https://lespresso.it/c/politica/2026/11/6/lega-cosa-succede-ora-manovra-garavaglia-giorgetti-vannacci/65729"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "fn",
+  "abbr": "FN",
+  "name_it": "Futuro Nazionale",
+  "name_en": "National Future",
+  "leader": "Roberto Vannacci",
+  "leader_role": "Founder and leader, MEP",
+  "coalition": "none",
+  "eu_group": "Europe of Sovereign Nations",
+  "color": "#5d4037",
+  "tag": "Hard right, sovereigntist",
+  "bullets": [
+   "Founded in February 2026 after Vannacci left the Lega, it puts 'remigration' and an end to mass immigration at the centre of its programme.",
+   "Wants arms deliveries to Ukraine stopped and economic and energy ties with Russia reopened.",
+   "Seeks to cut the EU's powers and restore national control over economic and defence policy, and runs outside both coalitions."
+  ],
+  "sources": [
+   {
+    "label": "Pagella Politica",
+    "url": "https://pagellapolitica.it/articoli/programma-futuro-nazionale-vannacci-elezioni-2027"
+   },
+   {
+    "label": "Euronews, 25 Aug 2026",
+    "url": "https://it.euronews.com/2026/08/25/vannacci-contro-bruxelles-tutte-le-proposte-sullunione-europea-del-programma-di-futuro-naz"
+   },
+   {
+    "label": "L'Espresso, 24 Feb 2026",
+    "url": "https://lespresso.it/c/politica/2026/2/24/vannnacci-afd-entra-gruppo-ens-parlamento-europeo-futuro-nazionale/60149"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "avs",
+  "abbr": "AVS",
+  "name_it": "Alleanza Verdi e Sinistra",
+  "name_en": "Greens and Left Alliance",
+  "leader": "Angelo Bonelli and Nicola Fratoianni",
+  "leader_role": "Co-leaders",
+  "coalition": "csx",
+  "eu_group": "Greens/EFA and The Left",
+  "color": "#8b1e3f",
+  "tag": "Green left",
+  "bullets": [
+   "Demands a progressive wealth tax on net wealth above €5.4 million as a condition for the coalition programme.",
+   "Rejects national rearmament in Europe and further arms deliveries to Ukraine.",
+   "Opposes the return to nuclear power and argues for renewables and stronger climate policy."
+  ],
+  "sources": [
+   {
+    "label": "QuiFinanza",
+    "url": "https://quifinanza.it/politica/patrimoniale-tassa-ricchi-campo-largo/1024433/amp/"
+   },
+   {
+    "label": "Il Foglio, 30 Jul 2026",
+    "url": "https://www.ilfoglio.it/politica/2026/07/30/news/bonelli-il-riarmo-e-una-follia-basta-armi-allucraina-von-der-leyen-e-imbarazzante--403605"
+   },
+   {
+    "label": "Avvenire, 15 May 2026",
+    "url": "https://www.avvenire.it/politica/nucleare-il-governo-traccia-la-rotta-ma-la-politica-e-divisa-le-nostre-interviste-a-calenda-e-bonelli_108404"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "az",
+  "abbr": "Az",
+  "name_it": "Azione",
+  "name_en": "Action",
+  "leader": "Carlo Calenda",
+  "leader_role": "Secretary",
+  "coalition": "none",
+  "eu_group": "Renew Europe",
+  "color": "#3f51b5",
+  "tag": "Liberal centre",
+  "bullets": [
+   "Plans an autonomous centre outside both coalitions and has launched a list called Il Centro.",
+   "One of the strongest backers of a return to nuclear power.",
+   "Supports a statutory minimum wage together with the rest of the opposition."
+  ],
+  "sources": [
+   {
+    "label": "Affaritaliani, 6 Nov 2026",
+    "url": "https://www.affaritaliani.it/coffee/video/vista/calenda-ne-col-centrodestra-ne-col-centrosinistra-da-terzi-abbiamo-sempre-preso-l8.html"
+   },
+   {
+    "label": "Avvenire, 15 May 2026",
+    "url": "https://www.avvenire.it/politica/nucleare-il-governo-traccia-la-rotta-ma-la-politica-e-divisa-le-nostre-interviste-a-calenda-e-bonelli_108404"
+   },
+   {
+    "label": "Open, 20 Sep 2026",
+    "url": "https://www.open.online/2026/09/20/festival-open-2026-elly-schlein-intervista-video/"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "iv",
+  "abbr": "IV",
+  "name_it": "Italia Viva",
+  "name_en": "Italia Viva (Italy Alive)",
+  "leader": "Matteo Renzi",
+  "leader_role": "Leader",
+  "coalition": "csx",
+  "eu_group": "Renew Europe",
+  "color": "#d63384",
+  "tag": "Liberal reformist centre",
+  "bullets": [
+   "Runs as Italia Viva–Casa Riformista, a reformist wing Renzi says the centre-left needs in order to win.",
+   "Joined the centre-left programme talks in November 2026 without a veto from the Five Star Movement.",
+   "Opposes a wealth tax."
+  ],
+  "sources": [
+   {
+    "label": "LaPresse, 27 Sep 2026",
+    "url": "https://www.lapresse.it/politica/2026/09/27/elezioni-renzi-se-meloni-vince-nel-2027-punta-al-quirinale/"
+   },
+   {
+    "label": "Avvenire, 7 Nov 2026",
+    "url": "https://www.avvenire.it/politica/il-centrosinistra-ci-prova-partono-dieci-tavoli-per-il-programma-e-a-roma-campo-extralarge_115465"
+   },
+   {
+    "label": "L'Unione Sarda, 15 Nov 2026",
+    "url": "https://www.unionesarda.it/avs-ultimatum-on-wealth-tax-conte39-s-doubts-and-renzi39-s-no-schlein-quot-yes-to-a-tax-on-the-super-richquot-abcmaewf?amp=1"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "pe",
+  "abbr": "+E",
+  "name_it": "+Europa",
+  "name_en": "More Europe",
+  "leader": "Riccardo Magi",
+  "leader_role": "Secretary",
+  "coalition": "csx",
+  "eu_group": null,
+  "color": "#8e44ad",
+  "tag": "Liberal, European federalist",
+  "bullets": [
+   "Campaigns for a federal United States of Europe.",
+   "Says it will not stay in the coalition if Conte's foreign policy line prevails, and prefers Schlein as leader.",
+   "Pushes, with AVS, for the legalisation of cannabis."
+  ],
+  "sources": [
+   {
+    "label": "La Nazione",
+    "url": "https://www.lanazione.it/cosa-fare/magi-punta-agli-stati-uniti-deuropa-e-sui-migranti-urge-redistribuzione-d566f483"
+   },
+   {
+    "label": "Il Foglio, 21 Sep 2026",
+    "url": "https://www.ilfoglio.it/en/politics/2026/09/21/news/magi-piu-europa-if-contes-line-prevails-within-the-broad-coalition-we-wont-be-part-of-it-renzi-a-privileged-few--408204"
+   },
+   {
+    "label": "Avvenire, 3 Nov 2026",
+    "url": "https://www.avvenire.it/politica/ora-elly-schlein-apre-alla-patrimoniale_115203"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "nm",
+  "abbr": "NM",
+  "name_it": "Noi Moderati",
+  "name_en": "Us Moderates",
+  "leader": "Maurizio Lupi",
+  "leader_role": "Leader",
+  "coalition": "cdx",
+  "eu_group": null,
+  "color": "#5dade2",
+  "tag": "Christian-democratic centre",
+  "bullets": [
+   "Centrist partner in the governing majority.",
+   "Obtained the electoral law rule that lets the strongest coalition list below 3% still take seats."
+  ],
+  "sources": [
+   {
+    "label": "Avvenire",
+    "url": "https://www.avvenire.it/politica/a-che-punto-siamo-sulla-legge-elettorale_108928"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "scn",
+  "abbr": "ScN",
+  "name_it": "Sud chiama Nord",
+  "name_en": "South Calls North",
+  "leader": "Cateno De Luca",
+  "leader_role": "Founder, mayor of Taormina",
+  "coalition": "cdx",
+  "eu_group": null,
+  "color": "#c9a227",
+  "tag": "Southern autonomist, civic",
+  "bullets": [
+   "Civic movement from Sicily that wants to become a national force uniting mayors, autonomists and moderates.",
+   "Signed a national alliance with Fratelli d'Italia in October 2026 to run with the centre-right at the next general election.",
+   "Keeps its hands free in Sicilian regional politics."
+  ],
+  "sources": [
+   {
+    "label": "Avvenire",
+    "url": "https://www.avvenire.it/politica/meloni-vuole-i-moderati-i-tempi-e-le-facce-del-progetto_114985"
+   },
+   {
+    "label": "La Sicilia, 8 Oct 2026",
+    "url": "https://www.lasicilia.it/news/politica/3080008/e-ufficiale-l-accordo-tra-de-luca-e-meloni-insieme-alle-elezioni-lei-e-l-unica-proposta-valida.html"
+   }
+  ],
+  "reviewed": "2026-12-07",
+  "photo": null,
+  "logo": null
+ }
+]

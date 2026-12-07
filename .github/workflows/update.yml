@@ -1,0 +1,56 @@
+name: Build and publish the risk monitor
+
+on:
+  schedule:
+    - cron: "15 5 * * 1-5"   # 06:15 Warsaw in winter, 07:15 in summer
+    - cron: "0 12 * * 1-5"   # 13:00 Warsaw in winter
+  push:
+    branches: [main]
+    paths: ["countries/**", "web/**", "update.py", "config.json", ".github/workflows/update.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore downloaded official data
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: official-${{ github.run_id }}
+          restore-keys: official-
+      - name: Run the tests
+        run: python -m unittest discover -s tests
+      - name: Download official data and build the page
+        run: python update.py
+      - name: Prepare the site
+        run: |
+          mkdir -p _site
+          cp output/Italy_Risk_Monitor.html _site/index.html
+          cp output/update.log _site/update.log || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

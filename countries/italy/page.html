@@ -1,0 +1,359 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE: a sovereign risk desk's morning sheet, terse and numerate
+   IDEA: a country file with five tabs, the verdict on top, numbers then words
+   PICTURE: the BTP–Bund spread against its 20-year average
+   COLOUR and TYPE: dashboard tokens, serif for the title and big figures
+   LAYOUT: header, tab strip, tiles, risk boxes, charts, then calendar and news */
+.it{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.it *{box-sizing:border-box;min-width:0}
+.it h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 var(--cds-gap-sm)}
+.it h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-sm)}
+.it h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.it .lede{font-size:clamp(16px,1.6vw,18px);line-height:1.5;max-width:68ch;margin:0 0 var(--cds-gap-sm)}
+.it .meta{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.it .muted{color:var(--color-fg-muted)}
+.it .note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+@media (prefers-reduced-motion:reduce){.it *,.it *::before,.it *::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="it">
+<header class="it-head">
+  <h1 id="top">Italy risk monitor</h1>
+  <p class="lede dash-skeleton" data-draw="verdict" data-source="narrative" data-field="text" data-where="section=verdict" data-read lang="en">—</p>
+  <p class="meta">Narrative updated <span data-draw="updated" data-source="narrative" data-field="updated" data-where="section=verdict">—</span> · Latest market close <span data-draw="lastclose" data-source="markets_daily">—</span> · Page built %%BUILT%%</p>
+</header>
+
+<style>
+.it-tabs{display:flex;gap:4px;overflow-x:auto;margin:var(--cds-gap-lg) 0 0;padding:4px;border:1px solid var(--color-border-line);border-radius:999px;width:max-content;max-width:100%;scrollbar-width:none}
+.it-tabs button{flex:none;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);background:transparent;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.it-tabs button[aria-selected=true]{background:var(--color-fg);color:var(--color-bg)}
+.it-tabs button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+</style>
+<nav class="it-tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-overview" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" id="t-politics" data-tab="politics" aria-selected="false">Politics</button>
+  <button role="tab" id="t-economy" data-tab="economy" aria-selected="false">Economy</button>
+  <button role="tab" id="t-budget" data-tab="budget" aria-selected="false">Budget</button>
+  <button role="tab" id="t-markets" data-tab="markets" aria-selected="false">Markets</button>
+</nav>
+
+<style>
+.it-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-lg)}
+.it-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.it-tile .lb{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 4px;line-height:1.3}
+.it-tile .v{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(24px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it-tile .c{font-size:var(--cds-font-size-caption);margin:6px 0 0;font-variant-numeric:tabular-nums;color:var(--color-fg-muted)}
+.it-tile .c b{font-weight:var(--cds-font-weight-medium)}
+.it-tile .good{color:var(--color-ok)}.it-tile .bad{color:var(--color-bad)}
+.it-tile .p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:2px 0 0}
+.it-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-sm)}
+.it-box{border-top:3px solid var(--color-fg);padding:var(--cds-pad-md) 0 0}
+.it-box p{margin:0;line-height:1.55;max-width:70ch}
+.it-narr p{margin:0 0 var(--cds-gap-sm);line-height:1.6;max-width:72ch}
+.it-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--cds-gap-xl)}
+.it-fig{position:relative;min-height:260px;margin-top:var(--cds-gap-xs)}
+.it-fig.sm{min-height:200px}
+.it-fig svg{display:block;overflow:visible}
+.it-fig .gr{stroke:var(--cds-chart-grid);stroke-width:1}
+.it-fig .zero{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig .ref{stroke:var(--cds-chart-reference);stroke-dasharray:4 3;stroke-width:1.2}
+.it-fig text{font-family:var(--font-anthropic-sans);font-size:11px;fill:var(--cds-text-secondary)}
+.it-fig text.end{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.it-fig .hair{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig .axis{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig text.latest{font-weight:600;fill:var(--color-fg)}
+.it-fig rect.peer{fill:var(--cds-text-secondary);opacity:.35}
+.it-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;line-height:1.4;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
+.it-tip b{font-weight:600}
+.it-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.it-leg span{display:inline-flex;align-items:center;gap:6px}
+.it-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--cds-chart-muted)}
+.it-leg i.dash{height:0;border-top:2px dashed var(--cds-chart-reference);background:none}
+.it-leg i.vdash{width:0;height:12px;border-left:2px dashed var(--cds-chart-reference);border-radius:0;background:none;vertical-align:-1px}
+.it-hemis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-xs)}
+.it-hemis h3{margin:0 0 4px}
+.it-hemi{position:relative;min-height:170px}
+.it-hemi svg{display:block;margin:0 auto;overflow:visible}
+.it-hemi .ref{stroke:var(--cds-chart-reference);stroke-dasharray:3 3;stroke-width:1.2}
+.it-hemi .hemi-n{font-family:var(--font-anthropic-serif);font-size:24px;fill:var(--color-fg)}
+.it-hleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.it-hleg span{display:inline-flex;align-items:center;gap:5px}
+.it-hleg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.it-pm{display:flex;gap:var(--cds-gap-md);align-items:center;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);max-width:760px}
+.it-pm p{margin:0 0 2px;line-height:1.45}
+.it-pm .lb{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-pm-name{font-family:var(--font-anthropic-serif);font-size:clamp(22px,2.6vw,28px);line-height:1.1}
+.it-face{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.it-face.lg{width:84px;height:84px}
+.it-ini{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;letter-spacing:.02em}
+.it-face.lg.it-ini{font-size:26px}
+.it-parties{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-xs)}
+.it-party{background:var(--color-panel);border:1px solid var(--color-border-line);border-top:4px solid;border-radius:var(--cds-radius);padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:10px}
+.it-party-h{display:flex;gap:10px;align-items:center}
+.it-party-h h3{margin:0;font-size:var(--cds-font-size-body)}
+.it-party-h p{margin:0;font-size:var(--cds-font-size-caption)}
+.it-logo{width:40px;height:40px;border-radius:8px;object-fit:contain;flex:none}
+.it-abbr{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.it-party-l{display:flex;gap:10px;align-items:center}
+.it-party-l p{margin:0}
+.it-party-ln{font-weight:var(--cds-font-weight-medium)}
+.it-party-l .muted{font-size:var(--cds-font-size-caption)}
+.it-party-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--cds-font-size-caption);margin:0;font-variant-numeric:tabular-nums;align-items:center}
+.it-chip{border:1px solid var(--color-border-line);border-radius:999px;padding:0 8px}
+.it-party-b{margin:0;padding-left:18px;line-height:1.5}
+.it-party-b li{margin:0 0 4px}
+.it-party-s{margin:auto 0 0;font-size:11px;color:var(--color-fg-muted);line-height:1.4}
+.it-party-s a{color:inherit}
+/* Tab backgrounds: a photo at the top of each tab that fades out down the page */
+.it section[data-section]{position:relative;isolation:isolate}
+.it section[data-section]::before{content:"";position:absolute;left:0;right:0;top:0;height:min(640px,85vh);z-index:-1;pointer-events:none;background:var(--it-bg,none) center 35%/cover no-repeat;opacity:.18;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%)}
+.it #overview,.it #economy{--it-bg:url(%%IMG:rome.jpg%%)}
+.it #politics{--it-bg:url(%%IMG:montecitorio.jpg%%)}
+.it #budget{--it-bg:url(%%IMG:mef.jpg%%)}
+.it #markets{--it-bg:url(%%IMG:borsa.jpg%%)}
+@media print{.it section[data-section]::before{display:none}}
+.it-fail{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+</style>
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" data-section role="tabpanel" aria-labelledby="t-overview">
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">BTP–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous close</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year BTP yield</p><span class="v" data-draw="kv" data-key="btp10y">—</span><p class="c"><b data-draw="kc" data-key="btp10y">—</b> vs previous close</p><p class="p" data-draw="kp" data-key="btp10y">—</p></div>
+    <div class="it-tile"><p class="lb">5-year CDS, bp (indicative)</p><span class="v" data-draw="kv" data-key="cds">—</span><p class="c">Free-source quote</p><p class="p" data-draw="kp" data-key="cds">—</p></div>
+    <div class="it-tile"><p class="lb">Gross debt, % of GDP</p><span class="v" data-draw="kv" data-key="debt">—</span><p class="c"><b data-draw="kc" data-key="debt">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="debt">—</p></div>
+    <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
+    <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
+    <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
+    <div class="it-tile"><p class="lb">Centre-left lead over centre-right, pp</p><span class="v" data-draw="kv" data-key="pollgap">—</span><p class="c"><b data-draw="kc" data-key="pollgap">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="pollgap">—</p></div>
+  </div>
+
+  <h2>The four risks</h2>
+  <div class="it-boxes">
+    <div class="it-box"><h3>Fiscal stability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_fiscal" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Political roadblocks</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_politics" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Market vulnerability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_markets" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Growth and inflation</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_economy" data-read lang="en">—</p></div>
+  </div>
+
+  <h2 id="ov-spread">10-year spread over the Bund, monthly average, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="1"></i>France</span><span><i data-c="2"></i>Spain</span><span><i class="dash"></i>Italy 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="IT,FR,ES" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Italy, France and Spain since 2018"></div>
+  <p class="note">Eurostat convergence yields. Daily closes are on the Markets tab.</p>
+
+  <div class="it-cols">
+    <div><h2 id="ov-cal">Coming up</h2><ol class="it-cal" data-draw="cal" data-tab="all" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2 id="ov-news">Latest news</h2><ul class="it-news" data-draw="news" data-tab="all" data-limit="7" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
+</section>
+
+<style>
+.it-cal,.it-news{list-style:none;margin:0;padding:0}
+.it-cal li{display:grid;grid-template-columns:7.5em 1fr;gap:var(--cds-gap-sm);padding:10px 0;border-top:1px solid var(--color-border-line)}
+.it-cal .w{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);padding-top:2px}
+.it-cal .e{margin:0;line-height:1.4}
+.it-cal .y{margin:2px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}
+.it-news li{padding:10px 0;border-top:1px solid var(--color-border-line)}
+.it-news a{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);text-decoration:none;line-height:1.35}
+.it-news a:hover{text-decoration:underline}
+.it-news .s{margin:4px 0 0;line-height:1.45;color:var(--color-fg)}
+.it-news .m{margin:3px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-bars{display:grid;gap:8px;margin-top:var(--cds-gap-sm)}
+.it-bar{display:grid;grid-template-columns:8.5em 1fr 3em;align-items:center;gap:8px;font-size:var(--cds-font-size-caption)}
+.it-bar .t{height:14px;background:var(--color-border-line);border-radius:3px;overflow:hidden}
+.it-bar .f{display:block;height:100%;border-radius:3px}
+.it-bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.it-tbl{overflow-x:auto}
+.it-tbl table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.it-tbl th,.it-tbl td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.it-tbl th:first-child,.it-tbl td:first-child{text-align:left}
+.it-tbl th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.it-tbl td.src{text-align:left;white-space:normal;min-width:9em}
+.it-tbl a{color:var(--color-fg-muted)}
+</style>
+
+<!-- ============ POLITICS ============ -->
+<section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
+  <h2>Where the race stands</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=politics" data-read lang="en">—</div>
+
+  <h2 id="po-gov">Government</h2>
+  <div class="dash-skeleton" data-draw="pm-card" data-source="government parties"></div>
+
+  <h2 id="po-parl">Parliament today, seats by group</h2>
+  <div class="it-hemis">
+    <div><h3>Chamber of Deputies</h3><div class="it-hemi dash-skeleton" data-draw="hemi" data-chamber="Chamber" data-mode="now" data-source="parliament parties" role="img" aria-label="Seats in the Chamber of Deputies by parliamentary group"></div><p class="note" data-draw="hemi-sum" data-chamber="Chamber" data-mode="now">—</p></div>
+    <div><h3>Senate</h3><div class="it-hemi dash-skeleton" data-draw="hemi" data-chamber="Senate" data-mode="now" data-source="parliament parties" role="img" aria-label="Seats in the Senate by parliamentary group"></div><p class="note" data-draw="hemi-sum" data-chamber="Senate" data-mode="now">—</p></div>
+  </div>
+  <p class="note">Groups run from the opposition on the left to the governing parties on the right, with the mixed and minority groups in between. The dashed line marks the middle of each chamber. <span data-draw="parl-src">—</span></p>
+
+  <h2 id="po-proj">Projected parliament on the latest poll average</h2>
+  <div class="it-hemis">
+    <div><h3>Chamber of Deputies</h3><div class="it-hemi dash-skeleton" data-draw="hemi" data-chamber="Chamber" data-mode="proj" data-source="seatproj parties" role="img" aria-label="Projected seats in the Chamber of Deputies on the latest poll average"></div><p class="note" data-draw="hemi-sum" data-chamber="Chamber" data-mode="proj">—</p></div>
+    <div><h3>Senate</h3><div class="it-hemi dash-skeleton" data-draw="hemi" data-chamber="Senate" data-mode="proj" data-source="seatproj parties" role="img" aria-label="Projected seats in the Senate on the latest poll average"></div><p class="note" data-draw="hemi-sum" data-chamber="Senate" data-mode="proj">—</p></div>
+  </div>
+  <p class="note">Poll input is the <span data-draw="poll-src">—</span>. The projection applies the Stabilicum rules to coalitions as they stand today, with a 3% threshold for lists and 10% for coalitions, the strongest coalition list under 3% rescued if it has at least 1%, and 70 extra deputies and 35 extra senators for the leading coalition if it reaches 42%, capped at 220 and 113. It assumes the same vote in both chambers, allocates Senate seats nationally although the law allocates them by region, shares bonus seats within the winning coalition in proportion to its lists' votes, and leaves out the 8 deputies and 4 senators elected abroad and the special rules for Trentino-Alto Adige and Valle d'Aosta. When two lists under 3% tie, the one named first in the poll source is rescued.</p>
+
+  <h2 id="po-coal">Coalition polls, monthly average of published polls, %</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Centre-left</span><span><i data-c="1"></i>Centre-right</span><span><i data-c="3"></i>Futuro Nazionale</span><span><i class="dash"></i>42% seat-bonus threshold</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-coal" data-source="polls_monthly reference" role="img" aria-label="Monthly poll averages for the centre-left, centre-right and Futuro Nazionale"></div>
+  <p class="note">Coalition totals as compiled on Wikipedia's poll page. Months with fewer than 10 polls are thin, and the latest month may be partial.</p>
+
+  <h2 id="po-parties">Party standings, latest full month, %</h2>
+  <div class="it-bars" data-source="polls_monthly"><div class="it-bar"><span>Brothers of Italy (FdI)</span><span class="t"><span class="f" data-draw="pbar" data-col="FdI" data-c="1"></span></span><span class="n" data-draw="pnum" data-col="FdI">—</span></div><div class="it-bar"><span>Democratic Party (PD)</span><span class="t"><span class="f" data-draw="pbar" data-col="PD" data-c="0"></span></span><span class="n" data-draw="pnum" data-col="PD">—</span></div><div class="it-bar"><span>Five Star Movement</span><span class="t"><span class="f" data-draw="pbar" data-col="M5S" data-c="0"></span></span><span class="n" data-draw="pnum" data-col="M5S">—</span></div><div class="it-bar"><span>Forza Italia</span><span class="t"><span class="f" data-draw="pbar" data-col="FI" data-c="1"></span></span><span class="n" data-draw="pnum" data-col="FI">—</span></div><div class="it-bar"><span>Greens and Left (AVS)</span><span class="t"><span class="f" data-draw="pbar" data-col="AVS" data-c="0"></span></span><span class="n" data-draw="pnum" data-col="AVS">—</span></div><div class="it-bar"><span>Futuro Nazionale</span><span class="t"><span class="f" data-draw="pbar" data-col="FN" data-c="3"></span></span><span class="n" data-draw="pnum" data-col="FN">—</span></div><div class="it-bar"><span>Lega</span><span class="t"><span class="f" data-draw="pbar" data-col="Lega" data-c="1"></span></span><span class="n" data-draw="pnum" data-col="Lega">—</span></div></div>
+  <p class="note">Average of <span data-draw="pn" data-source="polls_monthly" data-field="n_polls">—</span> polls in <span data-draw="pm">—</span>. Bar colours follow the coalition chart above.</p>
+
+  <h2 id="po-partylist">Parliamentary parties</h2>
+  <div class="it-parties dash-skeleton" data-draw="party-cards" data-source="parties parliament poll_latest"></div>
+  <p class="note">Grouped by coalition and ordered by poll share. Profiles are reviewed on the first weekday of each month and change only when a party's line genuinely shifts. Add your own pictures as countries\italy\img\people\&lt;id&gt;.jpg and img\logos\&lt;id&gt;.png, where id is fdi, pd, m5s, fi, lega, fn, avs, az, iv, pe, nm or scn, and the page shows them in place of the initials.</p>
+
+  <div class="it-cols">
+    <div><h2>Political calendar</h2><ol class="it-cal" data-draw="cal" data-tab="politics" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Politics news</h2><ul class="it-news" data-draw="news" data-tab="politics" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
+</section>
+
+<!-- ============ ECONOMY ============ -->
+<section id="economy" data-section role="tabpanel" aria-labelledby="t-economy" hidden>
+  <h2>Growth and prices</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=economy" data-read lang="en">—</div>
+
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
+    <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
+    <div class="it-tile"><p class="lb">Unemployment rate, %</p><span class="v" data-draw="kv" data-key="unemp">—</span><p class="c"><b data-draw="kc" data-key="unemp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="unemp">—</p></div>
+    <div class="it-tile"><p class="lb">Economic sentiment index</p><span class="v" data-draw="kv" data-key="esi">—</span><p class="c"><b data-draw="kc" data-key="esi">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="esi">—</p></div>
+  </div>
+
+  <h2 id="ec-gdpusd">Nominal GDP in US dollars, <span data-draw="gdpusd-year">—</span>, Italy and peers</h2>
+  <div class="it-fig dash-skeleton" data-draw="ch-gdpusd" data-source="gdp_usd" role="img" aria-label="Nominal GDP in US dollars of Italy and other large advanced economies in the latest year"></div>
+  <p class="note">IMF World Economic Outlook figures at market exchange rates, so the euro's moves against the dollar shift the ranking as well as growth. The peers are the other G7 economies except the United States, which is left out so the bars stay readable, plus Spain, Korea and the Netherlands. The IMF still estimates part of the latest year. Hovering over a bar shows the year before and the IMF projection for the year after.</p>
+
+  <h2 id="ec-gdp">Real GDP, % change on the previous quarter</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-gdp" data-source="gdp_quarterly" role="img" aria-label="Quarterly GDP growth for Italy and the euro area since 2022"></div>
+
+  <h2 id="ec-hicp">HICP inflation, % y/y</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="hicp_yy_IT,hicp_yy_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Monthly HICP inflation for Italy and the euro area since 2021"></div>
+
+  <div class="it-cols">
+    <div><h2 id="ec-unemp">Unemployment rate, %</h2><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="unemp_IT,unemp_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Unemployment rate for Italy and the euro area"></div></div>
+    <div><h2 id="ec-esi">Economic sentiment, long-run average 100</h2><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="esi_IT,esi_EA" data-colors="0,4" data-fmt=".1f" data-unit="" data-ref="100" data-source="macro_monthly" role="img" aria-label="Economic sentiment indicator for Italy and the euro area"></div></div>
+  </div>
+
+  <h2 id="ec-fc">Growth forecasts</h2>
+  <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
+    <thead><tr><th data-field="source">Source</th><th data-field="published">Published</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
+    <tbody data-draw="tb-fc" data-ind="gdp"></tbody></table></div>
+
+  <div class="it-cols">
+    <div><h2>Data calendar</h2><ol class="it-cal" data-draw="cal" data-tab="economy" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Economy news</h2><ul class="it-news" data-draw="news" data-tab="economy" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
+</section>
+
+<!-- ============ BUDGET ============ -->
+<section id="budget" data-section role="tabpanel" aria-labelledby="t-budget" hidden>
+  <h2>The budget and the debt</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=budget" data-read lang="en">—</div>
+
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
+    <div class="it-tile"><p class="lb">Interest, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="interest">—</span><p class="c"><b data-draw="kc" data-key="interest">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="interest">—</p></div>
+    <div class="it-tile"><p class="lb">Gross debt, % of GDP</p><span class="v" data-draw="kv" data-key="debt">—</span><p class="c"><b data-draw="kc" data-key="debt">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="debt">—</p></div>
+    <div class="it-tile"><p class="lb">Held by non-residents, % of total</p><span class="v" data-draw="kv" data-key="nonres">—</span><p class="c"><b data-draw="kc" data-key="nonres">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="nonres">—</p></div>
+  </div>
+
+  <h2 id="bu-bal">Fiscal balances, % of GDP, rolling four quarters</h2>
+  <p class="it-leg"><span><i data-c="2"></i>Primary balance</span><span><i data-c="1"></i>Interest paid</span><span><i data-c="0"></i>Overall balance</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="primary_4q_pc_gdp,interest_4q_pc_gdp,balance_4q_pc_gdp" data-colors="2,1,0" data-fmt=".1f" data-unit="%" data-ref="0" data-source="fiscal_quarterly" role="img" aria-label="Primary balance, interest and overall balance as a share of GDP since 2014"></div>
+
+  <div class="it-cols">
+    <div><h2 id="bu-debt">Gross debt, % of GDP, quarterly</h2>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="debt_pc_gdp" data-colors="0" data-fmt=".1f" data-unit="%" data-source="fiscal_quarterly" role="img" aria-label="Gross government debt as a share of GDP since 2014"></div>
+      <p class="note">Quarterly ratios are not seasonally adjusted.</p></div>
+    <div><h2 id="bu-fc">Fiscal forecasts</h2>
+      <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
+      <thead><tr><th data-field="label">Measure</th><th data-field="source">Source</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
+      <tbody data-draw="tb-fc" data-ind="deficit,debt,interest"></tbody></table></div></div>
+  </div>
+
+  <h2 id="bu-hold">Who holds Italian government bonds, € bn at market value</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Non-residents</span><span><i data-c="1"></i>Banca d'Italia</span><span><i data-c="2"></i>Banks</span><span><i data-c="3"></i>Insurers and pensions</span><span><i data-c="4"></i>Households</span><span><i data-c="5"></i>Funds and other</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-holders" data-source="holders_quarterly" role="img" aria-label="Holdings of Italian government debt securities by sector since 2015"></div>
+  <p class="note">ECB quarterly sector accounts. Non-residents include the ECB's own holdings. Funds and other covers investment funds, other financial firms, companies and government.</p>
+
+  <div class="it-cols">
+    <div><h2>Budget calendar</h2><ol class="it-cal" data-draw="cal" data-tab="budget" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Budget news</h2><ul class="it-news" data-draw="news" data-tab="budget" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
+</section>
+
+<!-- ============ MARKETS ============ -->
+<section id="markets" data-section role="tabpanel" aria-labelledby="t-markets" hidden>
+  <h2>Markets</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=markets" data-read lang="en">—</div>
+
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">BTP–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous close</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year BTP yield</p><span class="v" data-draw="kv" data-key="btp10y">—</span><p class="c"><b data-draw="kc" data-key="btp10y">—</b> vs previous close</p><p class="p" data-draw="kp" data-key="btp10y">—</p></div>
+    <div class="it-tile"><p class="lb">OAT minus BTP, 10y, bp</p><span class="v" data-draw="kv" data-key="oatgap">—</span><p class="c">Positive means France trades wider</p><p class="p" data-draw="kp" data-key="oatgap">—</p></div>
+    <div class="it-tile"><p class="lb">5-year CDS, bp (indicative)</p><span class="v" data-draw="kv" data-key="cds">—</span><p class="c">Free-source quote</p><p class="p" data-draw="kp" data-key="cds">—</p></div>
+    <div class="it-tile"><p class="lb">FTSE MIB close</p><span class="v" data-draw="kv" data-key="ftsemib">—</span><p class="c"><b data-draw="kc" data-key="ftsemib">—</b> on the day</p><p class="p" data-draw="kp" data-key="ftsemib">—</p></div>
+  </div>
+
+  <h2 id="mk-daily3y">BTP–Bund 10y spread, daily since November 2023, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>BTP–Bund spread</span><span><i class="vdash"></i>Start of press closes</span><span><i class="dash"></i>Italy 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-daily3y" data-source="yields_daily markets_daily reference" role="img" aria-label="Daily BTP–Bund 10-year spread since November 2023, official data followed by press closes"></div>
+  <p class="note">Up to the last day Banca d'Italia has released, the line is the official spread, which is Banca d'Italia's gross yield on the benchmark 10-year BTP (table BMK0200) minus the Bundesbank's 10-year par yield on Federal securities. From the dashed vertical line it continues with press closing spreads. Banca d'Italia releases a month at a time, and each release replaces the press closes for those days, so the dashed line moves forward.</p>
+
+  <h2 id="mk-ydaily">10-year yields, daily, %</h2>
+  <p class="it-leg"><span><i data-c="0"></i>BTP</span><span><i data-c="3"></i>Bund</span><span><i class="vdash"></i>Start of press closes</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-ydaily" data-source="yields_daily markets_daily" role="img" aria-label="Daily 10-year BTP and Bund yields since November 2023, official data followed by press closes"></div>
+  <p class="note">Official data are Banca d'Italia's benchmark BTP yield and the Bundesbank's par yield, continued with press closes where the official series have not reached yet.</p>
+
+  <h2 id="mk-mib">FTSE MIB, daily close since November 2023</h2>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-mib" data-source="ftsemib_daily markets_daily" role="img" aria-label="Daily closing level of the FTSE MIB index since November 2023"></div>
+  <p class="note">Closing levels from Borsa Italiana's index data, continued with the press closes for any day after the last one in the file.</p>
+
+  <h2 id="mk-closes">Recent closes</h2>
+  <div class="it-tbl"><table data-source="markets_daily" data-row-key="date">
+    <thead><tr><th data-field="date">Date</th><th data-field="spread_bp">Spread, bp</th><th data-field="btp10y">BTP 10y, %</th><th data-field="bund10y">Bund 10y, %</th><th data-field="oat10y">OAT 10y, %</th><th data-field="ftsemib">FTSE MIB</th><th data-field="source">Source</th></tr></thead>
+    <tbody data-draw="tb-daily"></tbody></table></div>
+  <p class="note">Press closes are reported by Il Sole 24 Ore Radiocor, with ANSA or Teleborsa where Radiocor is missing. Each row links to its report.</p>
+
+  <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="1"></i>France</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>Greece</span><span><i class="dash"></i>Italy 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="IT,FR,ES,EL" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Italy, France, Spain and Greece since 2018"></div>
+
+  <h2 id="mk-gaps">Italy's spread minus Spain's and France's, bp</h2>
+  <p class="it-leg"><span><i data-c="2"></i>Italy minus Spain</span><span><i data-c="1"></i>Italy minus France</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Italy's 10-year yield minus Spain's and France's"></div>
+  <p class="note">A rising gap to Spain points to Italy-specific risk. A negative gap to France means France pays more than Italy.</p>
+
+  <div class="it-cols">
+    <div><h2>Market calendar</h2><ol class="it-cal" data-draw="cal" data-tab="markets" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Market news</h2><ul class="it-news" data-draw="news" data-tab="markets" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
+</section>
+
+<details class="it-about" id="sources">
+  <summary>Sources and data dates</summary>
+  <p>This page is built on this PC by update.py. It downloads official series straight from Eurostat and the ECB. The narrative, news, calendar, poll averages, daily closes and CDS quotes are written each weekday morning by Claude and downloaded from the content folder set in config.json. When a download fails, the page keeps the last good copy, and the table below shows how fresh each source is. Daily closes and CDS come from press reports and free quote pages, so treat CDS as indicative.</p>
+  %%SOURCES%%
+</details>
+<style>
+.it-about{margin:var(--cds-gap-xl) 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-about summary{cursor:pointer}
+.it-about p{max-width:75ch;line-height:1.5}
+.it-about table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.it-about td,.it-about th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.it-about .stale{color:var(--color-bad)}
+@media print{.it-tabs{display:none}.it section[data-section]{break-before:page}}
+</style>
+</div>

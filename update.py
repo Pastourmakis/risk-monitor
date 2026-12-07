@@ -1,0 +1,599 @@
+#!/usr/bin/env python3
+"""Country risk monitor: refreshes the data and rebuilds the dashboard page.
+
+Official series (yields, fiscal accounts, GDP, inflation, jobs, sentiment, bond holders)
+are downloaded on this PC from the Eurostat and ECB APIs, the daily 10-year yields from
+Banca d'Italia and the Deutsche Bundesbank, and the daily FTSE MIB close from Borsa Italiana. The narrative, news, calendar,
+poll averages, daily closes and CDS quotes are written by Claude each weekday morning and
+downloaded from the content folder set in config.json. Whatever cannot be downloaded falls
+back to the last good copy, then to the copy shipped with this folder.
+
+Usage:  python update.py            refresh everything and rebuild the page
+        python update.py --open     same, then open the page in the browser
+        python update.py --offline  rebuild from saved copies without downloading
+
+Needs only the Python standard library (3.9 or later).
+"""
+import argparse
+import base64
+import csv
+import datetime as dt
+import html
+import io
+import json
+import logging
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+UA = "risk-monitor/1.0 (personal dashboard; python-urllib)"
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+ECB = "https://data-api.ecb.europa.eu/service/data/"
+BDI = "https://infostat.bancaditalia.it/inquiry/home?calltype=asin&service=PROSPETTODATI"
+BBK = "https://api.statistiken.bundesbank.de/rest/data/"
+BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
+IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
+
+# Files written by Claude and pulled from the content folder.
+CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.json", "cds.json",
+                 "reference.json", "forecasts.json", "polls_monthly.csv",
+                 "parties.json", "parliament.json", "poll_latest.json", "electoral_rules.json", "government.json"]
+# Official series built on this PC. A copy may also sit in the content folder as a fallback.
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+                  "macro_monthly.csv", "holders_quarterly.csv"]
+HEADERS = {
+    "yields_monthly.csv": ["month", "IT", "DE", "FR", "ES", "EL"],
+    "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp"],
+    "ftsemib_daily.csv": ["date", "ftsemib"],
+    "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
+    "fiscal_quarterly.csv": ["quarter", "balance_4q_pc_gdp", "interest_4q_pc_gdp", "primary_4q_pc_gdp", "debt_pc_gdp"],
+    "gdp_quarterly.csv": ["quarter", "gdp_qq_IT", "gdp_yy_IT", "gdp_qq_EA", "gdp_yy_EA"],
+    "macro_monthly.csv": ["month", "hicp_yy_IT", "hicp_yy_EA", "unemp_IT", "unemp_EA", "esi_IT", "esi_EA"],
+    "holders_quarterly.csv": ["quarter", "bdi", "banks", "insurers_pensions", "funds_otherfin", "households", "nfc", "gov",
+                              "domestic_total", "nonresidents", "total"],
+    "polls_monthly.csv": ["month", "n_polls", "FdI", "PD", "M5S", "Lega", "FI", "AVS", "FN", "CSX", "CDX"],
+}
+META = {
+    "yields_monthly": ("10-year yields, monthly", "Eurostat irt_lt_mcby_m", "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"),
+    "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
+    "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
+    "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
+    "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
+    "gdp_quarterly": ("Real GDP growth", "Eurostat namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
+    "macro_monthly": ("Inflation, jobs and sentiment", "Eurostat prc_hicp_minr, une_rt_m, ei_bssi_m_r2", "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table"),
+    "holders_quarterly": ("Holders of government bonds", "ECB quarterly sector accounts (QSA)", "https://data.ecb.europa.eu/data/datasets/QSA"),
+    "polls_monthly": ("Poll averages", "Monthly means of polls listed on Wikipedia, compiled by Claude", "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Italian_general_election"),
+    "markets_daily": ("Daily market closes", "Il Sole 24 Ore Radiocor, ANSA, Teleborsa closing reports, compiled by Claude", None),
+    "cds": ("5-year CDS quotes", "Free quote pages, compiled by Claude", None),
+    "reference": ("Reference levels", "20-year average recomputed here from Eurostat; others compiled by Claude", None),
+    "forecasts": ("Official forecasts", "European Commission, OECD, government, compiled by Claude", None),
+    "narrative": ("Narrative", "Written by Claude each weekday morning", None),
+    "news": ("News", "Summarised by Claude with links to each source", None),
+    "calendar": ("Calendar", "Compiled by Claude with a source for each date", None),
+    "parliament": ("Parliament by group", "camera.it and senato.it, reviewed by Claude monthly", "https://www.camera.it/leg19/46"),
+    "parties": ("Party profiles", "Reviewed by Claude monthly, sources on each card", None),
+    "government": ("Government", "Reviewed by Claude monthly", None),
+    "poll_latest": ("Latest poll average", "Supermedia YouTrend/AGI, copied by Claude when a new one is out", None),
+    "electoral_rules": ("Electoral law parameters", "Stabilicum, as reported by Sky TG24, L'Espresso and Il Post", "https://tg24.sky.it/politica/approfondimenti/legge-elettorale-stabilicum-come-funziona"),
+}
+log = logging.getLogger("risk-monitor")
+
+
+# ---------------------------------------------------------------- downloads
+def http_get(url, headers=None, timeout=60, tries=3, data=None):
+    """GET, or POST when data (bytes) is given. Returns the body as text."""
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "*/*", **(headers or {})})
+    last = None
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8-sig")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404):
+                break
+        except Exception as e:  # network errors, timeouts
+            last = e
+        time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"{url} -> {last}")
+
+
+def eurostat(dataset, params):
+    """Return Eurostat JSON-stat cells as dicts {dimension: code, ..., 'value': float}."""
+    query = urllib.parse.urlencode([("format", "JSON"), ("lang", "EN")] + list(params))
+    j = json.loads(http_get(EUROSTAT + dataset + "?" + query))
+    ids, size = j["id"], j["size"]
+    codes = []
+    for d in ids:
+        index = j["dimension"][d]["category"]["index"]
+        arr = [None] * len(index)
+        for code, pos in index.items():
+            arr[pos] = code
+        codes.append(arr)
+    values = j.get("value", {})
+    items = values.items() if isinstance(values, dict) else ((i, v) for i, v in enumerate(values) if v is not None)
+    cells = []
+    for key, val in items:
+        n, cell = int(key), {}
+        for d in range(len(ids) - 1, -1, -1):
+            cell[ids[d]] = codes[d][n % size[d]]
+            n //= size[d]
+        cell["value"] = float(val)
+        cells.append(cell)
+    return cells
+
+
+def ecb(flow, key, start):
+    text = http_get(f"{ECB}{flow}/{key}?format=csvdata&startPeriod={start}")
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if r.get("OBS_VALUE") not in (None, ""):
+            out.append({"key": r["KEY"], "time": r["TIME_PERIOD"], "value": float(r["OBS_VALUE"])})
+    return out
+
+
+def bdi_daily(cube, series, start, max_pages):
+    """Daily values of one Banca d'Italia series, {date: value}.
+
+    The statistical database answers in pages of 30 calendar days, newest first. Pages are read
+    until one reaches the start date (start=None reads max_pages pages)."""
+    template = json.loads((ROOT / "sources" / f"bdi_{cube.lower()}_request.json").read_text(encoding="utf-8"))
+    out = {}
+    for page in range(1, max_pages + 1):
+        table = dict(template, rowsPageIndex=(page - 1) * 30, rowsPerPage=30)
+        paging = {"rowsForPage": 30, "columnsForPage": 50, "pagesForChapter": 10, "actualRowsPage": str(page),
+                  "actualRowsChapter": (page - 1) // 10 + 1, "actualColumnsPage": 1, "actualColumnsChapter": 1}
+        body = urllib.parse.urlencode({"TABLEREQUEST": json.dumps(table), "PAGINATIONHANDLER": json.dumps(paging),
+                                       "CUBEIDS": cube, "COMM": "BANKITALIA", "CTX": "DIFF", "keepTableRequest": "true"}).encode()
+        answer = json.loads(http_get(BDI, headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, data=body))
+        obs = answer["TABLEDATA"]["result"]["observations"]
+        if not obs:
+            break
+        dates = []
+        for o in obs:
+            v = o["values"]
+            day = v["DATA_OSS"][:10]
+            dates.append(day)
+            if v["SSID"].split("/")[0] == series and v.get("VALORE") not in (None, "", "null"):
+                out[day] = float(v["VALORE"])
+        if start and min(dates) <= start:
+            return out
+    if start:
+        raise RuntimeError(f"Banca d'Italia history did not reach {start} in {max_pages} pages")
+    return out
+
+
+def bbk_series(key, start):
+    """Daily values of one Bundesbank series, {date: value}. Days without a value ('.') are skipped."""
+    text = http_get(f"{BBK}{key}?format=csv&lang=en&startPeriod={start}")
+    out = {}
+    for row in csv.reader(io.StringIO(text)):
+        if len(row) >= 2 and re.fullmatch(r"\d{4}-\d\d-\d\d", row[0]) and row[1] not in ("", "."):
+            out[row[0]] = float(row[1])
+    if not out:
+        raise RuntimeError("Bundesbank answer held no values")
+    return out
+
+
+def fmt(v, dp):
+    return "" if v is None else f"{v:.{dp}f}"
+
+
+def pivot(cells, row_dim, col_fn):
+    table = {}
+    for c in cells:
+        table.setdefault(c[row_dim], {})[col_fn(c)] = c["value"]
+    return table
+
+
+# ---------------------------------------------------------------- official series
+def build_yields_daily(c, prev=None):
+    """Daily 10-year BTP and Bund yields and their spread since c['daily']['start'].
+
+    BTP: Banca d'Italia's gross yield on the benchmark 10-year BTP (table BMK0200), published once a
+    month. Bund: the Bundesbank's 10-year par yield on listed Federal securities, published daily.
+    With a saved copy (prev) only the last three Banca d'Italia pages are read again."""
+    d = c["daily"]
+    start = d["start"]
+    known = {}
+    for r in csv.DictReader(io.StringIO(prev or "")):
+        if r.get("date", "") >= start and r.get("btp10y"):
+            known[r["date"]] = float(r["btp10y"])
+    week_after = (dt.date.fromisoformat(start) + dt.timedelta(days=7)).isoformat()
+    full = not known or min(known) > week_after
+    btp = {} if full else known
+    btp.update(bdi_daily(d["bdi_cube"], d["bdi_series"], start if full else None, 80 if full else 3))
+    bund = bbk_series(d["bund_key"], start)
+    rows = []
+    for day in sorted(x for x in set(btp) | set(bund) if x >= start):
+        b = round(btp[day], 3) if day in btp else None
+        g = bund.get(day)
+        s = (b - g) * 100 if b is not None and g is not None else None
+        rows.append([day, fmt(b, 3), fmt(g, 2), fmt(s, 1)])
+    return rows
+
+
+def build_index_daily(c, prev=None):
+    """Daily closing level of the stock index named in c['daily']['index_key'] since the start date.
+
+    Borsa Italiana's chart service answers rows [time in ms at 00:00 UTC, close, open, high, low, close].
+    On exchange holidays it repeats the previous close, so a row equal to the one before is dropped."""
+    d = c["daily"]
+    body = {"request": {"SampleTime": "1d", "TimeFrame": "5y", "RequestedDataSetType": "ohlc", "ChartPriceType": "price",
+                        "Key": d["index_key"], "OffSet": 0, "FromDate": None, "ToDate": None, "UseDelay": True,
+                        "KeyType": "Topic", "KeyType2": "Topic", "Language": "en-US"}}
+    answer = json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=json.dumps(body).encode()))
+    rows, prev_close = [], None
+    for r in sorted(answer["d"], key=lambda r: r[0]):
+        day = dt.datetime.fromtimestamp(r[0] / 1000, dt.timezone.utc).date().isoformat()
+        close = fmt(float(r[5]), 2)
+        if day >= d["start"] and close != prev_close:
+            rows.append([day, close])
+        prev_close = close
+    return rows
+
+
+def build_gdp_usd(c, prev=None):
+    """Nominal GDP in US$ bn from the IMF World Economic Outlook (DataMapper API, indicator NGDPD)
+    for the countries in c['gdp_usd']['countries'], for the two years before the current one and the current year.
+    The API answers {"values": {"NGDPD": {"ITA": {"2025": 2550.111, ...}, ...}}}."""
+    names = c["gdp_usd"]["countries"]
+    values = json.loads(http_get(IMF + "/".join(names)))["values"]["NGDPD"]
+    year = dt.date.today().year
+    rows = []
+    for y in range(year - 2, year + 1):
+        for iso, name in names.items():
+            v = (values.get(iso) or {}).get(str(y))
+            if v is not None:
+                rows.append([str(y), iso, name, fmt(float(v), 3)])
+    if not any(r[1] == c["iso3"] for r in rows):
+        raise RuntimeError("no IMF value for " + c["iso3"])
+    return rows
+
+
+def build_yields(c, prev=None):
+    geos = [c["geo"]] + c["peers"]
+    cells = eurostat("irt_lt_mcby_m", [("geo", g) for g in geos] + [("sinceTimePeriod", c["yields_start"])])
+    t = pivot(cells, "time", lambda x: x["geo"])
+    rows = [[m] + [fmt(t[m].get(g), 3) for g in geos] for m in sorted(t) if t[m].get(c["geo"]) is not None and t[m].get(c["benchmark"]) is not None]
+    return rows
+
+
+def spread_20y_average(c):
+    """Average 10-year spread over the benchmark for the latest 240 months, in bp."""
+    cells = eurostat("irt_lt_mcby_m", [("geo", c["geo"]), ("geo", c["benchmark"]), ("lastTimePeriod", "240")])
+    t = pivot(cells, "time", lambda x: x["geo"])
+    months = [m for m in sorted(t) if c["geo"] in t[m] and c["benchmark"] in t[m]]
+    if len(months) < 240:
+        raise ValueError(f"only {len(months)} months for the 20-year average")
+    months = months[-240:]
+    avg = sum((t[m][c["geo"]] - t[m][c["benchmark"]]) * 100 for m in months) / len(months)
+    label = lambda m: dt.date(int(m[:4]), int(m[5:7]), 1).strftime("%b %Y")
+    return round(avg, 1), f"{label(months[0])} to {label(months[-1])}"
+
+
+def build_fiscal(c, prev=None):
+    g, start = c["geo"], c["fiscal_start"]
+    nfa = eurostat("gov_10q_ggnfa", [("geo", g), ("sector", "S13"), ("unit", "MIO_EUR"), ("s_adj", "NSA"),
+                                     ("na_item", "B9"), ("na_item", "D41PAY"), ("sinceTimePeriod", start)])
+    gdp = eurostat("namq_10_gdp", [("geo", g), ("unit", "CP_MEUR"), ("s_adj", "NSA"), ("na_item", "B1GQ"), ("sinceTimePeriod", start)])
+    debt = eurostat("gov_10q_ggdebt", [("geo", g), ("sector", "S13"), ("unit", "PC_GDP"), ("na_item", "GD"), ("sinceTimePeriod", start)])
+    b9 = {x["time"]: x["value"] for x in nfa if x["na_item"] == "B9"}
+    it = {x["time"]: x["value"] for x in nfa if x["na_item"] == "D41PAY"}
+    y = {x["time"]: x["value"] for x in gdp}
+    d = {x["time"]: x["value"] for x in debt}
+    qs = sorted(y)
+    rows = []
+    for i in range(3, len(qs)):
+        w = qs[i - 3:i + 1]
+        if any(q not in b9 or q not in it for q in w):
+            continue
+        s = sum(y[q] for q in w)
+        bal = sum(b9[q] for q in w) / s * 100
+        intr = sum(it[q] for q in w) / s * 100
+        rows.append([qs[i], fmt(bal, 2), fmt(intr, 2), fmt(bal + intr, 2), fmt(d.get(qs[i]), 1)])
+    return rows
+
+
+def build_gdp(c, prev=None):
+    geos = [c["geo"], c["ea_geo_gdp"]]
+    cells = eurostat("namq_10_gdp", [("geo", g) for g in geos] + [("unit", "CLV_PCH_PRE"), ("unit", "CLV_PCH_SM"), ("s_adj", "SCA"),
+                                                                    ("na_item", "B1GQ"), ("sinceTimePeriod", c["gdp_start"])])
+    t = pivot(cells, "time", lambda x: (x["geo"], x["unit"]))
+    rows = []
+    for q in sorted(t):
+        r = t[q]
+        if r.get((c["geo"], "CLV_PCH_PRE")) is None:
+            continue
+        rows.append([q, fmt(r.get((c["geo"], "CLV_PCH_PRE")), 1), fmt(r.get((c["geo"], "CLV_PCH_SM")), 1),
+                     fmt(r.get((geos[1], "CLV_PCH_PRE")), 1), fmt(r.get((geos[1], "CLV_PCH_SM")), 1)])
+    return rows
+
+
+def build_macro(c, prev=None):
+    g, ea, start = c["geo"], c["ea_geo_macro"], c["macro_start"]
+    hicp = eurostat("prc_hicp_minr", [("geo", g), ("geo", ea), ("coicop18", "TOTAL"), ("unit", "RCH_A"), ("sinceTimePeriod", start)])
+    une = eurostat("une_rt_m", [("geo", g), ("geo", ea), ("s_adj", "SA"), ("age", "TOTAL"), ("sex", "T"), ("unit", "PC_ACT"), ("sinceTimePeriod", start)])
+    esi = eurostat("ei_bssi_m_r2", [("geo", g), ("geo", ea), ("indic", "BS-ESI-I"), ("s_adj", "SA"), ("sinceTimePeriod", start)])
+    t = {}
+    for name, cells in (("hicp", hicp), ("une", une), ("esi", esi)):
+        for x in cells:
+            t.setdefault(x["time"], {})[(name, "IT" if x["geo"] == g else "EA")] = x["value"]
+    cols = [("hicp", "IT"), ("hicp", "EA"), ("une", "IT"), ("une", "EA"), ("esi", "IT"), ("esi", "EA")]
+    return [[m] + [fmt(t[m].get(k), 1) for k in cols] for m in sorted(t)]
+
+
+def build_holders(c, prev=None):
+    area, start = c["geo"], c["holders_start"]
+    a = ecb("QSA", f"Q.N.{area}.W2.S121+S12T+S12Q+S12P+S1M+S11+S13+S1.S13.N.A.LE.F3.T._Z.XDC._T.S.V.N._T", start)
+    b = ecb("QSA", f"Q.N.{area}.W0+W1.S13.S1.N.L.LE.F3.T._Z.XDC._T.S.V.N._T", start)
+    names = {("W2", "S121"): "bdi", ("W2", "S12T"): "banks", ("W2", "S12Q"): "insurers_pensions", ("W2", "S12P"): "funds_otherfin",
+             ("W2", "S1M"): "households", ("W2", "S11"): "nfc", ("W2", "S13"): "gov", ("W2", "S1"): "domestic_total",
+             ("W1", "S13"): "nonresidents", ("W0", "S13"): "total"}
+    t = {}
+    for x in a + b:
+        parts = x["key"].split(".")
+        col = names.get((parts[4], parts[5]))
+        if col:
+            t.setdefault(x["time"], {})[col] = x["value"] / 1000
+    cols = HEADERS["holders_quarterly.csv"][1:]
+    return [[q] + [fmt(t[q].get(k), 1) for k in cols] for q in sorted(t) if "total" in t[q]]
+
+
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "gdp_usd.csv": build_gdp_usd, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+            "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders}
+
+
+# ---------------------------------------------------------------- files and checks
+def csv_text(header, rows):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+def parse(name, text):
+    """Parse and check a dataset file; return rows (dicts for CSV, objects for JSON) or raise."""
+    if name.endswith(".json"):
+        data = json.loads(text)
+        if not isinstance(data, list) or not data or not all(isinstance(r, dict) for r in data):
+            raise ValueError("expected a non-empty JSON array of objects")
+        return data
+    reader = csv.DictReader(io.StringIO(text))
+    if reader.fieldnames != HEADERS[name]:
+        raise ValueError(f"unexpected columns {reader.fieldnames}")
+    rows = list(reader)
+    if len(rows) < 3:
+        raise ValueError("too few rows")
+    for r in rows:
+        for k, v in r.items():
+            if k not in ("month", "quarter", "date", "iso", "country") and v not in ("", None):
+                float(v)
+    return rows
+
+
+def last_period(name, rows):
+    if name.endswith(".csv"):
+        return max(r[HEADERS[name][0]] for r in rows)
+    keys = [r.get("date") or r.get("updated") or r.get("reviewed") or r.get("as_of") or "" for r in rows]
+    return max(keys) if any(keys) else ""
+
+
+def read(path):
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+# ---------------------------------------------------------------- main steps
+def pull_content(cfg, country, cache, offline):
+    """Download Claude's content files into cache/<country>/content. Returns {name: status}."""
+    base = (cfg.get("content_url") or "").strip()
+    status = {}
+    if not base or offline:
+        return {n: "not downloaded" for n in CONTENT_FILES + OFFICIAL_FILES}
+    base = base.replace("{country}", country)
+    if not base.endswith("/"):
+        base += "/"
+    headers = {"Authorization": f"Bearer {cfg['github_token']}"} if cfg.get("github_token") else {}
+    if "api.github.com" in base:  # GitHub contents API returns the raw file with this header
+        headers.update({"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"})
+    for name in CONTENT_FILES + OFFICIAL_FILES:
+        try:
+            text = http_get(base + name, headers=headers, tries=2)
+            parse(name, text)
+            write(cache / "content" / name, text)
+            status[name] = "downloaded"
+        except Exception as e:
+            status[name] = f"failed ({str(e)[:120]})"
+            level = logging.WARNING if name in CONTENT_FILES else logging.INFO
+            log.log(level, "content %s: %s", name, status[name])
+    return status
+
+
+def fetch_official(c, cache, offline):
+    status = {}
+    for name, fn in BUILDERS.items():
+        if offline:
+            status[name] = "not downloaded"
+            continue
+        try:
+            text = csv_text(HEADERS[name], fn(c, read(cache / "official" / name)))
+            parse(name, text)
+            write(cache / "official" / name, text)
+            status[name] = "downloaded"
+            log.info("official %s: ok", name)
+        except Exception as e:
+            status[name] = f"failed ({str(e)[:120]})"
+            log.warning("official %s: %s", name, status[name])
+    return status
+
+
+def choose(name, cdir, cache):
+    """Pick the freshest valid copy of a dataset. Returns (rows, origin, latest period)."""
+    if name in OFFICIAL_FILES:
+        candidates = [("Downloaded on this PC", cache / "official" / name), ("Claude content folder", cache / "content" / name),
+                      ("Copy shipped with the app", cdir / "data" / name)]
+    else:
+        candidates = [("Claude content folder", cache / "content" / name), ("Copy shipped with the app", cdir / "content" / name)]
+    best = None
+    for origin, path in candidates:
+        text = read(path)
+        if text is None:
+            continue
+        try:
+            rows = parse(name, text)
+        except Exception as e:
+            log.warning("ignoring %s (%s): %s", path, origin, e)
+            continue
+        lp = last_period(name, rows)
+        if best is None or (name in OFFICIAL_FILES and lp > best[2]):
+            best = (rows, origin, lp)
+        if name not in OFFICIAL_FILES:
+            break  # content: the newest download wins, then the shipped copy
+    return best
+
+
+def image_uri(path):
+    """A picture from the country folder as a data: URL, so the page stays a single file."""
+    if not path.exists():
+        log.warning("background picture missing: %s", path)
+        return "data:,"
+    kind = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp"}.get(path.suffix.lower(), "jpeg")
+    return f"data:image/{kind};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def attach_pictures(cdir, parties):
+    """Put the user's own leader photos and party logos, if any, into the party rows as data: URLs.
+
+    countries/<country>/img/people/<id>.jpg|png|webp and img/logos/<id>.jpg|png|webp, where id is the party id."""
+    for r in parties or []:
+        pid = str(r.get("id", ""))
+        if not re.fullmatch(r"[a-z0-9_-]+", pid):
+            continue
+        for field, folder in (("photo", "people"), ("logo", "logos")):
+            for ext in (".jpg", ".jpeg", ".png", ".webp"):
+                f = cdir / "img" / folder / (pid + ext)
+                if f.exists():
+                    r[field] = image_uri(f)
+                    break
+
+
+def build_page(cdir, c, datasets, origins, out_path):
+    page = (cdir / "page.html").read_text(encoding="utf-8")
+    app = (cdir / "app.js").read_text(encoding="utf-8")
+    web = ROOT / "web"
+    now = dt.datetime.now()
+    today = now.date()
+    trs = []
+    for key, (title, src, link) in META.items():
+        origin, lp = origins.get(key, ("missing", ""))
+        stale = ""
+        if key == "narrative":
+            upd = max((r.get("updated", "") for r in datasets.get(key) or []), default="")
+            try:
+                if (today - dt.date.fromisoformat(upd)).days > 4:
+                    stale = " stale"
+            except ValueError:
+                pass
+        src_html = f'<a href="{html.escape(link)}" target="_blank" rel="noopener">{html.escape(src)}</a>' if link else html.escape(src)
+        trs.append(f"<tr><td>{html.escape(title)}</td><td>{src_html}</td><td class='{stale.strip()}'>{html.escape(lp)}</td><td>{html.escape(origin)}</td></tr>")
+    table = ("<table><thead><tr><th>Data</th><th>Source</th><th>Latest</th><th>Copy used</th></tr></thead><tbody>"
+             + "".join(trs) + "</tbody></table>")
+    page = page.replace("%%BUILT%%", html.escape(now.strftime("%d %b %Y %H:%M"))).replace("%%SOURCES%%", table)
+    page = re.sub(r"%%IMG:([\w.-]+)%%", lambda m: image_uri(cdir / "img" / m.group(1)), page)
+    blob = json.dumps(datasets, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    doc = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(c['title'])}</title>
+<style>{(web / 'theme.css').read_text(encoding='utf-8')}</style></head>
+<body><div id="dash-root">
+{page}
+</div>
+<script id="dash-data" type="application/json">{blob}</script>
+<script>{(web / 'd3.v7.min.js').read_text(encoding='utf-8')}</script>
+<script>{(web / 'shim.js').read_text(encoding='utf-8')}</script>
+<script>{app}</script>
+<script>dash._start();</script>
+</body></html>
+"""
+    write(out_path, doc)
+
+
+def run_country(cfg, country, offline, open_page):
+    cdir = ROOT / "countries" / country
+    c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
+    cache = ROOT / "cache" / country
+    log.info("=== %s", c["name"])
+    pull_content(cfg, country, cache, offline)
+    fetch_official(c, cache, offline)
+    datasets, origins = {}, {}
+    for name in OFFICIAL_FILES + CONTENT_FILES:
+        key = name.rsplit(".", 1)[0]
+        best = choose(name, cdir, cache)
+        if best is None:
+            datasets[key] = None
+            origins[key] = ("missing", "")
+            log.error("%s: no usable copy", name)
+            continue
+        datasets[key], origin, lp = best
+        origins[key] = (origin, lp)
+    # Recompute the long-run average spread from Eurostat when possible.
+    if not offline and datasets.get("reference"):
+        try:
+            avg, period = spread_20y_average(c)
+            for r in datasets["reference"]:
+                if r.get("key") == c["spread_avg_key"]:
+                    r.update(value=avg, period=period, source="Eurostat irt_lt_mcby_m, computed on this PC")
+            log.info("20-year average spread: %s bp (%s)", avg, period)
+        except Exception as e:
+            log.warning("20-year average not recomputed: %s", e)
+    attach_pictures(cdir, datasets.get("parties"))
+    out = ROOT / "output" / c["output"]
+    build_page(cdir, c, datasets, origins, out)
+    log.info("page written: %s", out)
+    if open_page:
+        webbrowser.open(out.as_uri())
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--open", action="store_true", help="open the page when done")
+    ap.add_argument("--offline", action="store_true", help="skip downloads and rebuild from saved copies")
+    ap.add_argument("--country", help="only this country folder, e.g. italy")
+    args = ap.parse_args()
+    (ROOT / "output").mkdir(exist_ok=True)
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except Exception:
+        pass
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.FileHandler(ROOT / "output" / "update.log", encoding="utf-8"), logging.StreamHandler(sys.stdout)])
+    cfg_path = ROOT / "config.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+    countries = [args.country] if args.country else cfg.get("countries", ["italy"])
+    ok = True
+    for country in countries:
+        try:
+            run_country(cfg, country, args.offline, args.open)
+        except Exception:
+            ok = False
+            log.exception("%s failed", country)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,30 @@
+[
+ {
+  "chamber": "Chamber",
+  "seats_total": 400,
+  "abroad": 8,
+  "life": 0,
+  "bonus": 70,
+  "cap": 220,
+  "list_threshold": 3,
+  "coalition_threshold": 10,
+  "bonus_threshold": 42,
+  "rescue_min": 1,
+  "source": "Stabilicum, as described by Sky TG24, L'Espresso and Il Post",
+  "url": "https://tg24.sky.it/politica/approfondimenti/legge-elettorale-stabilicum-come-funziona"
+ },
+ {
+  "chamber": "Senate",
+  "seats_total": 200,
+  "abroad": 4,
+  "life": 5,
+  "bonus": 35,
+  "cap": 113,
+  "list_threshold": 3,
+  "coalition_threshold": 10,
+  "bonus_threshold": 42,
+  "rescue_min": 1,
+  "source": "Stabilicum, as described by Sky TG24, L'Espresso and Il Post",
+  "url": "https://tg24.sky.it/politica/approfondimenti/legge-elettorale-stabilicum-come-funziona"
+ }
+]

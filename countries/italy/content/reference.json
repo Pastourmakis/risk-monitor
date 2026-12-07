@@ -1,0 +1,5 @@
+[
+{"key":"spread_it_20y_avg","label":"Italy 10y spread over Bund, 20-year average","value":166.5,"unit":"bp","period":"Nov 2006 to Oct 2026","source":"Eurostat irt_lt_mcby_m monthly convergence yields, own calculation","url":"https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"},
+{"key":"bonus_threshold","label":"Stabilicum majority-bonus threshold","value":42,"unit":"% of valid votes in both chambers","period":"Electoral law in force since October 2026","source":"Il Post","url":"https://ilpost.it/2026/10/07/legge-elettorale-stabilicum-premio-di-maggioranza-42-per-cento"},
+{"key":"ecb_deposit_rate","label":"ECB deposit facility rate","value":2.50,"unit":"%","period":"Confirmed 29 Oct 2026","source":"PMI.it","url":"https://www.pmi.it/finanza/risparmio/483777/tassi-bce-previsioni.html"}
+]
