@@ -238,6 +238,25 @@ class Pictures(unittest.TestCase):
         self.assertIsNone(rows[1]["photo"])
 
 
+class BundWithoutBdI(unittest.TestCase):
+    def test_bund_updates_when_bdi_fails(self):
+        orig = update.http_get
+        net = FakeNet()
+        def no_bdi(url, *a, **k):
+            if "bancaditalia" in url:
+                raise RuntimeError("HTTP Error 500")
+            return net(url, *a, **k)
+        update.http_get = no_bdi
+        try:
+            c = json.loads((APP / "countries/italy/country.json").read_text())
+            prev = "date,btp10y,bund10y,spread_bp\n" + "".join(f"2023-11-{d:02d},4.5,2.7,180.0\n" for d in range(1, 6))
+            rows = update.build_yields_daily(c, prev)
+        finally:
+            update.http_get = orig
+        self.assertEqual(rows[0][1], "4.500")  # BTP kept
+        self.assertTrue(any(r[2] for r in rows))  # Bund filled from the Bundesbank
+
+
 class Spreads(unittest.TestCase):
     def test_teleborsa(self):
         orig = update.http_get

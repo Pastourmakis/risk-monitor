@@ -205,17 +205,27 @@ def build_yields_daily(c, prev=None):
 
     BTP: Banca d'Italia's gross yield on the benchmark 10-year BTP (table BMK0200), published once a
     month. Bund: the Bundesbank's 10-year par yield on listed Federal securities, published daily.
-    With a saved copy (prev) only the last three Banca d'Italia pages are read again."""
+    With a saved copy (prev) only the last three Banca d'Italia pages are read again. If Banca d'Italia
+    cannot be reached, the BTP yields already known are kept and the Bund is still brought up to date."""
     d = c["daily"]
     start = d["start"]
+    if not prev and c.get("_dir"):
+        shipped = Path(c["_dir"]) / "data" / "yields_daily.csv"
+        prev = shipped.read_text(encoding="utf-8") if shipped.exists() else None
     known = {}
     for r in csv.DictReader(io.StringIO(prev or "")):
         if r.get("date", "") >= start and r.get("btp10y"):
             known[r["date"]] = float(r["btp10y"])
     week_after = (dt.date.fromisoformat(start) + dt.timedelta(days=7)).isoformat()
     full = not known or min(known) > week_after
-    btp = {} if full else known
-    btp.update(bdi_daily(d["bdi_cube"], d["bdi_series"], start if full else None, 80 if full else 3))
+    btp = {} if full else dict(known)
+    try:
+        btp.update(bdi_daily(d["bdi_cube"], d["bdi_series"], start if full else None, 80 if full else 3))
+    except Exception as e:
+        if not known:
+            raise
+        log.warning("Banca d'Italia not reached (%s), BTP yields kept up to %s", str(e)[:80], max(known))
+        btp = known
     bund = bbk_series(d["bund_key"], start)
     rows = []
     for day in sorted(x for x in set(btp) | set(bund) if x >= start):
@@ -770,6 +780,7 @@ def build_page(cdir, c, datasets, origins, out_path):
 def run_country(cfg, country, offline, open_page):
     cdir = ROOT / "countries" / country
     c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
+    c["_dir"] = str(cdir)
     cache = ROOT / "cache" / country
     log.info("=== %s", c["name"])
     pull_content(cfg, country, cache, offline)
