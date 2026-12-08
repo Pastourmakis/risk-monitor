@@ -23,7 +23,27 @@
     "bdi_cube": "BMK0200",
     "bdi_series": "MFN_BMK.D.020.922.0.EUR.210",
     "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
-    "index_key": "FTSEMIB.IDX"
+    "index_key": "FTSEMIB.IDX",
+    "btp_benchmarks": [
+      {
+        "isin": "IT0005676504",
+        "coupon": 3.45,
+        "maturity": "2036-02-01",
+        "from": "2025-11-01"
+      },
+      {
+        "isin": "IT0005706285",
+        "coupon": 3.8,
+        "maturity": "2036-07-01",
+        "from": "2026-04-20"
+      },
+      {
+        "isin": "IT0005729931",
+        "coupon": 4.0,
+        "maturity": "2036-10-01",
+        "from": "2026-08-31"
+      }
+    ]
   },
   "iso3": "ITA",
   "gdp_usd": {

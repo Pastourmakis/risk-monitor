@@ -178,6 +178,9 @@ class FakeNet:
 
     # --- Borsa Italiana: [ms, close, open, high, low, close], with the previous close repeated on a holiday
     def borsa(self, body):
+        if body["request"]["Key"].endswith(".MOT"):  # benchmark BTP closes, as the real service answers
+            days = [("2026-12-03", 97.94), ("2026-12-04", 98.51), ("2026-12-07", 98.58)]
+            return json.dumps({"d": [[int(dt.datetime.fromisoformat(d + "T00:00:00+00:00").timestamp() * 1000), p, p, p, p, p] for d, p in days]})
         assert body["request"]["Key"] == "FTSEMIB.IDX"
         rows = read_csv(SEED_DATA / "ftsemib_daily.csv")
         out = [[1636934400000, 27000.0, 27000.0, 27100.0, 26900.0, 27000.0]]  # before the start date
@@ -255,6 +258,23 @@ class BundWithoutBdI(unittest.TestCase):
             update.http_get = orig
         self.assertEqual(rows[0][1], "4.500")  # BTP kept
         self.assertTrue(any(r[2] for r in rows))  # Bund filled from the Bundesbank
+
+
+class BtpFromMot(unittest.TestCase):
+    def test_yield_matches_press_closes(self):
+        # Radiocor closing yields of the benchmark BTP 4% 1 Oct 2036 on these days: 4.30, 4.23, 4.21
+        for day, px, press in [("2026-12-03", 97.94, 4.30), ("2026-12-04", 98.51, 4.23), ("2026-12-07", 98.58, 4.21)]:
+            self.assertAlmostEqual(update.btp_yield(px, 4.0, dt.date(2036, 10, 1), dt.date.fromisoformat(day)), press, delta=0.015)
+
+    def test_benchmark_yields_after_official_data(self):
+        orig = update.http_get
+        update.http_get = FakeNet()
+        try:
+            c = json.loads((APP / "countries/italy/country.json").read_text())
+            got = update.mot_benchmark_yields(c, "2026-12-03")
+        finally:
+            update.http_get = orig
+        self.assertEqual(sorted(got), ["2026-12-04", "2026-12-07"])
 
 
 class Spreads(unittest.TestCase):
@@ -354,6 +374,7 @@ class Builders(unittest.TestCase):
         self.same_as_seed("yields_monthly.csv")
 
     def test_yields_daily_full(self):
+        self.c["daily"].pop("btp_benchmarks")  # Banca d'Italia part only; the MOT part is tested in BtpFromMot
         self.same_as_seed("yields_daily.csv")
         pages = [u for u in self.net.calls if "bancaditalia" in u]
         self.assertEqual(len(pages), 37)  # 1,096 calendar days back to 1 Nov 2023, 30 a page
@@ -373,6 +394,7 @@ class Builders(unittest.TestCase):
         update.parse("gdp_usd.csv", update.csv_text(update.HEADERS["gdp_usd.csv"], rows))
 
     def test_yields_daily_incremental(self):
+        self.c["daily"].pop("btp_benchmarks")
         seed = (SEED_DATA / "yields_daily.csv").read_text()
         rows = list(csv.reader(io.StringIO(seed)))
         for r in rows[1:]:

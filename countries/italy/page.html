@@ -321,9 +321,9 @@ body{font-family:var(--font-anthropic-sans)}
   <p class="note">Daily closing spreads from Borsa Italiana (data by Teleborsa), downloaded on every build. The 20-year average is computed from Eurostat's monthly yields, so it uses a different source.</p>
 
   <h2 id="mk-ydaily">10-year yields, daily, %</h2>
-  <p class="it-leg"><span><i data-c="0"></i>BTP</span><span><i data-c="3"></i>Bund</span><span><i class="vdash"></i>Start of press closes</span></p>
-  <div class="it-fig sm dash-skeleton" data-draw="ch-ydaily" data-source="yields_daily markets_daily" role="img" aria-label="Daily 10-year BTP and Bund yields since November 2023, official data followed by press closes"></div>
-  <p class="note">Official data are Banca d'Italia's benchmark BTP yield and the Bundesbank's par yield, continued with press closes where the official series have not reached yet.</p>
+  <p class="it-leg"><span><i data-c="0"></i>BTP</span><span><i data-c="3"></i>Bund</span><span><i class="vdash"></i>Start of Borsa Italiana prices</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-ydaily" data-source="yields_daily" role="img" aria-label="Daily 10-year BTP and Bund yields since November 2023"></div>
+  <p class="note">The BTP line is Banca d'Italia's benchmark yield up to its latest monthly release, then the yield of the benchmark 10-year BTP worked out from its daily closing price on Borsa Italiana's MOT, compounded annually as the Italian press quotes it. The Bund is the Bundesbank's 10-year par yield.</p>
 
   <h2 id="mk-mib">FTSE MIB, daily close since November 2023</h2>
   <div class="it-fig sm dash-skeleton" data-draw="ch-mib" data-source="ftsemib_daily markets_daily" role="img" aria-label="Daily closing level of the FTSE MIB index since November 2023"></div>
