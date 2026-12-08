@@ -91,6 +91,8 @@ class FakeNet:
             return self.bbk(q["startPeriod"][0])
         if parsed.netloc == "charts.borsaitaliana.it":
             return self.borsa(json.loads(data.decode()))
+        if parsed.netloc == "en.wikipedia.org":
+            return json.dumps({"parse": {"title": "Opinion polling", "revid": 1, "text": (FIX / "wiki_polls_sample.html").read_text()}})
         if parsed.netloc == "www.imf.org":
             return (FIX / "imf_ngdpd_sample.json").read_text()
         ds = parsed.path.rsplit("/", 1)[1]
@@ -232,6 +234,34 @@ class Pictures(unittest.TestCase):
         self.assertTrue(rows[0]["photo"].startswith("data:image/png;base64,"))
         self.assertIsNone(rows[0]["logo"])
         self.assertIsNone(rows[1]["photo"])
+
+
+class WikiPolls(unittest.TestCase):
+    def setUp(self):
+        self.orig = update.http_get
+        update.http_get = FakeNet()
+        self.c = json.loads((APP / "countries/italy/country.json").read_text())
+
+    def tearDown(self):
+        update.http_get = self.orig
+
+    def test_reader(self):
+        polls, rev = update.wiki_polls(self.c)
+        got = {(p[0].isoformat(), p[1]): p[2] for p in polls}
+        self.assertEqual(rev, 1)
+        self.assertEqual(got[("2026-12-07", "SWG")], {"fdi": 28.4, "pd": 20.1, "lega": 5.8, "scn": 1.0, "CSX": 45.0, "CDX": 43.4})
+        self.assertEqual(got[("2026-12-01", "EMG")]["lega"], 6.8)  # footnote dropped
+        self.assertNotIn("scn", got[("2026-12-01", "EMG")])  # empty cell
+        self.assertNotIn("lega", got[("2026-11-12", "Noto")])  # joint list spanning two columns
+        self.assertIn(("2025-01-07", "EMG"), got)  # end date in the table's year
+        self.assertFalse(any("election" in k[1] for k in got))
+        self.assertEqual(len(polls), 4)  # the note row is skipped
+
+    def test_too_few_polls_is_refused(self):
+        with self.assertRaises(RuntimeError):
+            update.build_poll_latest(self.c)
+        with self.assertRaises(RuntimeError):
+            update.build_polls_monthly(self.c)
 
 
 class DailyParsers(unittest.TestCase):

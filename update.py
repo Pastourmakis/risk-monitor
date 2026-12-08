@@ -15,6 +15,7 @@ Usage:  python update.py            refresh everything and rebuild the page
 Needs only the Python standard library (3.9 or later).
 """
 import argparse
+import html.parser
 import base64
 import csv
 import datetime as dt
@@ -39,14 +40,16 @@ BDI = "https://infostat.bancaditalia.it/inquiry/home?calltype=asin&service=PROSP
 BBK = "https://api.statistiken.bundesbank.de/rest/data/"
 BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
 IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+WIKI_UA = "risk-monitor/1.0 (personal dashboard; https://github.com/Pastourmakis/risk-monitor)"
 
 # Files written by Claude and pulled from the content folder.
 CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.json", "cds.json",
-                 "reference.json", "forecasts.json", "polls_monthly.csv",
-                 "parties.json", "parliament.json", "poll_latest.json", "electoral_rules.json", "government.json"]
+                 "reference.json", "forecasts.json",
+                 "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
 OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
-                  "macro_monthly.csv", "holders_quarterly.csv"]
+                  "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "IT", "DE", "FR", "ES", "EL"],
     "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp"],
@@ -58,6 +61,7 @@ HEADERS = {
     "holders_quarterly.csv": ["quarter", "bdi", "banks", "insurers_pensions", "funds_otherfin", "households", "nfc", "gov",
                               "domestic_total", "nonresidents", "total"],
     "polls_monthly.csv": ["month", "n_polls", "FdI", "PD", "M5S", "Lega", "FI", "AVS", "FN", "CSX", "CDX"],
+    "poll_latest.csv": ["date", "party_id", "share", "n_polls", "source", "url"],
 }
 META = {
     "yields_monthly": ("10-year yields, monthly", "Eurostat irt_lt_mcby_m", "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"),
@@ -68,7 +72,7 @@ META = {
     "gdp_quarterly": ("Real GDP growth", "Eurostat namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
     "macro_monthly": ("Inflation, jobs and sentiment", "Eurostat prc_hicp_minr, une_rt_m, ei_bssi_m_r2", "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table"),
     "holders_quarterly": ("Holders of government bonds", "ECB quarterly sector accounts (QSA)", "https://data.ecb.europa.eu/data/datasets/QSA"),
-    "polls_monthly": ("Poll averages", "Monthly means of polls listed on Wikipedia, compiled by Claude", "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Italian_general_election"),
+    "polls_monthly": ("Poll averages", "Monthly means of the national polls listed on Wikipedia, computed by update.py", "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Italian_general_election"),
     "markets_daily": ("Daily market closes", "Il Sole 24 Ore Radiocor, ANSA, Teleborsa closing reports, compiled by Claude", None),
     "cds": ("5-year CDS quotes", "Free quote pages, compiled by Claude", None),
     "reference": ("Reference levels", "20-year average recomputed here from Eurostat; others compiled by Claude", None),
@@ -346,7 +350,209 @@ def build_holders(c, prev=None):
     return [[q] + [fmt(t[q].get(k), 1) for k in cols] for q in sorted(t) if "total" in t[q]]
 
 
-BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "gdp_usd.csv": build_gdp_usd, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+# ---------- polls from Wikipedia ----------
+MONTHS = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+
+
+class _Tables(html.parser.HTMLParser):
+    """Collects every wikitable as a grid of cells ({text, links, colspan, rowspan}) together with the most recent
+    four-digit year heading (h2 to h4) seen before the table."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables, self.year, self.heading, self.stack = [], None, None, []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("h2", "h3", "h4"):
+            self.heading = ""
+        if tag == "table" and "wikitable" in (a.get("class") or ""):
+            self.stack.append({"year": self.year, "rows": [], "row": None, "cell": None, "skip": 0})
+            return
+        if not self.stack:
+            return
+        t = self.stack[-1]
+        if tag == "table":
+            t["skip"] += 1  # a table nested in a cell, such as a collapsed list of others
+        elif t["skip"]:
+            return
+        elif tag == "tr":
+            t["row"] = []
+        elif tag in ("td", "th") and t["row"] is not None:
+            t["cell"] = {"tag": tag, "text": "", "links": [], "colspan": int(re.sub(r"\D", "", a.get("colspan") or "") or 1),
+                         "rowspan": int(re.sub(r"\D", "", a.get("rowspan") or "") or 1)}
+        elif tag == "a" and t["cell"] is not None:
+            t["cell"]["links"].append(a.get("title") or "")
+        elif tag in ("style", "sup") and t["cell"] is not None:
+            t["cell"]["hide"] = t["cell"].get("hide", 0) + 1
+        elif tag == "br" and t["cell"] is not None:
+            t["cell"]["text"] += "\n"
+
+    def handle_endtag(self, tag):
+        if tag in ("h2", "h3", "h4") and self.heading is not None:
+            m = re.fullmatch(r"\s*((?:19|20)\d\d)\s*(\[edit\])?\s*", self.heading)
+            if m:
+                self.year = int(m.group(1))
+            self.heading = None
+        if not self.stack:
+            return
+        t = self.stack[-1]
+        if tag == "table":
+            if t["skip"]:
+                t["skip"] -= 1
+            else:
+                self.tables.append(self.stack.pop())
+        elif t["skip"]:
+            return
+        elif tag in ("style", "sup") and t["cell"] is not None and t["cell"].get("hide"):
+            t["cell"]["hide"] -= 1
+        elif tag in ("td", "th") and t["cell"] is not None and t["row"] is not None:
+            t["row"].append(t["cell"])
+            t["cell"] = None
+        elif tag == "tr" and t["row"] is not None:
+            t["rows"].append(t["row"])
+            t["row"] = None
+
+    def handle_data(self, data):
+        if self.heading is not None:
+            self.heading += data
+        if self.stack and not self.stack[-1]["skip"]:
+            cell = self.stack[-1]["cell"]
+            if cell is not None and not cell.get("hide"):
+                cell["text"] += data
+
+
+def _grid(rows):
+    """Expand rowspan and colspan so every row has one entry per column. A cell spanning several party columns
+    (a joint list) is kept only once, in its first column, and marked as spanned in the others."""
+    out, carry = [], {}
+    for row in rows:
+        line, col, cells = [], 0, list(row)
+        while cells or carry.get(col):
+            if carry.get(col):
+                cell, left = carry[col]
+                line.append(dict(cell, spanned=True))
+                carry[col] = (cell, left - 1) if left > 1 else None
+                col += 1
+                continue
+            cell = cells.pop(0)
+            for k in range(cell["colspan"]):
+                line.append(cell if k == 0 else dict(cell, spanned=True))
+                if cell["rowspan"] > 1:
+                    carry[col] = (cell, cell["rowspan"] - 1)
+                col += 1
+        out.append(line)
+    return out
+
+
+def _num(text):
+    t = re.sub(r"\[[^\]]*\]", "", text.split("\n")[0]).strip().replace(",", ".")
+    return float(t) if re.fullmatch(r"\d{1,2}(\.\d+)?", t) else None
+
+
+def _end_date(text, year):
+    """'2–7 Dec' -> 7 Dec, '30 Nov – 1 Dec' -> 1 Dec, in the table's year."""
+    t = re.sub(r"\[[^\]]*\]", "", text).replace("\u2013", "-").replace("\u2014", "-")
+    m = re.search(r"(\d{1,2})\s+([A-Z][a-z]{2})[a-z]*\.?\s*$", t.strip())
+    if not m or m.group(2) not in MONTHS or not year:
+        return None
+    try:
+        return dt.date(year, MONTHS[m.group(2)], int(m.group(1)))
+    except ValueError:
+        return None
+
+
+def wiki_polls(c):
+    """Individual national polls from the Wikipedia article in c['polls']['page'], as
+    (end date, firm, {party id or 'CSX'/'CDX': share}) and the article's revision id."""
+    q = urllib.parse.urlencode({"action": "parse", "page": c["polls"]["page"], "prop": "text|revid", "format": "json",
+                                "formatversion": "2", "redirects": "1"})
+    j = json.loads(http_get(WIKI_API + "?" + q, headers={"User-Agent": WIKI_UA}))["parse"]
+    p = _Tables()
+    p.feed(j["text"])
+    by_title = c["polls"]["columns"]
+    polls = []
+    for t in p.tables:
+        grid = _grid(t["rows"])
+        head = next((r for r in grid if any("Fieldwork" in x["text"] for x in r)), None)
+        if head is None or not t["year"]:
+            continue
+        cols = {}
+        for i, h in enumerate(head):
+            pid = next((by_title[l] for l in h["links"] if l in by_title), None)
+            label = re.sub(r"\[[^\]]*\]", "", h["text"]).strip()
+            if pid is None and label in ("CSX", "CDX"):
+                pid = label
+            if pid and pid not in cols.values():
+                cols[i] = pid
+        if not {"fdi", "pd"} <= set(cols.values()):
+            continue
+        firm_i = next(i for i, h in enumerate(head) if "Polling firm" in h["text"])
+        date_i = next(i for i, h in enumerate(head) if "Fieldwork" in h["text"])
+        for r in grid[grid.index(head) + 1:]:
+            if len(r) < len(head) or r[date_i]["tag"] != "td" or r[firm_i].get("spanned") or r[firm_i]["colspan"] > 3:
+                continue
+            firm = r[firm_i]["text"].strip()
+            if not firm or "election" in firm.lower():
+                continue
+            end = _end_date(r[date_i]["text"], t["year"])
+            if end is None:
+                continue
+            vals = {pid: _num(r[i]["text"]) for i, pid in cols.items() if not r[i].get("spanned") and r[i]["colspan"] == 1}
+            vals = {k: v for k, v in vals.items() if v is not None}
+            if "fdi" in vals and "pd" in vals:
+                polls.append((end, firm, vals))
+    return polls, j.get("revid")
+
+
+def build_polls_monthly(c, prev=None):
+    """Simple monthly means of the national polls on Wikipedia, by the month fieldwork ended, from c['polls']['start']."""
+    polls, _ = wiki_polls(c)
+    start = c["polls"]["start"]
+    names = {"FdI": "fdi", "PD": "pd", "M5S": "m5s", "Lega": "lega", "FI": "fi", "AVS": "avs", "FN": "fn", "CSX": "CSX", "CDX": "CDX"}
+    months = {}
+    for end, _, vals in polls:
+        m = end.strftime("%Y-%m")
+        if m >= start:
+            months.setdefault(m, []).append(vals)
+    rows = []
+    for m in sorted(months):
+        ps = months[m]
+        row = [m, str(len(ps))]
+        for col, pid in names.items():
+            xs = [v[pid] for v in ps if pid in v]
+            row.append(fmt(sum(xs) / len(xs), 1) if xs else "")
+        rows.append(row)
+    if len(rows) < 6 or any(not (10 <= float(r[2]) <= 50) for r in rows if r[2]):
+        raise RuntimeError("implausible poll averages, kept the previous copy")
+    return rows
+
+
+def build_poll_latest(c, prev=None):
+    """Average share of every list over the polls whose fieldwork ended in the last c['polls']['window_days'] days
+    before the newest poll, in the order the lists appear on Wikipedia. Feeds the seat projection."""
+    polls, revid = wiki_polls(c)
+    if not polls:
+        raise RuntimeError("no polls found")
+    newest = max(p[0] for p in polls)
+    first = newest - dt.timedelta(days=c["polls"]["window_days"])
+    recent = [p for p in polls if p[0] > first]
+    order = [pid for pid in c["polls"]["columns"].values() if pid not in ("CSX", "CDX")]
+    url = "https://en.wikipedia.org/w/index.php?oldid=" + str(revid) if revid else "https://en.wikipedia.org/wiki/" + c["polls"]["page"]
+    span = f"{(first + dt.timedelta(days=1)).day} {first + dt.timedelta(days=1):%b}–{newest.day} {newest:%b %Y}"
+    rows = []
+    for pid in dict.fromkeys(order):
+        xs = [v[pid] for _, _, v in recent if pid in v]
+        if xs:
+            rows.append([newest.isoformat(), pid, fmt(sum(xs) / len(xs), 1), str(len(xs)),
+                         f"average of {len(recent)} polls listed on Wikipedia, {span}", url])
+    total = sum(float(r[2]) for r in rows)
+    if len(recent) < 5 or not (80 <= total <= 105) or not any(r[1] == "fdi" for r in rows):
+        raise RuntimeError(f"implausible latest average ({len(recent)} polls, total {total:.1f}), kept the previous copy")
+    return rows
+
+
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
             "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders}
 
 
@@ -374,7 +580,7 @@ def parse(name, text):
         raise ValueError("too few rows")
     for r in rows:
         for k, v in r.items():
-            if k not in ("month", "quarter", "date", "iso", "country") and v not in ("", None):
+            if k not in ("month", "quarter", "date", "iso", "country", "party_id", "source", "url") and v not in ("", None):
                 float(v)
     return rows
 
