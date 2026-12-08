@@ -716,8 +716,9 @@ def image_uri(path):
     if not path.exists():
         log.warning("background picture missing: %s", path)
         return "data:,"
-    kind = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp"}.get(path.suffix.lower(), "jpeg")
-    return f"data:image/{kind};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+            ".woff2": "font/woff2"}.get(path.suffix.lower(), "image/jpeg")
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
 def attach_pictures(cdir, parties):
@@ -758,7 +759,7 @@ def build_page(cdir, c, datasets, origins, out_path):
     table = ("<table><thead><tr><th>Data</th><th>Source</th><th>Latest</th><th>Copy used</th></tr></thead><tbody>"
              + "".join(trs) + "</tbody></table>")
     page = page.replace("%%BUILT%%", html.escape(now.strftime("%d %b %Y %H:%M"))).replace("%%SOURCES%%", table)
-    page = re.sub(r"%%IMG:([\w.-]+)%%", lambda m: image_uri(cdir / "img" / m.group(1)), page)
+    page = re.sub(r"%%IMG:((?:[\w-]+/)?[\w.-]+)%%", lambda m: image_uri(cdir / "img" / m.group(1)), page)
     blob = json.dumps(datasets, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
