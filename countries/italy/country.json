@@ -39,5 +39,24 @@
       "NLD": "Netherlands",
       "USA": "United States"
     }
+  },
+  "polls": {
+    "page": "Opinion_polling_for_the_next_Italian_general_election",
+    "start": "2025-04",
+    "window_days": 30,
+    "columns": {
+      "Brothers of Italy": "fdi",
+      "Democratic Party (Italy)": "pd",
+      "Five Star Movement": "m5s",
+      "Lega (political party)": "lega",
+      "Forza Italia (2013)": "fi",
+      "Action (Italian political party)": "az",
+      "Italia Viva": "iv",
+      "Greens and Left Alliance": "avs",
+      "More Europe": "pe",
+      "Us Moderates": "nm",
+      "South calls North": "scn",
+      "National Future": "fn"
+    }
   }
 }
