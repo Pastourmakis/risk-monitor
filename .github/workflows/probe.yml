@@ -1,0 +1,10 @@
+name: Probe Wikipedia polls table
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wiki_probe.py
