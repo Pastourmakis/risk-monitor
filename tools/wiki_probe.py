@@ -2,9 +2,9 @@ import json, re, urllib.request, urllib.parse
 from html.parser import HTMLParser
 UA = "risk-monitor/1.0 (personal dashboard; https://github.com/Pastourmakis/risk-monitor)"
 page = "Opinion_polling_for_the_next_Italian_general_election"
-url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "parse", "page": page, "prop": "text|sections|revid", "format": "json", "formatversion": "2"})
+url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "parse", "page": page, "prop": "text|sections|revid", "format": "json", "formatversion": "2", "redirects": "1"})
 j = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60).read())["parse"]
-print("revid", j.get("revid"))
+print("title", j.get("title"), "revid", j.get("revid")); print(j["text"][:1500] if len(j["text"]) < 20000 else "")
 print("sections", [(s["index"], s["line"]) for s in j["sections"]][:20])
 html = j["text"]
 print("html length", len(html))
