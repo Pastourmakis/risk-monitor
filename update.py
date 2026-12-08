@@ -41,6 +41,7 @@ BBK = "https://api.statistiken.bundesbank.de/rest/data/"
 BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
 IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
 WIKI_API = "https://en.wikipedia.org/w/api.php"
+TLB = "https://borsaitaliana.teleborsa.it/Pages/Spread/2021/Item.aspx?code={code}&lang=en"
 WIKI_UA = "risk-monitor/1.0 (personal dashboard; https://github.com/Pastourmakis/risk-monitor)"
 
 # Files written by Claude and pulled from the content folder.
@@ -48,12 +49,13 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "reference.json", "forecasts.json",
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
-OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "IT", "DE", "FR", "ES", "EL"],
     "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
+    "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
     "fiscal_quarterly.csv": ["quarter", "balance_4q_pc_gdp", "interest_4q_pc_gdp", "primary_4q_pc_gdp", "debt_pc_gdp"],
     "gdp_quarterly.csv": ["quarter", "gdp_qq_IT", "gdp_yy_IT", "gdp_qq_EA", "gdp_yy_EA"],
@@ -67,6 +69,7 @@ META = {
     "yields_monthly": ("10-year yields, monthly", "Eurostat irt_lt_mcby_m", "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"),
     "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
     "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
+    "spreads_daily": ("10-year spreads over the Bund, daily", "Borsa Italiana (data by Teleborsa)", "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.htm"),
     "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
     "gdp_quarterly": ("Real GDP growth", "Eurostat namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
@@ -240,6 +243,32 @@ def build_index_daily(c, prev=None):
         if day >= d["start"] and close != prev_close:
             rows.append([day, close])
         prev_close = close
+    return rows
+
+
+def teleborsa_spread(code):
+    """Daily closing 10-year spread over the Bund, in bp, from the Teleborsa page that Borsa Italiana embeds at
+    borsaitaliana.it/obbligazioni/spread/italia/btp-bund.htm. The page carries its chart data inline as
+    historical:[[time in ms at 00:00 UTC, close, open, high, low, close, volume], ...], about five years of days."""
+    page = http_get(TLB.format(code=code))
+    m = re.search(r"historical:\[\[(.*?)\]\]", page, re.S)
+    if not m:
+        raise RuntimeError(f"no daily history on the {code} page")
+    out = {}
+    for row in m.group(1).split("],["):
+        f = row.split(",")
+        day = dt.datetime.fromtimestamp(float(f[0]) / 1000, dt.timezone.utc).date().isoformat()
+        out[day] = float(f[1])
+    return out
+
+
+def build_spreads_daily(c, prev=None):
+    """BTP, OAT and Bono 10-year spreads over the Bund, daily closes from Borsa Italiana (Teleborsa)."""
+    series = {k: teleborsa_spread(code) for k, code in c["spreads"].items()}
+    days = sorted(set().union(*series.values()))
+    rows = [[d] + [fmt(series[k][d], 2) if d in series[k] else "" for k in ("btp_bund", "oat_bund", "bono_bund")] for d in days]
+    if len(rows) < 200 or not all(0 < float(r[1]) < 1000 for r in rows[-20:] if r[1]):
+        raise RuntimeError("implausible spread history, kept the previous copy")
     return rows
 
 
@@ -552,7 +581,7 @@ def build_poll_latest(c, prev=None):
     return rows
 
 
-BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
             "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders}
 
 

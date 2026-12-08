@@ -91,6 +91,8 @@ class FakeNet:
             return self.bbk(q["startPeriod"][0])
         if parsed.netloc == "charts.borsaitaliana.it":
             return self.borsa(json.loads(data.decode()))
+        if parsed.netloc == "borsaitaliana.teleborsa.it":
+            return (FIX / "teleborsa_spread_sample.html").read_text()
         if parsed.netloc == "en.wikipedia.org":
             return json.dumps({"parse": {"title": "Opinion polling", "revid": 1, "text": (FIX / "wiki_polls_sample.html").read_text()}})
         if parsed.netloc == "www.imf.org":
@@ -234,6 +236,20 @@ class Pictures(unittest.TestCase):
         self.assertTrue(rows[0]["photo"].startswith("data:image/png;base64,"))
         self.assertIsNone(rows[0]["logo"])
         self.assertIsNone(rows[1]["photo"])
+
+
+class Spreads(unittest.TestCase):
+    def test_teleborsa(self):
+        orig = update.http_get
+        update.http_get = FakeNet()
+        try:
+            c = json.loads((APP / "countries/italy/country.json").read_text())
+            rows = update.build_spreads_daily(c)
+        finally:
+            update.http_get = orig
+        self.assertEqual(len(rows), 250)
+        self.assertEqual(rows[0], ["2021-12-08", "100.50", "100.50", "100.50"])
+        update.parse("spreads_daily.csv", update.csv_text(update.HEADERS["spreads_daily.csv"], rows))
 
 
 class WikiPolls(unittest.TestCase):

@@ -11,6 +11,7 @@ A dashboard you run on your own Windows PC. It opens as a page in your browser a
 | Daily 10-year Bund yield since November 2023 | Deutsche Bundesbank API (10-year par yield on Federal securities, daily) | Downloaded by `update.py` on this PC |
 | Daily FTSE MIB close since November 2023 | Borsa Italiana index data (the service behind its index charts) | Downloaded by `update.py` on this PC |
 | Who holds the bonds | ECB quarterly sector accounts | Downloaded by `update.py` on this PC |
+| BTP, OAT and Bono 10-year spreads over the Bund, daily | Borsa Italiana's spread pages (data by Teleborsa), about five years of daily closes | Downloaded by `update.py` |
 | Nominal GDP in US dollars, Italy and peers | IMF World Economic Outlook (DataMapper API, indicator NGDPD), updated by the IMF in April and October | Downloaded by `update.py` on this PC |
 | Narrative, news, calendar, daily closes, CDS, forecasts | Written by Claude each weekday at 06:45 Warsaw time | Downloaded from your content folder (see step 5) |
 | Monthly poll averages and the latest average by list (for the seat projection) | National polls listed on the English Wikipedia article on opinion polling for the next Italian general election, read through Wikipedia's API | Computed by `update.py` |

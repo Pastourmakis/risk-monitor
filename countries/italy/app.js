@@ -220,8 +220,8 @@ dash.calc('spreads', {
 dash.calc('kpi', {
   title: 'Headline readings',
   description: 'Latest value of each headline indicator and its change on the previous close, the previous month or the same period a year earlier.',
-  inputs: ['markets_daily', 'cds', 'fiscal_quarterly', 'macro_monthly', 'gdp_quarterly', 'polls_monthly', 'holders_quarterly'],
-  fn: (daily, cds, fiscal, macro, gdp, polls, holders) => {
+  inputs: ['markets_daily', 'cds', 'fiscal_quarterly', 'macro_monthly', 'gdp_quarterly', 'polls_monthly', 'holders_quarterly', 'spreads_daily'],
+  fn: (daily, cds, fiscal, macro, gdp, polls, holders, spreads) => {
     const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
     const rd = (v, dp) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** dp) / 10 ** dp);
     const out = [];
@@ -229,8 +229,8 @@ dash.calc('kpi', {
     const byDate = (rows) => [...rows].sort((a, b) => (a.date < b.date ? -1 : 1));
     const lastTwo = (rows, f) => { const ok = rows.filter((r) => n(r[f]) != null); return [ok[ok.length - 1], ok[ok.length - 2]]; };
     const d = byDate(daily);
-    let [a, b] = lastTwo(d, 'spread_bp');
-    if (a) add('spread', n(a.spread_bp), b ? n(b.spread_bp) : null, a.date, 'down', 1, 1);
+    let [a, b] = lastTwo(byDate(spreads), 'btp_bund');
+    if (a) add('spread', n(a.btp_bund), b ? n(b.btp_bund) : null, a.date, 'down', 1, 1);
     [a, b] = lastTwo(d, 'btp10y');
     if (a) add('btp10y', n(a.btp10y), b ? n(b.btp10y) : null, a.date, 'down', 2, 0, 100);
     const both = d.filter((r) => n(r.oat10y) != null && n(r.btp10y) != null).pop();
@@ -433,11 +433,12 @@ function joined(offKey, pressKey, since, ds = 'yields_daily') {
 const pressMark = (...js) => { const st = js.map((j) => j.start).filter(Boolean).sort((a, b) => a - b)[0]; return st ? [{ x: st, label: 'Press closes' }] : []; };
 
 dash.draw('ch-daily3y', (el) => {
-  if (hold(el, dash.data('yields_daily').status, 'This chart')) return;
+  if (hold(el, status(['spreads_daily', 'reference']), 'This chart')) return;
   const C = COL();
-  const j = joined('spread_bp', 'spread_bp');
+  const rows = [...dash.data('spreads_daily').data].sort((x, y) => (x.date < y.date ? -1 : 1));
+  const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
   const a = ref('spread_it_20y_avg');
-  lineChart(el, { series: [{ name: 'Spread', color: C[0], width: 1.6, pts: j.pts }], refs: a ? [{ y: +a.value, label: '20y avg ' + d3.format('.0f')(+a.value) }] : [], vrefs: pressMark(j), connectGaps: true, yFmt: (v) => d3.format('.0f')(v), valFmt: (v) => d3.format('~f')(v), h: 280, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
+  lineChart(el, { series: [{ name: 'BTP', color: C[0], width: 1.8, pts: pts('btp_bund') }, { name: 'OAT', color: C[1 % C.length], width: 1.1, pts: pts('oat_bund') }, { name: 'Bono', color: C[2 % C.length], width: 1.1, pts: pts('bono_bund') }], refs: a ? [{ y: +a.value, label: 'Italy 20y avg ' + d3.format('.0f')(+a.value) }] : [], connectGaps: true, yFmt: (v) => d3.format('.0f')(v), valFmt: (v) => d3.format('~f')(v), h: 280, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
 });
 
 dash.draw('ch-ydaily', (el) => {
