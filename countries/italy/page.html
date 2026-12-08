@@ -109,7 +109,8 @@
 /* Tab backgrounds: a photo at the top of each tab that fades out down the page */
 .it section[data-section]{position:relative;isolation:isolate}
 .it section[data-section]::before{content:"";position:absolute;left:0;right:0;top:0;height:min(640px,85vh);z-index:-1;pointer-events:none;background:var(--it-bg,none) center 35%/cover no-repeat;opacity:.18;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%)}
-.it #overview,.it #economy{--it-bg:url(%%IMG:rome.jpg%%)}
+.it #overview{--it-bg:url(%%IMG:rome.jpg%%)}
+.it #economy{--it-bg:url(%%IMG:milan.jpg%%)}
 .it #politics{--it-bg:url(%%IMG:montecitorio.jpg%%)}
 .it #budget{--it-bg:url(%%IMG:mef.jpg%%)}
 .it #markets{--it-bg:url(%%IMG:borsa.jpg%%)}
