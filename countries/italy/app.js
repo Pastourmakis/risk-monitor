@@ -387,12 +387,14 @@ dash.draw('ch-gaps', (el) => {
   lineChart(el, { series: [{ name: 'Italy minus Spain', color: C[2 % C.length], pts: rows.map((r) => [pM(r.month), r.IT_ES]) }, { name: 'Italy minus France', color: C[1 % C.length], pts: rows.map((r) => [pM(r.month), r.IT_FR]) }], refs: [{ y: 0 }], yFmt: (v) => d3.format('.0f')(v), h: 220, tipFmt: fMon });
 });
 
+// fixed colours for the two blocks: centre-right blue, centre-left red
+const BLOCK = { cdx: '#2b5ca8', csx: '#d1453b' };
 dash.draw('ch-coal', (el) => {
   if (hold(el, status(['polls_monthly', 'reference']), 'This chart')) return;
   const rows = dash.data('polls_monthly').data;
   const C = COL();
   const th = ref('bonus_threshold');
-  const s = [['CSX', 0], ['CDX', 1], ['FN', 3]].map(([k, c]) => ({ name: LABELS[k], color: C[c % C.length], pts: rows.map((r) => [pM(r.month), N(r[k])]) }));
+  const s = [['CSX', BLOCK.csx], ['CDX', BLOCK.cdx], ['FN', C[3 % C.length]]].map(([k, color]) => ({ name: LABELS[k], color, pts: rows.map((r) => [pM(r.month), N(r[k])]) }));
   lineChart(el, { series: s, refs: th ? [{ y: +th.value, label: d3.format('.0f')(+th.value) + '% bonus threshold' }] : [], zero: true, yFmt: (v) => d3.format('.0f')(v) + '%', valFmt: (v) => d3.format('.1f')(v), h: 280, tipFmt: fMon, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
 
@@ -402,7 +404,7 @@ dash.draw('pbar', (el) => {
   const C = COL();
   const v = r ? N(r[el.dataset.col]) : null;
   el.style.width = v == null ? '0%' : Math.min(100, (v / 35) * 100) + '%';
-  el.style.background = C[(+el.dataset.c || 0) % C.length];
+  el.style.background = BLOCK[el.dataset.block] || C[(+el.dataset.c || 0) % C.length];
 });
 dash.draw('pnum', (el) => {
   if (hold(el, dash.data('polls_monthly').status, '')) return;
@@ -787,6 +789,7 @@ dash.draw('ch-gdpusd', (el) => {
 function paintLegends() {
   const C = COL();
   for (const i of document.querySelectorAll('.it-leg i[data-c]')) i.style.background = C[(+i.dataset.c || 0) % C.length];
+  for (const i of document.querySelectorAll('.it-leg i[data-block]')) i.style.background = BLOCK[i.dataset.block];
 }
 paintLegends();
 dash.onData(paintLegends);
