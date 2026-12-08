@@ -23,10 +23,12 @@ class T(HTMLParser):
         elif t == "tr" and s.row is not None: s.rows.append(s.row); s.row = None
     def handle_data(s, d):
         if s.cell is not None: s.cell["text"] += d
-for k, tb in enumerate(tables[:4]):
+sel = [(k, tb) for k, tb in enumerate(tables) if 'Fieldwork' in tb[:3000] or 'Polling firm' in tb[:3000]]
+print('poll tables', [k for k, _ in sel][:12])
+for k, tb in sel[:2]:
     p = T(); p.feed(tb)
     print(f"\n=== table {k}: {len(p.rows)} rows")
-    for r in p.rows[:4]:
+    for r in p.rows[:3]:
         print(json.dumps([[c["tag"], c["text"].strip()[:40], c["links"][:2], c["span"], c["style"]] for c in r], ensure_ascii=False))
-    for r in p.rows[4:9]:
+    for r in p.rows[3:12] + p.rows[-3:]:
         print(json.dumps([[c["text"].strip()[:30], c["span"]] for c in r], ensure_ascii=False))
