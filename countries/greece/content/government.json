@@ -1,0 +1,29 @@
+[
+ {
+  "role": "Prime Minister",
+  "name": "Kyriakos Mitsotakis",
+  "party_id": "ND",
+  "since": "2019-07-08",
+  "note": "Leader of New Democracy. Heads a single-party government, re-elected in June 2023. The next election is due by summer 2027.",
+  "source": "Prime Minister's office",
+  "url": "https://www.primeminister.gr/en"
+ },
+ {
+  "role": "Deputy Prime Minister",
+  "name": "Kostis Hatzidakis",
+  "party_id": "ND",
+  "since": "2025-03-14",
+  "note": "Finance minister 2023–2025, now coordinates the economic ministries.",
+  "source": "Proto Thema, 14 Mar 2025",
+  "url": "https://en.protothema.gr/2025/03/14/cabinet-rreshuffle-new-government-ministers-announced/"
+ },
+ {
+  "role": "Minister of National Economy and Finance",
+  "name": "Kyriakos Pierrakakis",
+  "party_id": "ND",
+  "since": "2025-03-14",
+  "note": "President of the Eurogroup since December 2025.",
+  "source": "European Commission",
+  "url": "https://commission.europa.eu/kyriakos-pierrakakis_pt"
+ }
+]

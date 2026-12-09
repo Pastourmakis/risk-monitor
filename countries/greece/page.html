@@ -188,11 +188,14 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-parties dash-skeleton" data-draw="gr-party-cards" data-source="parties polls_monthly"></div>
   <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by the latest full month of polls.</p>
 
-  <h2 id="po-gov">Government and parliament</h2>
-  <div class="it-ph"><b>To come.</b> Prime minister card and the 300-seat Hellenic Parliament by group. These need a Greek parliament file, compiled once and reviewed monthly.</div>
+  <h2 id="po-gov">Government</h2>
+  <div class="dash-skeleton" data-draw="gr-pm-card" data-source="government parties"></div>
 
-  <h2 id="po-proj">Projected parliament on the latest poll average</h2>
-  <div class="it-ph"><b>To come.</b> A seat projection needs Greek electoral law coded from scratch: a 3% national threshold and a sliding seat bonus for the first party that grows with its vote share, which is new work.</div>
+  <div class="it-hemis">
+    <div><h2 id="po-parl">Parliament today, seats by group</h2><div class="it-hemi dash-skeleton" data-draw="gr-hemi" data-mode="now" data-source="parliament parties" role="img" aria-label="Seats in the Hellenic Parliament by parliamentary group"></div><p class="note" data-draw="gr-hemi-sum" data-mode="now" data-source="gr-govseats electoral_rules">—</p></div>
+    <div><h2 id="po-proj">Projected parliament, <span data-draw="gr-proj-month">—</span> polls</h2><div class="it-hemi dash-skeleton" data-draw="gr-hemi" data-mode="proj" data-source="gr-seatproj parties" role="img" aria-label="Projected seats in the Hellenic Parliament on the latest poll average"></div><p class="note" data-draw="gr-hemi-sum" data-mode="proj" data-source="gr-seatproj electoral_rules">—</p></div>
+  </div>
+  <p class="note">Groups run from left to right, with independents in the middle. The groups add up to fewer than 300 because some seats are vacant, and a majority is still 151. <span data-draw="gr-parl-src">—</span> The projection applies the electoral law used in 2023, Law 4654/2020, to the latest full month of poll averages, taking each average as a share of the valid vote. Parties under 3% win nothing. The first party gets a bonus of 20 seats at 25% plus one seat for every further half point, up to 50 seats at 40%, and the remaining seats are shared in proportion to the votes of the parties over the threshold. Alliance of Greeks, the party being set up by former Golden Dawn MP Ilias Kasidiaris, is included because polls list it, though its registration was still pending in September.</p>
 </section>
 
 <!-- ============ ECONOMY ============ -->

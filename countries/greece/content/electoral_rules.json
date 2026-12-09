@@ -1,0 +1,14 @@
+[
+ {
+  "seats_total": 300,
+  "threshold": 3,
+  "bonus_from": 25,
+  "bonus_base": 20,
+  "bonus_step": 0.5,
+  "bonus_max": 50,
+  "majority": 151,
+  "law": "Law 4654/2020",
+  "source": "Parapolitika, 24 Jan 2020",
+  "url": "https://www.parapolitika.gr/politiki/article/1033453/perase-o-eklogikos-nomos-me-163-psifous"
+ }
+]

@@ -349,7 +349,7 @@ dash.draw('cal', (el) => {
 // ---------- charts ----------
 const LABELS = { hicp_yy_EL: 'Greece', hicp_yy_EA: 'Euro area', unemp_EL: 'Greece', unemp_EA: 'Euro area', esi_EL: 'Greece', esi_EA: 'Euro area', primary_4q_pc_gdp: 'Primary balance', interest_4q_pc_gdp: 'Interest paid', balance_4q_pc_gdp: 'Overall balance', debt_pc_gdp: 'Debt', EL: 'Greece', IT: 'Italy', FR: 'France', ES: 'Spain', EL_IT: 'Greece minus Italy', EL_ES: 'Greece minus Spain' };
 // poll columns: party names (EL is Greek Solution here, not the country code)
-const PARTY = { ND: 'New Democracy', PASOK: 'PASOK', ELAS: 'Greek Left Alliance', EL: 'Greek Solution', KKE: 'KKE', PE: 'Course of Freedom', FL: 'Voice of Reason', NA: 'New Left', ELPIDA: 'Hope for Democracy', SYRIZA: 'SYRIZA' };
+const PARTY = { ND: 'New Democracy', PASOK: 'PASOK', ELAS: 'Greek Left Alliance', EL: 'Greek Solution', KKE: 'KKE', PE: 'Course of Freedom', FL: 'Voice of Reason', NA: 'New Left', ELPIDA: 'Hope for Democracy', SYRIZA: 'SYRIZA', SE: 'Alliance of Greeks', M25: 'MeRA25', NIKI: 'Niki', DPK: 'Movement for Democracy', SP: 'Spartans' };
 const MIN_POLLS = 6;
 // a party's colour from the party profiles, for poll charts and legends
 const pcolor = (k) => { const d = dash.data('parties'); const p = d.status === 'ok' ? d.data.find((x) => x.id === k) : null; return p && p.color ? p.color : null; };
@@ -845,6 +845,112 @@ dash.draw('gr-party-cards', (el) => {
     c.append(head, lead, meta, ul, src);
     return c;
   }));
+});
+// ---------- Greek parliament, government and seat projection ----------
+// parties without a profile card: a name and a neutral colour for the hemicycles
+const GR_EXTRA = {
+  IND: { abbr: 'Ind.', name: 'Independents', color: '#a3a3a3' }, NIKI: { abbr: 'NIKI', name: 'Niki', color: '#6f8fb3' },
+  SE: { abbr: 'SE', name: 'Alliance of Greeks', color: '#4a4a4a' }, M25: { abbr: 'M25', name: 'MeRA25', color: '#d9704a' },
+  DPK: { abbr: 'DPK', name: 'Movement for Democracy', color: '#3c5aa6' }, SP: { abbr: 'SP', name: 'Spartans', color: '#5b5b5b' },
+};
+const grMap = () => { const m = { ...GR_EXTRA }; for (const [k, p] of Object.entries(partyMap())) m[k] = { ...p, name: p.name_en }; return m; };
+// seats each party would win on the latest full month of polls under Law 4654/2020: a 3% threshold, and a bonus for the
+// first party of 20 seats at 25% plus one per further half point, up to 50 at 40%; the other seats are shared in
+// proportion to the votes of the parties over the threshold, by largest remainder
+dash.calc('gr-seatproj', {
+  title: 'Projected seats on the latest poll average',
+  description: 'Seats per party under the Greek electoral law (Law 4654/2020) applied to the latest full month of poll averages, taken as shares of the valid vote.',
+  inputs: ['polls_monthly', 'electoral_rules'],
+  fn: (polls, rules) => {
+    const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
+    const R = rules[0];
+    const full = polls.filter((r) => n(r.n_polls) >= MIN_POLLS);
+    const r = full[full.length - 1];
+    if (!r || !R) return [];
+    const shares = Object.keys(r).filter((k) => k !== 'month' && k !== 'n_polls' && n(r[k]) != null).map((k) => ({ id: k, share: n(r[k]) }));
+    shares.sort((a, b) => b.share - a.share);
+    const lead = shares[0];
+    const bonus = lead.share >= +R.bonus_from ? Math.min(+R.bonus_max, +R.bonus_base + Math.floor((lead.share - +R.bonus_from) / +R.bonus_step + 1e-9)) : 0;
+    const inn = shares.filter((s) => s.share >= +R.threshold);
+    const rest = +R.seats_total - bonus, tot = inn.reduce((s, x) => s + x.share, 0);
+    for (const s of inn) { const q = (s.share / tot) * rest; s.seats = Math.floor(q); s.rem = q - s.seats; }
+    let left = rest - inn.reduce((s, x) => s + x.seats, 0);
+    for (const s of inn.slice().sort((a, b) => b.rem - a.rem)) { if (left <= 0) break; s.seats += 1; left -= 1; }
+    lead.seats = (lead.seats || 0) + bonus;
+    const out = shares.map((s) => ({ id: s.id, share: s.share, seats: s.seats || 0, month: r.month }));
+    out.push({ id: '_summary', lead: lead.id, lead_share: lead.share, bonus, seats: lead.seats, majority: +R.majority, month: r.month,
+      out: shares.filter((s) => s.share < +R.threshold && s.share >= 1).map((s) => s.id).join(',') });
+    return out;
+  },
+});
+dash.calc('gr-govseats', {
+  title: 'Government seats today',
+  description: 'Seats of the governing group and of all groups in the Hellenic Parliament.',
+  inputs: ['parliament'],
+  fn: (parl) => [{ gov: parl.filter((r) => r.side === 'gov').reduce((s, r) => s + +r.seats, 0), total: parl.reduce((s, r) => s + +r.seats, 0) }],
+});
+const GR_ORDER = ['KKE', 'NA', 'M25', 'PE', 'SYRIZA', 'ELAS', 'PASOK', 'ELPIDA', 'IND', 'DPK', 'NIKI', 'ND', 'EL', 'FL', 'SP', 'SE'];
+dash.draw('gr-hemi', (el) => {
+  const mode = el.dataset.mode;
+  if (hold(el, mode === 'now' ? status(['parliament', 'parties']) : status(['gr-seatproj', 'parties']), 'This chart')) return;
+  const pm = grMap();
+  const rows = mode === 'now'
+    ? dash.data('parliament').data.slice().sort((a, b) => a.order - b.order).map((r) => ({ id: r.party_id, label: r.group, seats: +r.seats }))
+    : dash.data('gr-seatproj').data.filter((r) => r.id !== '_summary' && r.seats > 0).sort((a, b) => GR_ORDER.indexOf(a.id) - GR_ORDER.indexOf(b.id))
+      .map((r) => ({ id: r.id, label: (pm[r.id] && pm[r.id].name) || r.id, seats: +r.seats }));
+  hemicycle(el, rows, pm);
+});
+dash.draw('gr-hemi-sum', (el) => {
+  const mode = el.dataset.mode;
+  if (hold(el, mode === 'now' ? status(['gr-govseats', 'electoral_rules']) : status(['gr-seatproj', 'electoral_rules']), '')) return;
+  const R = dash.data('electoral_rules').data[0];
+  const pm = grMap();
+  const parts = [];
+  if (mode === 'now') {
+    const g = dash.data('gr-govseats').data[0];
+    parts.push(mk('span', null, 'New Democracy holds '), markEl('b', null, String(g.gov), 'gr-govseats', 'gov'), mk('span', null, ' of '),
+      markEl('span', null, String(g.total), 'gr-govseats', 'total'), mk('span', null, ' sitting MPs, and ' + R.majority + ' is a majority.'));
+  } else {
+    const s = dash.data('gr-seatproj').data.find((r) => r.id === '_summary');
+    if (!s) { el.textContent = 'No month with enough polls yet.'; return; }
+    const name = (pm[s.lead] && pm[s.lead].name) || s.lead;
+    if (s.bonus) parts.push(mk('span', null, name + ' leads with ' + d3.format('.1f')(s.lead_share) + '% and takes a bonus of ' + s.bonus + ' seats, for '),
+      markEl('b', null, String(s.seats), 'gr-seatproj', 'seats', 'id=_summary'), mk('span', null, ' seats against ' + s.majority + ' needed for a majority.'));
+    else parts.push(mk('span', null, name + ' leads with ' + d3.format('.1f')(s.lead_share) + '%, under the 25% needed for a bonus, so all seats are shared proportionally. ' + name + ' wins '),
+      markEl('b', null, String(s.seats), 'gr-seatproj', 'seats', 'id=_summary'), mk('span', null, ' against ' + s.majority + ' needed for a majority.'));
+    const out = (s.out || '').split(',').filter(Boolean).map((k) => (pm[k] && pm[k].name) || k);
+    if (out.length) parts.push(mk('span', null, ' Below the 3% threshold: ' + out.join(', ') + '.'));
+  }
+  el.replaceChildren(...parts);
+});
+dash.draw('gr-pm-card', (el) => {
+  if (hold(el, status(['government', 'parties']), 'The government card')) return;
+  const pm = grMap();
+  const rows = dash.data('government').data;
+  const p = rows.find((r) => r.role === 'Prime Minister');
+  if (!p) { el.replaceChildren(mk('p', 'it-fail', 'No data yet.')); return; }
+  const party = pm[p.party_id] || { color: '#999' };
+  const card = mk('div', 'it-pm');
+  card.append(face(party.photo, p.name, party.color, 'it-face lg'));
+  const body = mk('div');
+  body.append(mk('p', 'lb', p.role), mk('p', 'it-pm-name', p.name), mk('p', 'muted', (party.name_gr ? party.name_gr + ' · ' : '') + 'in office since ' + fDay(pD(p.since))));
+  if (p.note) body.append(mk('p', 'muted', p.note));
+  for (const d of rows.filter((r) => r.role !== 'Prime Minister')) body.append(mk('p', 'muted', d.role + ' ' + d.name + (d.note ? '. ' + d.note : '')));
+  const src = mk('p', 'it-party-s'); src.append(document.createTextNode('Sources: '));
+  rows.forEach((r, i) => { const u = safeUrl(r.url); if (i) src.append(document.createTextNode(', ')); if (u) { const a2 = mk('a', null, r.source); a2.href = u; a2.target = '_blank'; a2.rel = 'noopener'; src.append(a2); } else src.append(document.createTextNode(r.source)); });
+  body.append(src);
+  card.append(body);
+  el.replaceChildren(card);
+});
+dash.draw('gr-parl-src', (el) => {
+  if (hold(el, dash.data('parliament').status, '')) return;
+  const d = dash.data('parliament').data;
+  el.textContent = 'Seat counts are from the Hellenic Parliament as of ' + fDay(pD(d.map((r) => r.as_of).sort().pop())) + '.';
+});
+dash.draw('gr-proj-month', (el) => {
+  if (hold(el, dash.data('gr-seatproj').status, '')) return;
+  const s = dash.data('gr-seatproj').data.find((r) => r.id === '_summary');
+  el.textContent = s ? fMon(pM(s.month)) : '—';
 });
 function paintLegends() {
   const C = COL();

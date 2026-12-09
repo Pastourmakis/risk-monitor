@@ -1,0 +1,82 @@
+[
+ {
+  "order": 0,
+  "group": "Communist Party of Greece",
+  "party_id": "KKE",
+  "seats": 21,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 1,
+  "group": "Course of Freedom",
+  "party_id": "PE",
+  "seats": 6,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 2,
+  "group": "SYRIZA – Progressive Alliance",
+  "party_id": "SYRIZA",
+  "seats": 13,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 3,
+  "group": "PASOK – Movement for Change",
+  "party_id": "PASOK",
+  "seats": 38,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 4,
+  "group": "Independents",
+  "party_id": "IND",
+  "seats": 45,
+  "side": "ind",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 5,
+  "group": "Niki",
+  "party_id": "NIKI",
+  "seats": 8,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 6,
+  "group": "Greek Solution",
+  "party_id": "EL",
+  "seats": 11,
+  "side": "opp",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ },
+ {
+  "order": 7,
+  "group": "New Democracy",
+  "party_id": "ND",
+  "seats": 156,
+  "side": "gov",
+  "as_of": "2026-12-09",
+  "source": "hellenicparliament.gr, parliamentary groups, retrieved 9 Dec 2026",
+  "url": "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+ }
+]

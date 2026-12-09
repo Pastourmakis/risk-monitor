@@ -3,7 +3,7 @@
   "title": "Greece risk monitor",
   "output": "Greece_Risk_Monitor.html",
   "blurb": "Bonds, growth, public finances and polls.",
-  "status": "Early version. Official data and polls are live. Daily markets, narrative, news and parliament are still to come.",
+  "status": "Official data, polls, parties and the seat projection are live. Daily markets, narrative and news are still to come.",
   "geo": "EL",
   "ecb_geo": "GR",
   "iso3": "GRC",
@@ -34,7 +34,10 @@
   ],
   "content": [
     "reference.json",
-    "parties.json"
+    "parties.json",
+    "parliament.json",
+    "government.json",
+    "electoral_rules.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -72,7 +75,10 @@
       "Victory (Greek political party)": "niki",
       "MeRA25": "m25",
       "Spartans (Greek political party)": "sp",
-      "Movement for Democracy (Greece)": "dpk"
+      "Movement for Democracy (Greece)": "dpk",
+      "Alliance of Greeks (page does not exist)": "se",
+      "Alliance of Greeks": "se",
+      "Alliance of Greeks (Greece)": "se"
     },
     "monthly": {
       "ND": "nd",
@@ -84,7 +90,12 @@
       "FL": "fl",
       "NA": "na",
       "ELPIDA": "elpida",
-      "SYRIZA": "syriza"
+      "SYRIZA": "syriza",
+      "SE": "se",
+      "M25": "m25",
+      "NIKI": "niki",
+      "DPK": "dpk",
+      "SP": "sp"
     },
     "max_tables": 1
   },
@@ -113,6 +124,21 @@
       "Party profiles",
       "Compiled by Claude from the sources on each card",
       null
+    ],
+    "parliament": [
+      "Seats in Parliament by group",
+      "Hellenic Parliament, compiled by Claude",
+      "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+    ],
+    "government": [
+      "Government",
+      "Compiled by Claude from the sources on the card",
+      null
+    ],
+    "electoral_rules": [
+      "Electoral law",
+      "Law 4654/2020 as described by Parapolitika and Naftemporiki, compiled by Claude",
+      "https://www.parapolitika.gr/politiki/article/1033453/perase-o-eklogikos-nomos-me-163-psifous"
     ]
   }
 }
