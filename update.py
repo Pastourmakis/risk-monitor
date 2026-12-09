@@ -401,13 +401,14 @@ def spread_20y_average(c):
     """Average 10-year spread over the benchmark for the latest 240 months, in bp."""
     cells = eurostat("irt_lt_mcby_m", [("geo", c["geo"]), ("geo", c["benchmark"]), ("lastTimePeriod", "240")])
     t = pivot(cells, "time", lambda x: x["geo"])
-    months = [m for m in sorted(t) if c["geo"] in t[m] and c["benchmark"] in t[m]]
-    if len(months) < 240:
+    months = [m for m in sorted(t) if c["geo"] in t[m] and c["benchmark"] in t[m]][-240:]
+    # Eurostat has a few gaps (Greece misses a month), so accept up to a year missing from the 240-month window.
+    if len(months) < 228:
         raise ValueError(f"only {len(months)} months for the 20-year average")
-    months = months[-240:]
     avg = sum((t[m][c["geo"]] - t[m][c["benchmark"]]) * 100 for m in months) / len(months)
     label = lambda m: dt.date(int(m[:4]), int(m[5:7]), 1).strftime("%b %Y")
-    return round(avg, 1), f"{label(months[0])} to {label(months[-1])}"
+    gap = f", {len(months)} months with data" if len(months) < 240 else ""
+    return round(avg, 1), f"{label(months[0])} to {label(months[-1])}{gap}"
 
 
 def build_fiscal(c, prev=None):
