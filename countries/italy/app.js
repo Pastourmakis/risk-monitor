@@ -220,8 +220,8 @@ dash.calc('spreads', {
 dash.calc('kpi', {
   title: 'Headline readings',
   description: 'Latest value of each headline indicator and its change on the previous close, the previous month or the same period a year earlier.',
-  inputs: ['markets_daily', 'cds', 'fiscal_quarterly', 'macro_monthly', 'gdp_quarterly', 'polls_monthly', 'holders_quarterly', 'spreads_daily', 'yields_daily'],
-  fn: (daily, cds, fiscal, macro, gdp, polls, holders, spreads, ydaily) => {
+  inputs: ['markets_daily', 'cds', 'fiscal_quarterly', 'macro_monthly', 'gdp_quarterly', 'polls_monthly', 'holders_quarterly', 'spreads_daily', 'yields_daily', 'ftsemib_daily'],
+  fn: (daily, cds, fiscal, macro, gdp, polls, holders, spreads, ydaily, mib) => {
     const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
     const rd = (v, dp) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** dp) / 10 ** dp);
     const out = [];
@@ -235,8 +235,14 @@ dash.calc('kpi', {
     if (a) add('btp10y', n(a.btp10y), b ? n(b.btp10y) : null, a.date, 'down', 2, 0, 100);
     const both = d.filter((r) => n(r.oat10y) != null && n(r.btp10y) != null).pop();
     if (both) out.push({ key: 'oatgap', value: Math.round((n(both.oat10y) - n(both.btp10y)) * 100), change: null, period: both.date, good: 'neutral' });
-    [a] = lastTwo(d, 'ftsemib');
-    if (a) out.push({ key: 'ftsemib', value: Math.round(n(a.ftsemib)), change: n(a.ftsemib_chg), period: a.date, good: 'up' });
+    // FTSE MIB: Borsa Italiana's daily closes, with a press close only for a day after the last one there
+    const closes = new Map(byDate(mib).filter((r) => n(r.ftsemib) != null).map((r) => [r.date, n(r.ftsemib)]));
+    for (const r of d) if (n(r.ftsemib) != null && r.date > ([...closes.keys()].pop() || '')) closes.set(r.date, n(r.ftsemib));
+    const days = [...closes.keys()].sort();
+    if (days.length) {
+      const x = closes.get(days[days.length - 1]), y = days.length > 1 ? closes.get(days[days.length - 2]) : null;
+      out.push({ key: 'ftsemib', value: Math.round(x), change: y ? rd((x / y - 1) * 100, 2) : null, period: days[days.length - 1], good: 'up' });
+    }
     [a, b] = lastTwo(byDate(cds), 'cds5y');
     if (a) add('cds', n(a.cds5y), b ? n(b.cds5y) : null, a.date, 'down', 1, 1);
     const yr = (rows, f, key, good, lag, dp) => { const ok = rows.filter((r) => n(r[f]) != null); const x = ok[ok.length - 1], y = ok[ok.length - 1 - lag]; if (x) add(key, n(x[f]), y ? n(y[f]) : null, x.quarter || x.month, good, dp, dp); };
@@ -306,9 +312,9 @@ const narr = (sec) => { const d = dash.data('narrative'); return d.status === 'o
 dash.draw('verdict', (el) => { if (hold(el, dash.data('narrative').status, 'The summary')) return; const r = narr('verdict'); el.textContent = r ? r.text : '—'; });
 dash.draw('updated', (el) => { if (hold(el, dash.data('narrative').status, '')) return; const r = narr('verdict'); el.textContent = r && r.updated ? fDay(pD(r.updated)) : '—'; });
 dash.draw('lastclose', (el) => {
-  const d = dash.data('markets_daily');
-  if (hold(el, d.status, '')) return;
-  const last = d.data.map((r) => r.date).sort().pop();
+  const ds = ['markets_daily', 'spreads_daily', 'ftsemib_daily'].map((k) => dash.data(k)).filter((d) => d.status === 'ok');
+  if (hold(el, ds.length ? 'ok' : 'error', '')) return;
+  const last = ds.flatMap((d) => d.data.map((r) => r.date)).sort().pop();
   el.textContent = last ? fDay(pD(last)) : '—';
 });
 dash.draw('narr', (el) => {
