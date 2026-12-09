@@ -41,7 +41,7 @@ BBK = "https://api.statistiken.bundesbank.de/rest/data/"
 BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
 IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
 WIKI_API = "https://en.wikipedia.org/w/api.php"
-EUROSTAT_ICS = "https://ec.europa.eu/eurostat/cache/RELEASE_CALENDAR/calendar_EN.ics"
+EUROSTAT_ICS = "https://ec.europa.eu/eurostat/o/calendars/eventsIcal?theme=0&category=2"  # euro-indicator releases
 TLB = "https://borsaitaliana.teleborsa.it/Pages/Spread/2021/Item.aspx?code={code}&lang=en"
 WIKI_UA = "risk-monitor/1.0 (personal dashboard; https://github.com/Pastourmakis/risk-monitor)"
 
