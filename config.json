@@ -1,5 +1,8 @@
 {
-  "countries": ["italy"],
+  "countries": [
+    "italy",
+    "greece"
+  ],
   "content_url": "",
   "github_token": "",
   "_help": "content_url is the online folder Claude writes the narrative, news and calendar to. For a private GitHub repository use https://api.github.com/repos/OWNER/REPO/contents/{country}/ and put a read-only token in github_token. Leave both empty to run on official data plus the copies shipped with the app. See README.md."

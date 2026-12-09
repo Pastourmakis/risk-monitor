@@ -1,0 +1,20 @@
+[
+ {
+  "key": "spread_gr_20y_avg",
+  "label": "Greece's 20-year average spread over the Bund",
+  "value": null,
+  "unit": "bp",
+  "period": "",
+  "source": "Eurostat irt_lt_mcby_m, computed on every build",
+  "url": "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
+ },
+ {
+  "key": "ecb_deposit_rate",
+  "label": "ECB deposit facility rate",
+  "value": 2.5,
+  "unit": "%",
+  "period": "Confirmed 29 Oct 2026",
+  "source": "PMI.it",
+  "url": "https://www.pmi.it/finanza/risparmio/483777/tassi-bce-previsioni.html"
+ }
+]

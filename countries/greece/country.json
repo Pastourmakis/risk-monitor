@@ -1,0 +1,111 @@
+{
+  "name": "Greece",
+  "title": "Greece risk monitor",
+  "output": "Greece_Risk_Monitor.html",
+  "blurb": "Bonds, growth, public finances and polls.",
+  "status": "Early version. Official data and polls are live. Daily markets, narrative, news and parliament are still to come.",
+  "geo": "EL",
+  "ecb_geo": "GR",
+  "iso3": "GRC",
+  "peers": [
+    "DE",
+    "FR",
+    "ES",
+    "IT"
+  ],
+  "benchmark": "DE",
+  "ea_geo_macro": "EA21",
+  "ea_geo_gdp": "EA20",
+  "yields_start": "2018-01",
+  "fiscal_start": "2014-Q1",
+  "gdp_start": "2019-Q1",
+  "macro_start": "2021-01",
+  "holders_start": "2015-Q1",
+  "spread_avg_key": "spread_gr_20y_avg",
+  "official": [
+    "yields_monthly.csv",
+    "gdp_usd.csv",
+    "fiscal_quarterly.csv",
+    "gdp_quarterly.csv",
+    "macro_monthly.csv",
+    "holders_quarterly.csv",
+    "polls_monthly.csv"
+  ],
+  "content": [
+    "reference.json"
+  ],
+  "gdp_usd": {
+    "countries": {
+      "ROU": "Romania",
+      "CZE": "Czechia",
+      "PRT": "Portugal",
+      "FIN": "Finland",
+      "GRC": "Greece",
+      "HUN": "Hungary",
+      "BGR": "Bulgaria",
+      "HRV": "Croatia",
+      "IRL": "Ireland"
+    }
+  },
+  "polls": {
+    "page": "Opinion_polling_for_the_2027_Greek_parliamentary_election",
+    "start": "2025-01",
+    "window_days": 30,
+    "require": [
+      "nd",
+      "pasok"
+    ],
+    "min_rows": 0,
+    "columns": {
+      "New Democracy (Greece)": "nd",
+      "PASOK – Movement for Change": "pasok",
+      "Greek Left Alliance": "elas",
+      "Greek Solution": "el",
+      "Communist Party of Greece": "kke",
+      "Course of Freedom": "pe",
+      "Voice of Reason (political party)": "fl",
+      "New Left (Greece)": "na",
+      "Hope for Democracy": "elpida",
+      "SYRIZA": "syriza",
+      "Victory (Greek political party)": "niki",
+      "MeRA25": "m25",
+      "Spartans (Greek political party)": "sp",
+      "Movement for Democracy (Greece)": "dpk"
+    },
+    "monthly": {
+      "ND": "nd",
+      "PASOK": "pasok",
+      "ELAS": "elas",
+      "EL": "el",
+      "KKE": "kke",
+      "PE": "pe",
+      "FL": "fl",
+      "NA": "na",
+      "ELPIDA": "elpida",
+      "SYRIZA": "syriza"
+    },
+    "max_tables": 1
+  },
+  "meta": {
+    "yields_monthly": [
+      "10-year yields, monthly",
+      "Eurostat irt_lt_mcby_m",
+      "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
+    ],
+    "gdp_usd": [
+      "Nominal GDP in US dollars, Greece and peers",
+      "IMF World Economic Outlook, NGDPD",
+      "https://www.imf.org/external/datamapper/NGDPD@WEO/GRC"
+    ],
+    "polls_monthly": [
+      "Poll averages",
+      "Monthly means of the national polls listed on Wikipedia, computed by update.py",
+      "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2027_Greek_parliamentary_election"
+    ],
+    "reference": [
+      "Reference levels",
+      "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
+      null
+    ]
+  }
+}

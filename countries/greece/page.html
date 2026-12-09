@@ -1,0 +1,279 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* VOICE: a sovereign risk desk's morning sheet, terse and numerate
+   IDEA: a country file with five tabs, the verdict on top, numbers then words
+   PICTURE: the BTP–Bund spread against its 20-year average
+   COLOUR and TYPE: dashboard tokens, serif for the title and big figures
+   LAYOUT: header, tab strip, tiles, risk boxes, charts, then calendar and news */
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400;font-display:swap;src:url(%%IMG:fonts/source-serif-4-latin-400-normal.woff2%%) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url(%%IMG:fonts/source-serif-4-latin-600-normal.woff2%%) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(%%IMG:fonts/ibm-plex-sans-latin-400-normal.woff2%%) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(%%IMG:fonts/ibm-plex-sans-latin-500-normal.woff2%%) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(%%IMG:fonts/ibm-plex-sans-latin-600-normal.woff2%%) format("woff2")}
+:root{--font-anthropic-sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,"Times New Roman",serif}
+body{font-family:var(--font-anthropic-sans)}
+.it{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.it *{box-sizing:border-box;min-width:0}
+.it h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 var(--cds-gap-sm)}
+.it h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-sm)}
+.it h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.it .lede{font-size:clamp(16px,1.6vw,18px);line-height:1.5;max-width:68ch;margin:0 0 var(--cds-gap-sm)}
+.it .meta{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.it .muted{color:var(--color-fg-muted)}
+.it .note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+@media (prefers-reduced-motion:reduce){.it *,.it *::before,.it *::after{animation:none!important;transition:none!important}}
+
+.it-tabs{display:flex;gap:4px;overflow-x:auto;margin:var(--cds-gap-lg) 0 0;padding:4px;border:1px solid var(--color-border-line);border-radius:999px;width:max-content;max-width:100%;scrollbar-width:none}
+.it-tabs button{flex:none;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);background:transparent;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.it-tabs button[aria-selected=true]{background:var(--color-fg);color:var(--color-bg)}
+.it-tabs button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+
+.it-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-lg)}
+.it-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.it-tile .lb{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 4px;line-height:1.3}
+.it-tile .v{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(24px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it-tile .c{font-size:var(--cds-font-size-caption);margin:6px 0 0;font-variant-numeric:tabular-nums;color:var(--color-fg-muted)}
+.it-tile .c b{font-weight:var(--cds-font-weight-medium)}
+.it-tile .good{color:var(--color-ok)}.it-tile .bad{color:var(--color-bad)}
+.it-tile .p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:2px 0 0}
+.it-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-sm)}
+.it-box{border-top:3px solid var(--color-fg);padding:var(--cds-pad-md) 0 0}
+.it-box p{margin:0;line-height:1.55;max-width:70ch}
+.it-narr p{margin:0 0 var(--cds-gap-sm);line-height:1.6;max-width:72ch}
+.it-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--cds-gap-xl)}
+.it-fig{position:relative;min-height:260px;margin-top:var(--cds-gap-xs)}
+.it-fig.sm{min-height:200px}
+.it-fig svg{display:block;overflow:visible}
+.it-fig .gr{stroke:var(--cds-chart-grid);stroke-width:1}
+.it-fig .zero{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig .ref{stroke:var(--cds-chart-reference);stroke-dasharray:4 3;stroke-width:1.2}
+.it-fig text{font-family:var(--font-anthropic-sans);font-size:11px;fill:var(--cds-text-secondary)}
+.it-fig text.end{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.it-fig .hair{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig .axis{stroke:var(--cds-chart-axis);stroke-width:1}
+.it-fig text.latest{font-weight:600;fill:var(--color-fg)}
+.it-fig rect.peer{fill:var(--cds-text-secondary);opacity:.35}
+.it-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:12px;line-height:1.4;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
+.it-tip b{font-weight:600}
+.it-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.it-leg span{display:inline-flex;align-items:center;gap:6px}
+.it-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--cds-chart-muted)}
+.it-leg i.dash{height:0;border-top:2px dashed var(--cds-chart-reference);background:none}
+.it-leg i.vdash{width:0;height:12px;border-left:2px dashed var(--cds-chart-reference);border-radius:0;background:none;vertical-align:-1px}
+.it-hemis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-xs)}
+.it-hemis h3{margin:0 0 4px}
+.it-hemi{position:relative;min-height:170px}
+.it-hemi svg{display:block;margin:0 auto;overflow:visible}
+.it-hemi .ref{stroke:var(--cds-chart-reference);stroke-dasharray:3 3;stroke-width:1.2}
+.it-hemi .hemi-n{font-family:var(--font-anthropic-serif);font-size:24px;fill:var(--color-fg)}
+.it-hleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.it-hleg span{display:inline-flex;align-items:center;gap:5px}
+.it-hleg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.it-pm{display:flex;gap:var(--cds-gap-md);align-items:center;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);max-width:760px}
+.it-pm p{margin:0 0 2px;line-height:1.45}
+.it-pm .lb{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-pm-name{font-family:var(--font-anthropic-serif);font-size:clamp(22px,2.6vw,28px);line-height:1.1}
+.it-face{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.it-face.lg{width:84px;height:84px}
+.it-ini{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;letter-spacing:.02em}
+.it-face.lg.it-ini{font-size:26px}
+.it-parties{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--cds-gap-sm);margin-top:var(--cds-gap-xs)}
+.it-party{background:var(--color-panel);border:1px solid var(--color-border-line);border-top:4px solid;border-radius:var(--cds-radius);padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:10px}
+.it-party-h{display:flex;gap:10px;align-items:center}
+.it-party-h h3{margin:0;font-size:var(--cds-font-size-body)}
+.it-party-h p{margin:0;font-size:var(--cds-font-size-caption)}
+.it-logo{width:40px;height:40px;border-radius:8px;object-fit:contain;flex:none}
+.it-abbr{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.it-party-l{display:flex;gap:10px;align-items:center}
+.it-party-l p{margin:0}
+.it-party-ln{font-weight:var(--cds-font-weight-medium)}
+.it-party-l .muted{font-size:var(--cds-font-size-caption)}
+.it-party-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--cds-font-size-caption);margin:0;font-variant-numeric:tabular-nums;align-items:center}
+.it-chip{border:1px solid var(--color-border-line);border-radius:999px;padding:0 8px}
+.it-party-b{margin:0;padding-left:18px;line-height:1.5}
+.it-party-b li{margin:0 0 4px}
+.it-party-s{margin:auto 0 0;font-size:11px;color:var(--color-fg-muted);line-height:1.4}
+.it-party-s a{color:inherit}
+/* Tab backgrounds: a photo at the top of each tab that fades out down the page */
+.it section[data-section]{position:relative;isolation:isolate}
+.it section[data-section]::before{content:"";position:absolute;left:0;right:0;top:0;height:min(640px,85vh);z-index:-1;pointer-events:none;background:var(--it-bg,none) center 35%/cover no-repeat;opacity:.18;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 72px,rgba(0,0,0,.55) 45%,transparent 100%)}
+@media print{.it section[data-section]::before{display:none}}
+.it-fail{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+
+.it-cal,.it-news{list-style:none;margin:0;padding:0}
+.it-cal li{display:grid;grid-template-columns:7.5em 1fr;gap:var(--cds-gap-sm);padding:10px 0;border-top:1px solid var(--color-border-line)}
+.it-cal .w{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);padding-top:2px}
+.it-cal .e{margin:0;line-height:1.4}
+.it-cal .y{margin:2px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}
+.it-news li{padding:10px 0;border-top:1px solid var(--color-border-line)}
+.it-news a{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);text-decoration:none;line-height:1.35}
+.it-news a:hover{text-decoration:underline}
+.it-news .s{margin:4px 0 0;line-height:1.45;color:var(--color-fg)}
+.it-news .m{margin:3px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-bars{display:grid;gap:8px;margin-top:var(--cds-gap-sm)}
+.it-bar{display:grid;grid-template-columns:8.5em 1fr 3em;align-items:center;gap:8px;font-size:var(--cds-font-size-caption)}
+.it-bar .t{height:14px;background:var(--color-border-line);border-radius:3px;overflow:hidden}
+.it-bar .f{display:block;height:100%;border-radius:3px}
+.it-bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.it-tbl{overflow-x:auto}
+.it-tbl table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.it-tbl th,.it-tbl td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.it-tbl th:first-child,.it-tbl td:first-child{text-align:left}
+.it-tbl th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.it-tbl td.src{text-align:left;white-space:normal;min-width:9em}
+.it-tbl a{color:var(--color-fg-muted)}
+
+.it-about{margin:var(--cds-gap-xl) 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-about summary{cursor:pointer}
+.it-about p{max-width:75ch;line-height:1.5}
+.it-about table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.it-about td,.it-about th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.it-about .stale{color:var(--color-bad)}
+@media print{.it-tabs{display:none}.it section[data-section]{break-before:page}}
+</style>
+<style>
+.it-ph{border:1px dashed var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5;max-width:75ch;margin-top:var(--cds-gap-xs)}
+.it-ph b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.it-back{color:inherit}
+</style>
+<div class="it">
+<header class="it-head">
+  <h1 id="top">Greece risk monitor</h1>
+  <p class="meta"><a class="it-back" href="../">All countries</a> · Page built %%BUILT%%</p>
+</header>
+<nav class="it-tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-overview" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" id="t-politics" data-tab="politics" aria-selected="false">Politics</button>
+  <button role="tab" id="t-economy" data-tab="economy" aria-selected="false">Economy</button>
+  <button role="tab" id="t-budget" data-tab="budget" aria-selected="false">Budget</button>
+  <button role="tab" id="t-markets" data-tab="markets" aria-selected="false">Markets</button>
+</nav>
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" data-section role="tabpanel" aria-labelledby="t-overview">
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp, monthly average</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year GGB yield, monthly average</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
+    <div class="it-tile"><p class="lb">Gross debt, % of GDP</p><span class="v" data-draw="kv" data-key="debt">—</span><p class="c"><b data-draw="kc" data-key="debt">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="debt">—</p></div>
+    <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
+    <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
+    <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
+    <div class="it-tile"><p class="lb">New Democracy lead, pp</p><span class="v" data-draw="kv" data-key="ndlead">—</span><p class="c">over <span data-draw="kother" data-key="ndlead">—</span>, <b data-draw="kc" data-key="ndlead">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="ndlead">—</p></div>
+  </div>
+
+  <h2>The four risks</h2>
+  <div class="it-ph"><b>Narrative to come.</b> The written verdict, the four risk boxes, news and calendar need a Greek content file written by Claude, as on the Italy page.</div>
+
+  <h2 id="ov-spread">10-year spread over the Bund, monthly average, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i class="dash"></i>Greece 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="EL,IT,ES" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Greece, Italy and Spain since 2018"></div>
+  <p class="note">Eurostat convergence yields. The 20-year window includes the years of the Greek debt crisis, so the average sits far above recent spreads.</p>
+</section>
+
+<!-- ============ POLITICS ============ -->
+<section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
+  <h2 id="po-polls">Party polls, monthly average of published polls, %</h2>
+  <p class="it-leg"><span><i data-c="0"></i>New Democracy</span><span><i data-c="1"></i>PASOK</span><span><i data-c="2"></i>Greek Left Alliance</span><span><i data-c="3"></i>Greek Solution</span><span><i data-c="4"></i>KKE</span><span><i data-c="5"></i>Course of Freedom</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="polls_monthly" data-cols="ND,PASOK,ELAS,EL,KKE,PE" data-colors="0,1,2,3,4,5" data-fmt=".1f" data-unit="%" data-source="polls_monthly" role="img" aria-label="Monthly poll averages of the six largest Greek parties"></div>
+  <p class="note">Simple monthly means of the national polls listed on Wikipedia, by the month fieldwork ended, worked out on every build. A party appears from the first month a poll includes it.</p>
+
+  <h2 id="po-parties">Party standings, latest full month, %</h2>
+  <div class="it-bars dash-skeleton" data-draw="pbars" data-source="polls_monthly"></div>
+  <p class="note">Average of <span data-draw="pn" data-source="polls_monthly" data-field="n_polls">—</span> polls in <span data-draw="pm">—</span>.</p>
+
+  <h2 id="po-gov">Government and parliament</h2>
+  <div class="it-ph"><b>To come.</b> Prime minister card, the 300-seat Hellenic Parliament by group, and party profiles. These need a Greek parliament file and party list, compiled once and reviewed monthly.</div>
+
+  <h2 id="po-proj">Projected parliament on the latest poll average</h2>
+  <div class="it-ph"><b>To come.</b> A seat projection needs Greek electoral law coded from scratch: a 3% national threshold and a sliding seat bonus for the first party that grows with its vote share, which is new work.</div>
+</section>
+
+<!-- ============ ECONOMY ============ -->
+<section id="economy" data-section role="tabpanel" aria-labelledby="t-economy" hidden>
+  <h2>Growth and prices</h2>
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
+    <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
+    <div class="it-tile"><p class="lb">Unemployment rate, %</p><span class="v" data-draw="kv" data-key="unemp">—</span><p class="c"><b data-draw="kc" data-key="unemp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="unemp">—</p></div>
+    <div class="it-tile"><p class="lb">Economic sentiment index</p><span class="v" data-draw="kv" data-key="esi">—</span><p class="c"><b data-draw="kc" data-key="esi">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="esi">—</p></div>
+  </div>
+
+  <h2 id="ec-gdpusd">Nominal GDP in US dollars, <span data-draw="gdpusd-year">—</span>, Greece and peers</h2>
+  <div class="it-fig dash-skeleton" data-draw="ch-gdpusd" data-source="gdp_usd" role="img" aria-label="Nominal GDP in US dollars of Greece and EU economies of similar size in the latest year"></div>
+  <p class="note">IMF World Economic Outlook figures at market exchange rates, read on 9 December 2026 and refreshed by hand because the IMF refuses GitHub's servers. The peers are EU economies of broadly similar size. The IMF still estimates part of the latest year. Hovering over a bar shows the year before and the IMF projection for the year after.</p>
+
+  <h2 id="ec-gdp">Real GDP, % change on the previous quarter</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-gdp" data-source="gdp_quarterly" role="img" aria-label="Quarterly GDP growth for Greece and the euro area since 2022"></div>
+
+  <h2 id="ec-hicp">HICP inflation, % y/y</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="hicp_yy_EL,hicp_yy_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Monthly HICP inflation for Greece and the euro area since 2021"></div>
+
+  <div class="it-cols">
+    <div><h2 id="ec-unemp">Unemployment rate, %</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="unemp_EL,unemp_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Unemployment rate for Greece and the euro area"></div></div>
+    <div><h2 id="ec-esi">Economic sentiment, long-run average 100</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="esi_EL,esi_EA" data-colors="0,4" data-fmt=".1f" data-unit="" data-ref="100" data-source="macro_monthly" role="img" aria-label="Economic sentiment indicator for Greece and the euro area"></div></div>
+  </div>
+
+  <h2 id="ec-fc">Growth forecasts</h2>
+  <div class="it-ph"><b>To come.</b> Forecasts from the Commission, the IMF, the Bank of Greece and the government, compiled by hand as on the Italy page.</div>
+</section>
+
+<!-- ============ BUDGET ============ -->
+<section id="budget" data-section role="tabpanel" aria-labelledby="t-budget" hidden>
+  <h2>The budget and the debt</h2>
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
+    <div class="it-tile"><p class="lb">Interest, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="interest">—</span><p class="c"><b data-draw="kc" data-key="interest">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="interest">—</p></div>
+    <div class="it-tile"><p class="lb">Gross debt, % of GDP</p><span class="v" data-draw="kv" data-key="debt">—</span><p class="c"><b data-draw="kc" data-key="debt">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="debt">—</p></div>
+    <div class="it-tile"><p class="lb">Held by non-residents, % of total</p><span class="v" data-draw="kv" data-key="nonres">—</span><p class="c"><b data-draw="kc" data-key="nonres">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="nonres">—</p></div>
+  </div>
+
+  <h2 id="bu-bal">Fiscal balances, % of GDP, rolling four quarters</h2>
+  <p class="it-leg"><span><i data-c="2"></i>Primary balance</span><span><i data-c="1"></i>Interest paid</span><span><i data-c="0"></i>Overall balance</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="primary_4q_pc_gdp,interest_4q_pc_gdp,balance_4q_pc_gdp" data-colors="2,1,0" data-fmt=".1f" data-unit="%" data-ref="0" data-source="fiscal_quarterly" role="img" aria-label="Primary balance, interest and overall balance as a share of GDP since 2014"></div>
+
+  <h2 id="bu-debt">Gross debt, % of GDP, quarterly</h2>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="debt_pc_gdp" data-colors="0" data-fmt=".1f" data-unit="%" data-source="fiscal_quarterly" role="img" aria-label="Gross government debt as a share of GDP since 2014"></div>
+  <p class="note">Quarterly ratios are not seasonally adjusted. Most Greek debt is long-dated loans from euro area governments and the rescue funds, so the ratio overstates near-term refinancing need compared with debt held mainly as bonds.</p>
+
+  <h2 id="bu-hold">Who holds Greek government bonds, € bn at market value</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Non-residents</span><span><i data-c="1"></i>Bank of Greece</span><span><i data-c="2"></i>Banks</span><span><i data-c="3"></i>Insurers and pensions</span><span><i data-c="4"></i>Households</span><span><i data-c="5"></i>Funds and other</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-holders" data-source="holders_quarterly" role="img" aria-label="Holdings of Greek government debt securities by sector since 2015"></div>
+  <p class="note">ECB quarterly sector accounts. Debt securities only, so the official loans are not in this chart. Non-residents include the ECB's own holdings.</p>
+
+  <h2 id="bu-fc">Fiscal forecasts</h2>
+  <div class="it-ph"><b>To come.</b> Deficit, debt and interest forecasts, compiled by hand as on the Italy page.</div>
+</section>
+
+<!-- ============ MARKETS ============ -->
+<section id="markets" data-section role="tabpanel" aria-labelledby="t-markets" hidden>
+  <h2>Markets</h2>
+  <div class="it-tiles">
+    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp, monthly average</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year GGB yield, monthly average</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
+    <div class="it-tile"><p class="lb">Greece minus Italy, 10y, bp</p><span class="v" data-draw="kv" data-key="elit">—</span><p class="c"><b data-draw="kc" data-key="elit">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="elit">—</p></div>
+  </div>
+
+  <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span><span><i class="dash"></i>Greece 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="EL,IT,ES,FR" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Greece, Italy, Spain and France since 2018"></div>
+
+  <h2 id="mk-gaps">Greece's spread minus Italy's and Spain's, bp</h2>
+  <p class="it-leg"><span><i data-c="1"></i>Greece minus Italy</span><span><i data-c="2"></i>Greece minus Spain</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Greece's 10-year yield minus Italy's and Spain's"></div>
+  <p class="note">A negative gap means Greece borrows more cheaply than that country.</p>
+
+  <h2 id="mk-daily">Daily yields, spread, Athens stock index and CDS</h2>
+  <div class="it-ph"><b>To come.</b> Daily closes need a free source for Greek bond and Athens exchange prices that GitHub's servers can reach, still to be found, then a daily benchmark GGB yield worked out as for the BTP. CDS would be compiled by hand as on the Italy page.</div>
+</section>
+
+<details class="it-about" id="sources">
+  <summary>Sources and data dates</summary>
+  <p>This page is built by update.py on GitHub. It downloads official series straight from Eurostat and the ECB, and the poll averages from Wikipedia. When a download fails, the page keeps the last good copy, and the table below shows how fresh each source is.</p>
+  %%SOURCES%%
+</details>
+</div>

@@ -52,19 +52,40 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
 OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv"]
 HEADERS = {
-    "yields_monthly.csv": ["month", "IT", "DE", "FR", "ES", "EL"],
+    "yields_monthly.csv": ["month", "{geo}", "{peers}"],
     "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp", "btp_src"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
     "fiscal_quarterly.csv": ["quarter", "balance_4q_pc_gdp", "interest_4q_pc_gdp", "primary_4q_pc_gdp", "debt_pc_gdp"],
-    "gdp_quarterly.csv": ["quarter", "gdp_qq_IT", "gdp_yy_IT", "gdp_qq_EA", "gdp_yy_EA"],
-    "macro_monthly.csv": ["month", "hicp_yy_IT", "hicp_yy_EA", "unemp_IT", "unemp_EA", "esi_IT", "esi_EA"],
+    "gdp_quarterly.csv": ["quarter", "gdp_qq_{geo}", "gdp_yy_{geo}", "gdp_qq_EA", "gdp_yy_EA"],
+    "macro_monthly.csv": ["month", "hicp_yy_{geo}", "hicp_yy_EA", "unemp_{geo}", "unemp_EA", "esi_{geo}", "esi_EA"],
     "holders_quarterly.csv": ["quarter", "bdi", "banks", "insurers_pensions", "funds_otherfin", "households", "nfc", "gov",
                               "domestic_total", "nonresidents", "total"],
-    "polls_monthly.csv": ["month", "n_polls", "FdI", "PD", "M5S", "Lega", "FI", "AVS", "FN", "CSX", "CDX"],
+    "polls_monthly.csv": ["month", "n_polls", "{polls}"],
     "poll_latest.csv": ["date", "party_id", "share", "n_polls", "source", "url"],
 }
+# Italy's settings stand in when a function is called without a country (tests, the parsers' defaults).
+DEFAULT_COUNTRY = {"geo": "IT", "peers": ["DE", "FR", "ES", "EL"],
+                   "polls": {"monthly": {"FdI": "fdi", "PD": "pd", "M5S": "m5s", "Lega": "lega", "FI": "fi", "AVS": "avs",
+                                         "FN": "fn", "CSX": "CSX", "CDX": "CDX"}}}
+
+
+def header(name, c=None):
+    """Column names of a dataset file for a country: {geo} is the country's Eurostat code, {peers} its peer list,
+    {polls} the poll columns it averages."""
+    c = c or DEFAULT_COUNTRY
+    out = []
+    for col in HEADERS[name]:
+        if col == "{peers}":
+            out += c["peers"]
+        elif col == "{polls}":
+            out += list((c.get("polls") or DEFAULT_COUNTRY["polls"]).get("monthly", DEFAULT_COUNTRY["polls"]["monthly"]))
+        else:
+            out.append(col.replace("{geo}", c["geo"]))
+    return out
+
+
 META = {
     "yields_monthly": ("10-year yields, monthly", "Eurostat irt_lt_mcby_m", "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"),
     "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
@@ -435,13 +456,13 @@ def build_macro(c, prev=None):
     t = {}
     for name, cells in (("hicp", hicp), ("une", une), ("esi", esi)):
         for x in cells:
-            t.setdefault(x["time"], {})[(name, "IT" if x["geo"] == g else "EA")] = x["value"]
-    cols = [("hicp", "IT"), ("hicp", "EA"), ("une", "IT"), ("une", "EA"), ("esi", "IT"), ("esi", "EA")]
+            t.setdefault(x["time"], {})[(name, "home" if x["geo"] == g else "EA")] = x["value"]
+    cols = [("hicp", "home"), ("hicp", "EA"), ("une", "home"), ("une", "EA"), ("esi", "home"), ("esi", "EA")]
     return [[m] + [fmt(t[m].get(k), 1) for k in cols] for m in sorted(t)]
 
 
 def build_holders(c, prev=None):
-    area, start = c["geo"], c["holders_start"]
+    area, start = c.get("ecb_geo", c["geo"]), c["holders_start"]
     a = ecb("QSA", f"Q.N.{area}.W2.S121+S12T+S12Q+S12P+S1M+S11+S13+S1.S13.N.A.LE.F3.T._Z.XDC._T.S.V.N._T", start)
     b = ecb("QSA", f"Q.N.{area}.W0+W1.S13.S1.N.L.LE.F3.T._Z.XDC._T.S.V.N._T", start)
     names = {("W2", "S121"): "bdi", ("W2", "S12T"): "banks", ("W2", "S12Q"): "insurers_pensions", ("W2", "S12P"): "funds_otherfin",
@@ -560,7 +581,8 @@ def _num(text):
 def _end_date(text, year):
     """'2–7 Dec' -> 7 Dec, '30 Nov – 1 Dec' -> 1 Dec, in the table's year."""
     t = re.sub(r"\[[^\]]*\]", "", text).replace("\u2013", "-").replace("\u2014", "-")
-    m = re.search(r"(\d{1,2})\s+([A-Z][a-z]{2})[a-z]*\.?\s*$", t.strip())
+    m = re.search(r"(\d{1,2})\s+([A-Z][a-z]{2})[a-z]*\.?(?:\s+((?:19|20)\d\d))?\s*$", t.strip())
+    year = int(m.group(3)) if m and m.group(3) else year
     if not m or m.group(2) not in MONTHS or not year:
         return None
     try:
@@ -578,11 +600,13 @@ def wiki_polls(c):
     p = _Tables()
     p.feed(j["text"])
     by_title = c["polls"]["columns"]
-    polls = []
+    polls, used = [], 0
     for t in p.tables:
+        if used >= c["polls"].get("max_tables", 99):
+            break  # later tables hold hypothetical scenarios
         grid = _grid(t["rows"])
         head = next((r for r in grid if any("Fieldwork" in x["text"] for x in r)), None)
-        if head is None or not t["year"]:
+        if head is None:
             continue
         cols = {}
         for i, h in enumerate(head):
@@ -592,8 +616,11 @@ def wiki_polls(c):
                 pid = label
             if pid and pid not in cols.values():
                 cols[i] = pid
-        if not {"fdi", "pd"} <= set(cols.values()):
+        if not set(c["polls"].get("require", ["fdi", "pd"])) <= set(cols.values()):
             continue
+        if len(grid) - grid.index(head) - 1 < c["polls"].get("min_rows", 0):
+            continue  # a small table of hypothetical scenarios
+        used += 1
         firm_i = next(i for i, h in enumerate(head) if "Polling firm" in h["text"])
         date_i = next(i for i, h in enumerate(head) if "Fieldwork" in h["text"])
         for r in grid[grid.index(head) + 1:]:
@@ -607,7 +634,7 @@ def wiki_polls(c):
                 continue
             vals = {pid: _num(r[i]["text"]) for i, pid in cols.items() if not r[i].get("spanned") and r[i]["colspan"] == 1}
             vals = {k: v for k, v in vals.items() if v is not None}
-            if "fdi" in vals and "pd" in vals:
+            if all(k in vals for k in c["polls"].get("require", ["fdi", "pd"])):
                 polls.append((end, firm, vals))
     return polls, j.get("revid")
 
@@ -616,7 +643,7 @@ def build_polls_monthly(c, prev=None):
     """Simple monthly means of the national polls on Wikipedia, by the month fieldwork ended, from c['polls']['start']."""
     polls, _ = wiki_polls(c)
     start = c["polls"]["start"]
-    names = {"FdI": "fdi", "PD": "pd", "M5S": "m5s", "Lega": "lega", "FI": "fi", "AVS": "avs", "FN": "fn", "CSX": "CSX", "CDX": "CDX"}
+    names = c["polls"].get("monthly", DEFAULT_COUNTRY["polls"]["monthly"])
     months = {}
     for end, _, vals in polls:
         m = end.strftime("%Y-%m")
@@ -654,7 +681,7 @@ def build_poll_latest(c, prev=None):
             rows.append([newest.isoformat(), pid, fmt(sum(xs) / len(xs), 1), str(len(xs)),
                          f"average of {len(recent)} polls listed on Wikipedia, {span}", url])
     total = sum(float(r[2]) for r in rows)
-    if len(recent) < 5 or not (80 <= total <= 105) or not any(r[1] == "fdi" for r in rows):
+    if len(recent) < 5 or not (80 <= total <= 105) or not any(r[1] == c["polls"].get("require", ["fdi"])[0] for r in rows):
         raise RuntimeError(f"implausible latest average ({len(recent)} polls, total {total:.1f}), kept the previous copy")
     return rows
 
@@ -672,7 +699,7 @@ def csv_text(header, rows):
     return buf.getvalue()
 
 
-def parse(name, text):
+def parse(name, text, c=None):
     """Parse and check a dataset file; return rows (dicts for CSV, objects for JSON) or raise."""
     if name.endswith(".json"):
         data = json.loads(text)
@@ -680,7 +707,7 @@ def parse(name, text):
             raise ValueError("expected a non-empty JSON array of objects")
         return data
     reader = csv.DictReader(io.StringIO(text))
-    if reader.fieldnames != HEADERS[name]:
+    if reader.fieldnames != header(name, c):
         raise ValueError(f"unexpected columns {reader.fieldnames}")
     rows = list(reader)
     if len(rows) < 3:
@@ -694,7 +721,7 @@ def parse(name, text):
 
 def last_period(name, rows):
     if name.endswith(".csv"):
-        return max(r[HEADERS[name][0]] for r in rows)
+        return max(r[header(name)[0]] for r in rows)
     keys = [r.get("date") or r.get("updated") or r.get("reviewed") or r.get("as_of") or "" for r in rows]
     return max(keys) if any(keys) else ""
 
@@ -711,40 +738,50 @@ def write(path, text):
 
 
 # ---------------------------------------------------------------- main steps
-def pull_content(cfg, country, cache, offline):
+def pull_content(cfg, country, cache, offline, c=None):
     """Download Claude's content files into cache/<country>/content. Returns {name: status}."""
     base = (cfg.get("content_url") or "").strip()
     status = {}
     if not base or offline:
-        return {n: "not downloaded" for n in CONTENT_FILES + OFFICIAL_FILES}
+        return {n: "not downloaded" for n in content_files(c) + official_files(c)}
     base = base.replace("{country}", country)
     if not base.endswith("/"):
         base += "/"
     headers = {"Authorization": f"Bearer {cfg['github_token']}"} if cfg.get("github_token") else {}
     if "api.github.com" in base:  # GitHub contents API returns the raw file with this header
         headers.update({"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"})
-    for name in CONTENT_FILES + OFFICIAL_FILES:
+    for name in content_files(c) + official_files(c):
         try:
             text = http_get(base + name, headers=headers, tries=2)
-            parse(name, text)
+            parse(name, text, c)
             write(cache / "content" / name, text)
             status[name] = "downloaded"
         except Exception as e:
             status[name] = f"failed ({str(e)[:120]})"
-            level = logging.WARNING if name in CONTENT_FILES else logging.INFO
+            level = logging.WARNING if name in content_files(c) else logging.INFO
             log.log(level, "content %s: %s", name, status[name])
     return status
+
+
+def official_files(c=None):
+    return (c or {}).get("official", OFFICIAL_FILES)
+
+
+def content_files(c=None):
+    return (c or {}).get("content", CONTENT_FILES)
 
 
 def fetch_official(c, cache, offline):
     status = {}
     for name, fn in BUILDERS.items():
+        if name not in official_files(c):
+            continue
         if offline:
             status[name] = "not downloaded"
             continue
         try:
-            text = csv_text(HEADERS[name], fn(c, read(cache / "official" / name)))
-            parse(name, text)
+            text = csv_text(header(name, c), fn(c, read(cache / "official" / name)))
+            parse(name, text, c)
             write(cache / "official" / name, text)
             status[name] = "downloaded"
             log.info("official %s: ok", name)
@@ -754,7 +791,7 @@ def fetch_official(c, cache, offline):
     return status
 
 
-def choose(name, cdir, cache):
+def choose(name, cdir, cache, c=None):
     """Pick the freshest valid copy of a dataset. Returns (rows, origin, latest period)."""
     if name in OFFICIAL_FILES:
         candidates = [("Downloaded on this PC", cache / "official" / name), ("Claude content folder", cache / "content" / name),
@@ -767,7 +804,7 @@ def choose(name, cdir, cache):
         if text is None:
             continue
         try:
-            rows = parse(name, text)
+            rows = parse(name, text, c)
         except Exception as e:
             log.warning("ignoring %s (%s): %s", path, origin, e)
             continue
@@ -787,6 +824,12 @@ def image_uri(path):
     mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
             ".woff2": "font/woff2"}.get(path.suffix.lower(), "image/jpeg")
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def asset(cdir, name):
+    """A picture or font: the country's own img folder first, then the shared web folder (fonts)."""
+    own = cdir / "img" / name
+    return own if own.exists() else ROOT / "web" / name
 
 
 def attach_pictures(cdir, parties):
@@ -812,7 +855,11 @@ def build_page(cdir, c, datasets, origins, out_path):
     now = dt.datetime.now()
     today = now.date()
     trs = []
-    for key, (title, src, link) in META.items():
+    meta = dict(META)
+    meta.update({k: tuple(v) for k, v in (c.get("meta") or {}).items()})
+    for key, (title, src, link) in meta.items():
+        if key not in origins:
+            continue
         origin, lp = origins.get(key, ("missing", ""))
         stale = ""
         if key == "narrative":
@@ -827,7 +874,7 @@ def build_page(cdir, c, datasets, origins, out_path):
     table = ("<table><thead><tr><th>Data</th><th>Source</th><th>Latest</th><th>Copy used</th></tr></thead><tbody>"
              + "".join(trs) + "</tbody></table>")
     page = page.replace("%%BUILT%%", html.escape(now.strftime("%d %b %Y %H:%M"))).replace("%%SOURCES%%", table)
-    page = re.sub(r"%%IMG:((?:[\w-]+/)?[\w.-]+)%%", lambda m: image_uri(cdir / "img" / m.group(1)), page)
+    page = re.sub(r"%%IMG:((?:[\w-]+/)?[\w.-]+)%%", lambda m: image_uri(asset(cdir, m.group(1))), page)
     blob = json.dumps(datasets, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -852,12 +899,12 @@ def run_country(cfg, country, offline, open_page):
     c["_dir"] = str(cdir)
     cache = ROOT / "cache" / country
     log.info("=== %s", c["name"])
-    pull_content(cfg, country, cache, offline)
+    pull_content(cfg, country, cache, offline, c)
     fetch_official(c, cache, offline)
     datasets, origins = {}, {}
-    for name in OFFICIAL_FILES + CONTENT_FILES:
+    for name in official_files(c) + content_files(c):
         key = name.rsplit(".", 1)[0]
-        best = choose(name, cdir, cache)
+        best = choose(name, cdir, cache, c)
         if best is None:
             datasets[key] = None
             origins[key] = ("missing", "")
@@ -884,6 +931,46 @@ def run_country(cfg, country, offline, open_page):
     return out
 
 
+def build_front(cfg):
+    """The front page that lists the countries, written to output/index.html with each country's page under
+    output/site/<country>/index.html, ready to publish as a static site."""
+    web = ROOT / "web"
+    cards = []
+    for country in cfg.get("countries", ["italy"]):
+        cdir = ROOT / "countries" / country
+        c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
+        status = c.get("status", "")
+        cards.append(f'<a class="card" href="{html.escape(country)}/"><span class="n">{html.escape(c["name"])}</span>'
+                     f'<span class="d">{html.escape(c.get("blurb", ""))}</span>'
+                     + (f'<span class="s">{html.escape(status)}</span>' if status else "") + "</a>")
+    fonts = "".join(
+        f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:swap;src:url({image_uri(web / "fonts" / f)}) format("woff2")}}'
+        for fam, w, f in [("Source Serif 4", 600, "source-serif-4-latin-600-normal.woff2"),
+                          ("IBM Plex Sans", 400, "ibm-plex-sans-latin-400-normal.woff2"),
+                          ("IBM Plex Sans", 600, "ibm-plex-sans-latin-600-normal.woff2")])
+    doc = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country risk monitor</title>
+<style>{(web / 'theme.css').read_text(encoding='utf-8')}
+{fonts}
+body{{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--color-fg);background:var(--color-bg)}}
+main{{max-width:880px;margin:0 auto;padding:56px 20px}}
+h1{{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(30px,4vw,44px);margin:0 0 8px}}
+p.lede{{color:var(--color-fg-muted);margin:0 0 32px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}}
+.card{{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:inherit;text-decoration:none}}
+.card:hover{{border-color:var(--color-fg-muted)}}
+.card .n{{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:24px}}
+.card .d{{color:var(--color-fg-muted);font-size:14px;line-height:1.45}}
+.card .s{{font-size:12px;color:var(--color-fg-muted);border-top:1px solid var(--color-border-line);padding-top:8px;margin-top:4px}}
+</style></head>
+<body><main><h1>Country risk monitor</h1><p class="lede">Sovereign and country risk dashboards. Choose a country.</p>
+<div class="grid">{"".join(cards)}</div></main></body></html>
+"""
+    write(ROOT / "output" / "index.html", doc)
+    return ROOT / "output" / "index.html"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--open", action="store_true", help="open the page when done")
@@ -907,6 +994,12 @@ def main():
         except Exception:
             ok = False
             log.exception("%s failed", country)
+    if not args.country:
+        try:
+            log.info("front page written: %s", build_front(cfg))
+        except Exception:
+            ok = False
+            log.exception("front page failed")
     sys.exit(0 if ok else 1)
 
 

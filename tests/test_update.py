@@ -367,7 +367,7 @@ class Builders(unittest.TestCase):
 
     def same_as_seed(self, name):
         rows = update.BUILDERS[name](self.c)
-        got = update.csv_text(update.HEADERS[name], rows)
+        got = update.csv_text(update.header(name, self.c), rows)
         self.assertEqual(got.strip(), (SEED_DATA / name).read_text().strip())
 
     def test_yields(self):
@@ -477,3 +477,16 @@ class EndToEnd(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MultiCountry(unittest.TestCase):
+    def test_end_date_reads_year_in_text(self):
+        self.assertEqual(update._end_date("2–5 Dec 2026", None), update.dt.date(2026, 12, 5))
+        self.assertEqual(update._end_date("2–7 Dec", 2025), update.dt.date(2025, 12, 7))
+
+    def test_headers_follow_country(self):
+        gr = {"geo": "EL", "peers": ["DE", "IT"], "polls": {"monthly": {"ND": "nd", "PASOK": "pasok"}}}
+        self.assertEqual(update.header("yields_monthly.csv", gr), ["month", "EL", "DE", "IT"])
+        self.assertEqual(update.header("macro_monthly.csv", gr)[1], "hicp_yy_EL")
+        self.assertEqual(update.header("polls_monthly.csv", gr), ["month", "n_polls", "ND", "PASOK"])
+        self.assertEqual(update.header("yields_monthly.csv"), ["month", "IT", "DE", "FR", "ES", "EL"])
