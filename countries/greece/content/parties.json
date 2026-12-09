@@ -1,0 +1,336 @@
+[
+ {
+  "id": "ND",
+  "abbr": "ND",
+  "name_gr": "Νέα Δημοκρατία",
+  "name_en": "New Democracy",
+  "leader": "Kyriakos Mitsotakis",
+  "leader_role": "President of the party, Prime Minister",
+  "eu_group": "EPP",
+  "color": "#1f5fae",
+  "tag": "Centre-right, governing party",
+  "bullets": [
+   "In government since 2019 and re-elected in 2023. An election is due by July 2027, and Mitsotakis says it will be held in the spring.",
+   "Mitsotakis presents an outright ND majority as the only realistic government and set a 25% minimum target, while keeping the door open to PASOK.",
+   "Polls far below the 41% it won in 2023. ALCO had it at 23.3% of valid votes in December, 9.5 points ahead of ELAS."
+  ],
+  "sources": [
+   {
+    "label": "Proto Thema, 5 Oct 2026",
+    "url": "https://en.protothema.gr/2026/10/05/greek-pm-says-only-new-democracy-can-deliver-stability-and-change-on-partys-52nd-anniversary/"
+   },
+   {
+    "label": "Proto Thema, 11 Nov 2026",
+    "url": "https://en.protothema.gr/2026/11/11/greek-government-adopts-carrot-and-stick-approach-to-pasok-as-mitsotakis-sets-election-targets/"
+   },
+   {
+    "label": "Proto Thema, 7 Dec 2026",
+    "url": "https://en.protothema.gr/2026/12/07/alco-poll-new-democracy-leads-by-9-5-points-in-voting-intention-elas-2-4-points-ahead-of-pasok-undecided-voters-at-14-5/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "ELAS",
+  "abbr": "ELAS",
+  "name_gr": "Ελληνική Αριστερή Συμπαράταξη",
+  "name_en": "Greek Left Alliance",
+  "leader": "Alexis Tsipras",
+  "leader_role": "Founder and leader, Prime Minister 2015–2019",
+  "eu_group": null,
+  "color": "#8f1230",
+  "tag": "Left, founded May 2026",
+  "bullets": [
+   "Launched by Tsipras in Athens on 26 May 2026, pledging to restore the rule of law and independent institutions against the government's corruption scandals.",
+   "Promises a €1,000 minimum wage by 2027 and a wealth tax. Its four-year programme costs €7.39bn gross and €5.47bn net, by the party's own estimate.",
+   "Second in the polls since its launch. ALCO in December put it 2.4 points ahead of PASOK."
+  ],
+  "sources": [
+   {
+    "label": "Reuters via Internazionale, 27 May 2026",
+    "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/05/27/greece-s-leftist-firebrand-tsipras-makes-comeback-with-new-political-party"
+   },
+   {
+    "label": "iefimerida",
+    "url": "https://www.iefimerida.gr/english/tsipras-pledges-eu1000-minimum-wage-wealth-tax-sweeping-economic-vision-greece"
+   },
+   {
+    "label": "Greek Reporter, 3 Sep 2026",
+    "url": "https://greekreporter.com/2026/09/03/tsipras-greece-economic-plan/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "PASOK",
+  "abbr": "PASOK",
+  "name_gr": "ΠΑΣΟΚ – Κίνημα Αλλαγής",
+  "name_en": "PASOK – Movement for Change",
+  "leader": "Nikos Androulakis",
+  "leader_role": "President of the party",
+  "eu_group": "S&D",
+  "color": "#2e8b3e",
+  "tag": "Centre-left",
+  "bullets": [
+   "Its party conference ruled out cooperating with New Democracy after the election.",
+   "Its programme promises to restore the 13th salary in the public sector and the 13th pension, scrap the 13-hour working day and pilot a four-day week.",
+   "Pushed into third place in the polls by ELAS. It gained MP Nina Kasimati in November 2026, while Apostolos Panas left its parliamentary group."
+  ],
+  "sources": [
+   {
+    "label": "Proto Thema, 11 Nov 2026",
+    "url": "https://en.protothema.gr/2026/11/11/greek-government-adopts-carrot-and-stick-approach-to-pasok-as-mitsotakis-sets-election-targets/"
+   },
+   {
+    "label": "Skai",
+    "url": "https://www.skai.gr/news/politics/omilia-androulaki-sti-deth-to-programma-tou-pasok"
+   },
+   {
+    "label": "National Herald, 16 Nov 2026",
+    "url": "https://www.thenationalherald.com/nina-kasimati-joins-pasok-parliamentary-group/"
+   },
+   {
+    "label": "Proto Thema, 19 Nov 2026",
+    "url": "https://en.protothema.gr/?p=940310"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "EL",
+  "abbr": "EL",
+  "name_gr": "Ελληνική Λύση",
+  "name_en": "Greek Solution",
+  "leader": "Kyriakos Velopoulos",
+  "leader_role": "President and founder",
+  "eu_group": "ECR",
+  "color": "#16285a",
+  "tag": "Nationalist right to far right",
+  "bullets": [
+   "Founded by Velopoulos in 2016. Wikipedia places it from the right wing to the far right and lists the Greek Orthodox Church as its religion.",
+   "Velopoulos urged Mitsotakis in October 2026 to veto EU sanctions on Russian energy.",
+   "Attacks the government's policy of easing tensions with Turkey."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Greek_Solution"
+   },
+   {
+    "label": "Greek City Times, 30 Oct 2026",
+    "url": "https://greekcitytimes.com/2026/10/30/velopoulos-russian-fuel-eu-veto/"
+   },
+   {
+    "label": "Daily Sabah, 22 Sep 2026",
+    "url": "https://www.dailysabah.com/politics/greek-party-leader-targets-turks-in-provocative-remarks/news"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "KKE",
+  "abbr": "KKE",
+  "name_gr": "Κομμουνιστικό Κόμμα Ελλάδας",
+  "name_en": "Communist Party of Greece",
+  "leader": "Dimitris Koutsoumbas",
+  "leader_role": "General Secretary",
+  "eu_group": "Non-attached",
+  "color": "#e3201b",
+  "tag": "Communist",
+  "bullets": [
+   "Koutsoumbas was re-elected General Secretary at the party's 22nd Congress in February 2026.",
+   "Koutsoumbas has called Velopoulos, Latinopoulou, Konstantopoulou, Tsipras and Karystianou populist formations that the run-up to the election will inflate.",
+   "Voted present, neither for nor against, on Yannis Stournaras's third term as Bank of Greece governor."
+  ],
+  "sources": [
+   {
+    "label": "KKE, Feb 2026",
+    "url": "https://inter.kke.gr/en/m-article/The-proceedings-of-the-22nd-Congress-of-the-KKE-have-been-completed/"
+   },
+   {
+    "label": "Ground News, 1 Feb 2026",
+    "url": "https://ground.news/article/koutsoumbas-against-velopoulos-latinopoulou-konstantopoulou-tsipras-and-karystianos-for-the-populist-formations"
+   },
+   {
+    "label": "Proto Thema",
+    "url": "https://en.protothema.gr/tag/new-left/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "ELPIDA",
+  "abbr": "ELPIDA",
+  "name_gr": "Ελπίδα για τη Δημοκρατία",
+  "name_en": "Hope for Democracy",
+  "leader": "Maria Karystianou",
+  "leader_role": "President and founder",
+  "eu_group": null,
+  "color": "#1b9e9e",
+  "tag": "Anti-corruption citizens' movement, founded May 2026",
+  "bullets": [
+   "Launched in Thessaloniki in May 2026 by Karystianou, a doctor whose daughter died in the 2023 Tempi train crash and who helped lead the 2025 protests over it.",
+   "Campaigns against corruption and for the rule of law and judicial reform.",
+   "Its governing programme proposes a doctrine of active deterrence and reviving the joint defence doctrine with Cyprus."
+  ],
+  "sources": [
+   {
+    "label": "Reuters via The Star, 22 May 2026",
+    "url": "https://www.thestar.com.my/news/world/2026/05/22/mother-of-greek-train-crash-victim-launches-political-party"
+   },
+   {
+    "label": "PolitPro",
+    "url": "https://politpro.eu/en/greece/political-parties/elpida"
+   },
+   {
+    "label": "To Vima",
+    "url": "https://www.tovima.com/politics/karystianous-hope-party-unveils-governing-program/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "PE",
+  "abbr": "PE",
+  "name_gr": "Πλεύση Ελευθερίας",
+  "name_en": "Course of Freedom",
+  "leader": "Zoe Konstantopoulou",
+  "leader_role": "President and founder, Speaker of Parliament 2015",
+  "eu_group": null,
+  "color": "#7b3f99",
+  "tag": "Anti-establishment, sovereigntist",
+  "bullets": [
+   "Founded in 2016 and entered Parliament in 2023 with 3.17% and eight MPs. It combines left-leaning economics and anti-austerity with an emphasis on national sovereignty.",
+   "Hard Eurosceptic. Konstantopoulou has called the EU a monstrous creation.",
+   "Down to five MPs after Eleni Karageorgopoulou left in February 2026."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Course_of_Freedom"
+   },
+   {
+    "label": "To Vima",
+    "url": "https://tovima.com/politics/parliament-lifts-zoe-konstantopoulous-immunity-for-18th-time-mp-alleges-slapp"
+   },
+   {
+    "label": "Proto Thema, 10 Feb 2026",
+    "url": "https://en.protothema.gr/2026/02/10/karageorgopoulou-leaves-course-of-freedom-over-disagreements-with-zoi-party-left-with-five-mps/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "FL",
+  "abbr": "FL",
+  "name_gr": "Φωνή Λογικής",
+  "name_en": "Voice of Reason",
+  "leader": "Afroditi Latinopoulou",
+  "leader_role": "President and founder, MEP",
+  "eu_group": null,
+  "color": "#5ba3d9",
+  "tag": "Far right",
+  "bullets": [
+   "Founded in 2023 by Latinopoulou, a lawyer and former tennis player.",
+   "Wants closed borders and strict asylum rules, opposes citizenship for undocumented migrants and stresses deportation.",
+   "Latinopoulou calls Mitsotakis the most woke prime minister of all time and has ruled out cooperating with New Democracy."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voice_of_Reason_(political_party)"
+   },
+   {
+    "label": "Proto Thema, 17 Jul 2026",
+    "url": "https://en.protothema.gr/2026/07/17/latinopoulou-mitsotakis-is-the-most-woke-prime-minister-of-all-time-he-has-turned-new-democracy-into-a-kind-of-potami-pasok/"
+   },
+   {
+    "label": "Proto Thema, 31 Mar 2025",
+    "url": "https://en.protothema.gr/2025/03/31/latinopoulou-to-protothema-i-will-not-collaborate-with-nd-i-speak-with-samaras-but-hes-not-our-mentor/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "SYRIZA",
+  "abbr": "SYRIZA",
+  "name_gr": "ΣΥΡΙΖΑ – Προοδευτική Συμμαχία",
+  "name_en": "SYRIZA – Progressive Alliance",
+  "leader": "Rena Dourou",
+  "leader_role": "Head of the parliamentary group since July 2026",
+  "eu_group": "The Left",
+  "color": "#e07aa0",
+  "tag": "Left, governing party 2015–2019",
+  "bullets": [
+   "Sokratis Famellos resigned as leader in July 2026 after deadlock over the central committee's decision to back Tsipras's ELAS.",
+   "Dourou was elected head of the parliamentary group that month and has promised collective decision-making.",
+   "Down to 10 MPs after expelling Nina Kasimati in August 2026."
+  ],
+  "sources": [
+   {
+    "label": "Proto Thema, 9 Jul 2026",
+    "url": "https://en.protothema.gr/2026/07/09/breaking-syriza-president-socratis-famellos-resigns-says-i-cannot-be-part-of-this-division/"
+   },
+   {
+    "label": "Athens Times, 23 Jul 2026",
+    "url": "https://athens-times.com/rena-dourou-the-era-of-personal-politics-is-over-syriza-shifts-to-collective-leadership/"
+   },
+   {
+    "label": "Proto Thema, 18 Aug 2026",
+    "url": "https://en.protothema.gr/?p=471549"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ },
+ {
+  "id": "NA",
+  "abbr": "NA",
+  "name_gr": "Νέα Αριστερά",
+  "name_en": "New Left",
+  "leader": "Gavriil Sakellaridis",
+  "leader_role": "President of the party",
+  "eu_group": null,
+  "color": "#c75b12",
+  "tag": "Left",
+  "bullets": [
+   "Set up in December 2023 by MPs who left SYRIZA.",
+   "Seven MPs, including former leader Alexis Charitsis, left in June 2026, ending its parliamentary group.",
+   "The remaining majority under Sakellaridis favours a more radical line and has built links with Yanis Varoufakis's MeRA25."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_Left_(Greece)"
+   },
+   {
+    "label": "Proto Thema, 2 Jun 2026",
+    "url": "https://en.protothema.gr/2026/06/02/collapse-of-the-parliamentary-group-of-new-left-seven-mps-become-independent-and-a-further-143-party-members-resign-all-names/"
+   },
+   {
+    "label": "Proto Thema, 2 Jun 2026",
+    "url": "https://en.protothema.gr/2026/06/02/how-we-ended-up-at-the-breakup-of-the-new-left-who-is-joining-tsipras-elas-and-what-those-who-remain-will-do/"
+   }
+  ],
+  "reviewed": "2026-12-09",
+  "photo": null,
+  "logo": null
+ }
+]

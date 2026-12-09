@@ -33,7 +33,8 @@
     "releases.csv"
   ],
   "content": [
-    "reference.json"
+    "reference.json",
+    "parties.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -106,6 +107,11 @@
     "reference": [
       "Reference levels",
       "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
+      null
+    ],
+    "parties": [
+      "Party profiles",
+      "Compiled by Claude from the sources on each card",
       null
     ]
   }

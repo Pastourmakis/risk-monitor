@@ -176,16 +176,20 @@ body{font-family:var(--font-anthropic-sans)}
 <!-- ============ POLITICS ============ -->
 <section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
   <h2 id="po-polls">Party polls, monthly average of published polls, %</h2>
-  <p class="it-leg"><span><i data-c="0"></i>New Democracy</span><span><i data-c="1"></i>PASOK</span><span><i data-c="2"></i>Greek Left Alliance</span><span><i data-c="3"></i>Greek Solution</span><span><i data-c="4"></i>KKE</span><span><i data-c="5"></i>Course of Freedom</span></p>
-  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="polls_monthly" data-cols="ND,PASOK,ELAS,EL,KKE,PE" data-colors="0,1,2,3,4,5" data-fmt=".1f" data-unit="%" data-source="polls_monthly" role="img" aria-label="Monthly poll averages of the six largest Greek parties"></div>
+  <p class="it-leg" data-draw="pleg" data-cols="ND,ELAS,PASOK,EL,KKE,PE" data-source="parties"></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="polls_monthly" data-cols="ND,ELAS,PASOK,EL,KKE,PE" data-colors="0,1,2,3,4,5" data-fmt=".1f" data-unit="%" data-source="polls_monthly parties" role="img" aria-label="Monthly poll averages of the six largest Greek parties"></div>
   <p class="note">Simple monthly means of the national polls listed on Wikipedia, by the month fieldwork ended, worked out on every build. A party appears from the first month a poll includes it.</p>
 
   <h2 id="po-parties">Party standings, latest full month, %</h2>
   <div class="it-bars dash-skeleton" data-draw="pbars" data-source="polls_monthly"></div>
   <p class="note">Average of <span data-draw="pn" data-source="polls_monthly" data-field="n_polls">—</span> polls in <span data-draw="pm">—</span>.</p>
 
+  <h2 id="po-partylist">The parties</h2>
+  <div class="it-parties dash-skeleton" data-draw="gr-party-cards" data-source="parties polls_monthly"></div>
+  <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by the latest full month of polls.</p>
+
   <h2 id="po-gov">Government and parliament</h2>
-  <div class="it-ph"><b>To come.</b> Prime minister card, the 300-seat Hellenic Parliament by group, and party profiles. These need a Greek parliament file and party list, compiled once and reviewed monthly.</div>
+  <div class="it-ph"><b>To come.</b> Prime minister card and the 300-seat Hellenic Parliament by group. These need a Greek parliament file, compiled once and reviewed monthly.</div>
 
   <h2 id="po-proj">Projected parliament on the latest poll average</h2>
   <div class="it-ph"><b>To come.</b> A seat projection needs Greek electoral law coded from scratch: a 3% national threshold and a sliding seat bonus for the first party that grows with its vote share, which is new work.</div>
