@@ -122,6 +122,8 @@ body{font-family:var(--font-anthropic-sans)}
 .it #budget{--it-bg:url(%%IMG:mef.jpg%%)}
 .it #markets{--it-bg:url(%%IMG:borsa.jpg%%)}
 @media print{.it section[data-section]::before{display:none}}
+.it-next{margin:-6px 0 8px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.it-next:empty{display:none}
 .it-fail{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 </style>
 
@@ -239,18 +241,18 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig dash-skeleton" data-draw="ch-gdpusd" data-source="gdp_usd" role="img" aria-label="Nominal GDP in US dollars of Italy and other large advanced economies in the latest year"></div>
   <p class="note">IMF World Economic Outlook figures at market exchange rates, so the euro's moves against the dollar shift the ranking as well as growth. The peers are the other G7 economies except the United States, which is left out so the bars stay readable, plus Spain, Korea and the Netherlands. The IMF still estimates part of the latest year. Hovering over a bar shows the year before and the IMF projection for the year after.</p>
 
-  <h2 id="ec-gdp">Real GDP, % change on the previous quarter</h2>
+  <h2 id="ec-gdp">Real GDP, % change on the previous quarter</h2><p class="it-next" data-draw="next" data-key="gdp" data-source="releases"></p>
   <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-gdp" data-source="gdp_quarterly" role="img" aria-label="Quarterly GDP growth for Italy and the euro area since 2022"></div>
 
-  <h2 id="ec-hicp">HICP inflation, % y/y</h2>
+  <h2 id="ec-hicp">HICP inflation, % y/y</h2><p class="it-next" data-draw="next" data-key="hicp" data-source="releases"></p>
   <p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="hicp_yy_IT,hicp_yy_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Monthly HICP inflation for Italy and the euro area since 2021"></div>
 
   <div class="it-cols">
-    <div><h2 id="ec-unemp">Unemployment rate, %</h2><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+    <div><h2 id="ec-unemp">Unemployment rate, %</h2><p class="it-next" data-draw="next" data-key="unemp" data-source="releases"></p><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
       <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="unemp_IT,unemp_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="macro_monthly" role="img" aria-label="Unemployment rate for Italy and the euro area"></div></div>
-    <div><h2 id="ec-esi">Economic sentiment, long-run average 100</h2><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
+    <div><h2 id="ec-esi">Economic sentiment, long-run average 100</h2><p class="it-next" data-draw="next" data-key="esi" data-source="releases"></p><p class="it-leg"><span><i data-c="0"></i>Italy</span><span><i data-c="4"></i>Euro area</span></p>
       <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="esi_IT,esi_EA" data-colors="0,4" data-fmt=".1f" data-unit="" data-ref="100" data-source="macro_monthly" role="img" aria-label="Economic sentiment indicator for Italy and the euro area"></div></div>
   </div>
 
@@ -277,12 +279,12 @@ body{font-family:var(--font-anthropic-sans)}
     <div class="it-tile"><p class="lb">Held by non-residents, % of total</p><span class="v" data-draw="kv" data-key="nonres">—</span><p class="c"><b data-draw="kc" data-key="nonres">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="nonres">—</p></div>
   </div>
 
-  <h2 id="bu-bal">Fiscal balances, % of GDP, rolling four quarters</h2>
+  <h2 id="bu-bal">Fiscal balances, % of GDP, rolling four quarters</h2><p class="it-next" data-draw="next" data-key="deficit" data-source="releases"></p>
   <p class="it-leg"><span><i data-c="2"></i>Primary balance</span><span><i data-c="1"></i>Interest paid</span><span><i data-c="0"></i>Overall balance</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="primary_4q_pc_gdp,interest_4q_pc_gdp,balance_4q_pc_gdp" data-colors="2,1,0" data-fmt=".1f" data-unit="%" data-ref="0" data-source="fiscal_quarterly" role="img" aria-label="Primary balance, interest and overall balance as a share of GDP since 2014"></div>
 
   <div class="it-cols">
-    <div><h2 id="bu-debt">Gross debt, % of GDP, quarterly</h2>
+    <div><h2 id="bu-debt">Gross debt, % of GDP, quarterly</h2><p class="it-next" data-draw="next" data-key="debt" data-source="releases"></p>
       <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="fiscal_quarterly" data-x="quarter" data-cols="debt_pc_gdp" data-colors="0" data-fmt=".1f" data-unit="%" data-source="fiscal_quarterly" role="img" aria-label="Gross government debt as a share of GDP since 2014"></div>
       <p class="note">Quarterly ratios are not seasonally adjusted.</p></div>
     <div><h2 id="bu-fc">Fiscal forecasts</h2>

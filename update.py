@@ -41,6 +41,7 @@ BBK = "https://api.statistiken.bundesbank.de/rest/data/"
 BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
 IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
 WIKI_API = "https://en.wikipedia.org/w/api.php"
+EUROSTAT_ICS = "https://ec.europa.eu/eurostat/cache/RELEASE_CALENDAR/calendar_EN.ics"
 TLB = "https://borsaitaliana.teleborsa.it/Pages/Spread/2021/Item.aspx?code={code}&lang=en"
 WIKI_UA = "risk-monitor/1.0 (personal dashboard; https://github.com/Pastourmakis/risk-monitor)"
 
@@ -50,11 +51,12 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
 OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
-                  "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv"]
+                  "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
     "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp", "btp_src"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
+    "releases.csv": ["chart", "date", "release"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
     "fiscal_quarterly.csv": ["quarter", "balance_4q_pc_gdp", "interest_4q_pc_gdp", "primary_4q_pc_gdp", "debt_pc_gdp"],
@@ -87,6 +89,7 @@ def header(name, c=None):
 
 
 META = {
+    "releases": ("Next release dates", "Eurostat euro-indicators release calendar", "https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar"),
     "yields_monthly": ("10-year yields, monthly", "Eurostat irt_lt_mcby_m", "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"),
     "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
     "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
@@ -687,8 +690,68 @@ def build_poll_latest(c, prev=None):
     return rows
 
 
+# Which Eurostat euro-indicator releases update which chart: patterns matched against the event titles of
+# Eurostat's release calendar (an iCalendar file), with patterns that rule an event out.
+RELEASES = {
+    "gdp": {"match": [r"\bGDP\b"], "exclude": []},
+    "hicp": {"match": [r"inflation|HICP"], "exclude": [r"flash"]},
+    "unemp": {"match": [r"unemployment"], "exclude": []},
+    "esi": {"match": [r"sentiment"], "exclude": []},
+    "deficit": {"match": [r"deficit"], "exclude": [r"annual"]},
+    "debt": {"match": [r"government debt"], "exclude": [r"annual"]},
+}
+
+
+def ics_events(text):
+    """(start as a datetime in Luxembourg time, title) of every event in an iCalendar file."""
+    lines = []
+    for raw in text.replace("\r\n", "\n").split("\n"):
+        if raw[:1] in (" ", "\t") and lines:
+            lines[-1] += raw[1:]  # folded line
+        else:
+            lines.append(raw)
+    out, ev = [], None
+    for line in lines:
+        if line == "BEGIN:VEVENT":
+            ev = {}
+        elif line == "END:VEVENT" and ev is not None:
+            m = re.match(r"(\d{8})(?:T(\d{4}))?", ev.get("DTSTART", ""))
+            if m and ev.get("SUMMARY"):
+                when = dt.datetime.strptime(m.group(1) + (m.group(2) or "2359"), "%Y%m%d%H%M")
+                if ev.get("DTSTART_UTC"):
+                    when += dt.timedelta(hours=1 if when.month in (1, 2, 3, 11, 12) else 2)  # rough CET/CEST
+                title = ev["SUMMARY"].replace("\\,", ",").replace("\\;", ";").replace("\\n", " ").strip()
+                out.append((when, title))
+            ev = None
+        elif ev is not None and ":" in line:
+            key, val = line.split(":", 1)
+            name = key.split(";")[0].upper()
+            if name in ("DTSTART", "SUMMARY") and name not in ev:
+                ev[name] = val.strip()
+                if name == "DTSTART" and val.strip().endswith("Z"):
+                    ev["DTSTART_UTC"] = True
+    return out
+
+
+def build_releases(c, prev=None):
+    """Next scheduled Eurostat release for each chart, from Eurostat's euro-indicators release calendar."""
+    events = ics_events(http_get(EUROSTAT_ICS))
+    now = dt.datetime.utcnow() + dt.timedelta(hours=1)
+    soon = sorted({t for w, t in events if now <= w <= now + dt.timedelta(days=45)})
+    log.info("Eurostat calendar: %d events, titles in the next 45 days: %s", len(events), " | ".join(soon)[:3000])
+    rows = []
+    for chart, rule in (c.get("releases") or RELEASES).items():
+        hits = sorted((w, t) for w, t in events if w >= now and any(re.search(x, t, re.I) for x in rule["match"])
+                      and not any(re.search(x, t, re.I) for x in rule.get("exclude", [])))
+        if hits:
+            rows.append([chart, hits[0][0].strftime("%Y-%m-%d"), hits[0][1]])
+    if not rows:
+        raise RuntimeError("no matching releases in the Eurostat calendar")
+    return rows
+
+
 BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
-            "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders}
+            "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
 
 
 # ---------------------------------------------------------------- files and checks
@@ -715,14 +778,15 @@ def parse(name, text, c=None):
         raise ValueError("too few rows")
     for r in rows:
         for k, v in r.items():
-            if k not in ("month", "quarter", "date", "iso", "country", "party_id", "source", "url", "btp_src") and v not in ("", None):
+            if k not in ("month", "quarter", "date", "iso", "country", "party_id", "source", "url", "btp_src", "chart", "release") and v not in ("", None):
                 float(v)
     return rows
 
 
 def last_period(name, rows):
     if name.endswith(".csv"):
-        return max(r[header(name)[0]] for r in rows)
+        col = "date" if name == "releases.csv" else header(name)[0]
+        return max(r[col] for r in rows)
     keys = [r.get("date") or r.get("updated") or r.get("reviewed") or r.get("as_of") or "" for r in rows]
     return max(keys) if any(keys) else ""
 

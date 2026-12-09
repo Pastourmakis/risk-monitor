@@ -29,7 +29,8 @@
     "gdp_quarterly.csv",
     "macro_monthly.csv",
     "holders_quarterly.csv",
-    "polls_monthly.csv"
+    "polls_monthly.csv",
+    "releases.csv"
   ],
   "content": [
     "reference.json"

@@ -490,3 +490,40 @@ class MultiCountry(unittest.TestCase):
         self.assertEqual(update.header("macro_monthly.csv", gr)[1], "hicp_yy_EL")
         self.assertEqual(update.header("polls_monthly.csv", gr), ["month", "n_polls", "ND", "PASOK"])
         self.assertEqual(update.header("yields_monthly.csv"), ["month", "IT", "DE", "FR", "ES", "EL"])
+
+
+ICS_SAMPLE = """BEGIN:VCALENDAR\r
+BEGIN:VEVENT\r
+DTSTART;TZID=Europe/Luxembourg:20990117T110000\r
+SUMMARY:Inflation (HICP) - December 2098\r
+END:VEVENT\r
+BEGIN:VEVENT\r
+DTSTART;TZID=Europe/Luxembourg:20990105T110000\r
+SUMMARY:Flash estimate euro area inflation\r
+  - December 2098\r
+END:VEVENT\r
+BEGIN:VEVENT\r
+DTSTART;VALUE=DATE:20990130\r
+SUMMARY:Economic Sentiment Indicator\\, January 2099\r
+END:VEVENT\r
+BEGIN:VEVENT\r
+DTSTART:20990102T100000Z\r
+SUMMARY:Unemployment - November 2098\r
+END:VEVENT\r
+END:VCALENDAR\r
+"""
+
+
+class Releases(unittest.TestCase):
+    def test_next_release_per_chart(self):
+        orig = update.http_get
+        update.http_get = lambda *a, **k: ICS_SAMPLE
+        try:
+            rows = update.build_releases({})
+        finally:
+            update.http_get = orig
+        got = {r[0]: (r[1], r[2]) for r in rows}
+        self.assertEqual(got["hicp"], ("2099-01-17", "Inflation (HICP) - December 2098"))
+        self.assertEqual(got["esi"], ("2099-01-30", "Economic Sentiment Indicator, January 2099"))
+        self.assertNotIn("gdp", got)
+        update.parse("releases.csv", update.csv_text(update.header("releases.csv"), rows))

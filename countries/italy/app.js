@@ -792,6 +792,14 @@ dash.draw('ch-gdpusd', (el) => {
     }).on('pointerleave', () => { tip.hidden = true; });
   });
 });
+// ---------- next scheduled Eurostat release under a chart heading ----------
+dash.draw('next', (el) => {
+  const d = dash.data('releases');
+  const keys = el.dataset.key.split(','), today = todayStr();
+  const r = d.status === 'ok' ? d.data.filter((x) => keys.includes(x.chart) && x.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0] : null;
+  el.textContent = r ? 'Next Eurostat release ' + (r.date === today ? 'today' : fDay(pD(r.date))) : '';
+  if (r) el.title = r.release;
+});
 function paintLegends() {
   const C = COL();
   for (const i of document.querySelectorAll('.it-leg i[data-c]')) i.style.background = C[(+i.dataset.c || 0) % C.length];
