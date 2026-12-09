@@ -737,14 +737,15 @@ def build_releases(c, prev=None):
     """Next scheduled Eurostat release for each chart, from Eurostat's euro-indicators release calendar."""
     events = ics_events(http_get(EUROSTAT_ICS))
     now = dt.datetime.utcnow() + dt.timedelta(hours=1)
-    soon = sorted({t for w, t in events if now <= w <= now + dt.timedelta(days=45)})
-    log.info("Eurostat calendar: %d events, titles in the next 45 days: %s", len(events), " | ".join(soon)[:3000])
+    log.info("Eurostat calendar: %d events up to %s, all titles: %s", len(events), max(w for w, _ in events).date(),
+             " | ".join(sorted({t for _, t in events}))[:3000])
     rows = []
     for chart, rule in (c.get("releases") or RELEASES).items():
         hits = sorted((w, t) for w, t in events if w >= now and any(re.search(x, t, re.I) for x in rule["match"])
                       and not any(re.search(x, t, re.I) for x in rule.get("exclude", [])))
         if hits:
             rows.append([chart, hits[0][0].strftime("%Y-%m-%d"), hits[0][1]])
+    log.info("next releases: %s", "; ".join(f"{r[0]} {r[1]} ({r[2]})" for r in rows))
     if not rows:
         raise RuntimeError("no matching releases in the Eurostat calendar")
     return rows
