@@ -145,7 +145,7 @@
     ],
     "yields_daily": [
       "10-year GGB and Bund yields, daily",
-      "GGB: constant-maturity 10-year yield fitted each day to the yields of the GGBs with 6 to 12 years left, worked out from their reference prices on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
+      "GGB: yield worked out from the reference price of the benchmark 10-year GGB on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
       "https://www.borsaitaliana.it/borsa/obbligazioni/mot/euro-obbligazioni/lista.html"
     ],
     "spreads_daily": [
@@ -186,37 +186,7 @@
         "freq": 1
       }
     ],
-    "equity_key": "GRC.ETF",
-    "curve": [
-      {
-        "isin": "GR0124039737",
-        "coupon": 4.25,
-        "maturity": "2033-06-15",
-        "freq": 1
-      },
-      {
-        "isin": "GR0124040743",
-        "coupon": 3.375,
-        "maturity": "2034-06-15",
-        "freq": 1
-      },
-      {
-        "isin": "GR0124041758",
-        "coupon": 3.625,
-        "maturity": "2035-06-15",
-        "from": "2025-01-23",
-        "accrual": "2025-01-21",
-        "freq": 1
-      },
-      {
-        "isin": "GR0124042764",
-        "coupon": 3.375,
-        "maturity": "2036-06-16",
-        "from": "2026-01-21",
-        "accrual": "2026-01-20",
-        "freq": 1
-      }
-    ]
+    "equity_key": "GRC.ETF"
   },
   "spreads": {
     "btp_bund": "YIELD10_BTP",
