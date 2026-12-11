@@ -988,26 +988,24 @@ def build_page(cdir, c, datasets, origins, out_path):
 
 
 def probe_sources():
-    """Temporary: test DBnomics (Banque de France FM) and the Greece ETF on Borsa Italiana from GitHub."""
-    import urllib.parse
-    for area in ["GR", "IT", "DE"]:
-        url = "https://api.db.nomics.world/v22/series/BDF/FM?observations=1&dimensions=" + urllib.parse.quote(json.dumps({"REF_AREA": [area]}))
+    """Temporary: how stale are GGB closes on MOT, and does EuroTLX carry the same bonds."""
+    def rows(key):
+        body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "1y", "RequestedDataSetType": "ohlc", "ChartPriceType": "price",
+                                       "Key": key, "OffSet": 0, "FromDate": None, "ToDate": None, "UseDelay": True, "KeyType": "Topic",
+                                       "KeyType2": "Topic", "Language": "en-US"}}).encode()
         try:
-            d = json.loads(http_get(url, tries=1, timeout=60))
-            for sr in d["series"]["docs"]:
-                if "10YT" in sr["series_code"]:
-                    log.info("probe DBnomics %s: %d obs, %s .. %s, last %s", sr["series_code"], len(sr.get("period", [])),
-                             sr.get("period", ["?"])[0], sr.get("period", ["?"])[-1], sr.get("value", ["?"])[-5:])
+            return json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body, tries=1))["d"] or []
         except Exception as e:
-            log.info("probe DBnomics %s: failed %s", area, str(e)[:120])
-    body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "5y", "RequestedDataSetType": "ohlc", "ChartPriceType": "price",
-                                   "Key": "GRC.ETF", "OffSet": 0, "FromDate": None, "ToDate": None, "UseDelay": True, "KeyType": "Topic",
-                                   "KeyType2": "Topic", "Language": "en-US"}}).encode()
-    try:
-        d = json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body, tries=1))["d"] or []
-        log.info("probe BIT GRC.ETF 5y: %d rows, first %s, last %s", len(d), d[0][:2] if d else None, d[-1] if d else None)
-    except Exception as e:
-        log.info("probe BIT GRC.ETF: failed %s", str(e)[:80])
+            return str(e)[:60]
+    for isin in ["GR0124041758", "GR0124042764", "GR0124040743", "IT0005631590"]:
+        for suf in [".MOT", ".TLX", "-TLX.TLX", ".ETLX", ".MTF", "-ETLX.ETLX"]:
+            r = rows(isin + suf)
+            if isinstance(r, str) or not r:
+                log.info("probe %s%s: %s", isin, suf, r or "0 rows")
+                continue
+            same = sum(1 for a, b in zip(r, r[1:]) if b[1] == a[1])
+            flat = sum(1 for x in r if len(x) > 4 and x[3] == x[4])
+            log.info("probe %s%s: %d rows, unchanged closes %d, high==low %d, last %s", isin, suf, len(r), same, flat, r[-1])
 
 
 def run_country(cfg, country, offline, open_page):
