@@ -356,10 +356,20 @@ def check_daily_vs_monthly(c, cache):
             m[0] += float(r[col])
             m[1] += 1
     official = {r["month"]: r.get(c["geo"]) for r in csv.DictReader(io.StringIO(monthly))}
-    pairs = [(m, sums[m][0] / sums[m][1], float(official[m])) for m in sorted(sums) if official.get(m)][-6:]
-    if pairs:
-        log.info("daily %s, monthly average vs official monthly: %s", col,
-                 "; ".join(f"{m} {a:.2f} vs {o:.2f} ({(a - o) * 100:+.0f} bp)" for m, a, o in pairs))
+
+    def show(label, sums):
+        pairs = [(m, sums[m][0] / sums[m][1], float(official[m])) for m in sorted(sums) if official.get(m)][-6:]
+        if pairs:
+            log.info("%s, monthly average vs official monthly: %s", label,
+                     "; ".join(f"{m} {a:.2f} vs {o:.2f} ({(a - o) * 100:+.0f} bp)" for m, a, o in pairs))
+    show("daily " + col, sums)
+    if c.get("_bench"):
+        bs = {}
+        for day, y in c["_bench"].items():
+            m = bs.setdefault(day[:7], [0.0, 0])
+            m[0] += y
+            m[1] += 1
+        show("single benchmark bond", bs)
 
 
 def build_yields_daily(c, prev=None):
@@ -395,6 +405,7 @@ def build_yields_daily(c, prev=None):
             after = max(btp) if btp and d.get("bdi_cube") else (dt.date.fromisoformat(start) - dt.timedelta(days=1)).isoformat()
             mot = mot_benchmark_yields(c, after)
             if d.get("curve"):
+                c["_bench"] = dict(mot)
                 mot.update(curve_yields(c, after))
             btp.update(mot)
             src.update({day: ("curve" if d.get("curve") else "mot") for day in mot})
@@ -923,7 +934,7 @@ def pull_content(cfg, country, cache, offline, c=None):
 
 
 def official_files(c=None):
-    return (c or {}).get("official", OFFICIAL_FILES)
+    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f != "equity_daily.csv"])
 
 
 def content_files(c=None):
