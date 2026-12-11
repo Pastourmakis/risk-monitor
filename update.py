@@ -351,6 +351,8 @@ def build_yields_daily(c, prev=None):
         g = bund.get(day)
         s = (b - g) * 100 if b is not None and g is not None else None
         rows.append([day, fmt(b, 3), fmt(g, 2), fmt(s, 1), src.get(day, "")])
+    last = [r for r in rows if r[1] and r[2]][-3:]
+    log.info("latest %s: %s", col, "; ".join(f"{r[0]} {r[1]}% (Bund {r[2]}%, spread {r[3]} bp)" for r in last))
     return rows
 
 
