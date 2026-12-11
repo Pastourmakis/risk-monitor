@@ -1,0 +1,119 @@
+[
+ {
+  "date": "2026-12-15",
+  "when": "15 Dec",
+  "tab": "budget",
+  "event": "Roll-call vote on the 2027 budget",
+  "why": "Closes a five-day debate and tests ND discipline before the election year.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/politics/2201432/stin-enarxi-tis-syzitisis-gia-ton-proypologismo-tha-parastei-tin-paraskeyi-o-prothypoyrgos/"
+ },
+ {
+  "date": "2026-12-17",
+  "when": "17 Dec",
+  "tab": "markets",
+  "event": "ECB Governing Council and new staff projections",
+  "why": "A 25bp hike to a 2.75% deposit rate is expected, the third of 2026.",
+  "source": "Global Banking & Finance Review (Reuters poll)",
+  "url": "https://www.globalbankingandfinance.com/ecb-hike-rates-december-17-next-quarter-economists-say/"
+ },
+ {
+  "date": "2026-12-17",
+  "when": "17 Dec",
+  "tab": "economy",
+  "event": "Final November HICP from Eurostat",
+  "why": "Confirms whether Greek inflation fell to 4.5% from 5.7% in October.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2026-12-31",
+  "when": "31 Dec",
+  "tab": "budget",
+  "event": "Deadline for recovery-fund projects",
+  "why": "About €10bn of final payments then falls into 2027, and investment growth is expected to slow.",
+  "source": "Powergame",
+  "url": "https://www.powergame.gr/ikonomia/1399674/i-siopiri-paratasi-tou-tameiou-anakampsis-gia-tin-ellada/"
+ },
+ {
+  "date": "2027-01-07",
+  "when": "7 Jan",
+  "tab": "economy",
+  "event": "Eurostat unemployment for November",
+  "why": "Greek unemployment fell to 7.7% in October.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2027-01-22",
+  "when": "22 Jan",
+  "tab": "budget",
+  "event": "Eurostat quarterly debt and deficit for Q3 2026",
+  "why": "Shows how far early repayments have cut the debt ratio from 140.8% of GDP.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2027-02-28",
+  "when": "February",
+  "tab": "politics",
+  "event": "ELAS founding congress",
+  "why": "PASOK wants ELAS to rule out governing with ND, which shapes any post-election deal.",
+  "source": "Newmoney",
+  "url": "https://www.newmoney.gr/roh/politiki/to-pasok-kali-ton-tsipra-na-pari-apofasi-sinedriou-gia-ti-mi-sinergasia-me-ti-nd/"
+ },
+ {
+  "date": "2027-03-31",
+  "when": "March",
+  "tab": "markets",
+  "event": "Moody's and Scope rating reviews",
+  "why": "Moody's has Greece at Baa3 on positive outlook, so an upgrade to Baa2 is possible.",
+  "source": "PDMA",
+  "url": "https://www.pdma.gr/en/investor-relations/credit-rating"
+ },
+ {
+  "date": "2027-05-31",
+  "when": "Spring 2027",
+  "tab": "politics",
+  "event": "General election, as Mitsotakis has said",
+  "why": "On current polls no single party reaches 151 seats.",
+  "source": "Greek Reporter",
+  "url": "https://greekreporter.com/2026/09/06/greek-pm-mitsotakis-elections-spring/"
+ },
+ {
+  "date": "2027-05-31",
+  "when": "May 2027",
+  "tab": "markets",
+  "event": "MSCI moves Greece to developed-market status",
+  "why": "Index funds rebalance at the May 2027 review.",
+  "source": "MSCI",
+  "url": "https://www.msci.com/discover-msci/media-room/msci-to-reclassify-the-msci-greece-indexes-press-release"
+ },
+ {
+  "date": "2027-06-30",
+  "when": "June 2027",
+  "tab": "budget",
+  "event": "Planned €5.1bn early debt repayment",
+  "why": "Part of €17.9bn repaid early within about 18 months.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/finance/economy/2201842/k-pierrakakis-nea-proori-apopliromi-chreoys-oi-ayxiseis-ton-katotaton-misthon-eos-kai-to-2028/"
+ },
+ {
+  "date": "2027-07-01",
+  "when": "1 Jul 2027",
+  "tab": "politics",
+  "event": "Greece takes over the EU Council presidency",
+  "why": "A repeat election after a hung parliament could run close to this date.",
+  "source": "Ta Nea",
+  "url": "https://www.tanea.gr/2026/06/11/politics/mitsotakis-ekloges-to-27-giati-epidiokei-triti-thiteia/"
+ },
+ {
+  "date": "2027-07-25",
+  "when": "By 25 Jul 2027",
+  "tab": "politics",
+  "event": "Latest date for the general election",
+  "why": "The four-year term of the June 2023 parliament runs out.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Next_Greek_parliamentary_election"
+ }
+]

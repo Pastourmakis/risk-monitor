@@ -148,7 +148,8 @@ body{font-family:var(--font-anthropic-sans)}
 <div class="it">
 <header class="it-head">
   <h1 id="top">Greece risk monitor</h1>
-  <p class="meta"><a class="it-back" href="../">All countries</a> · Page built %%BUILT%%</p>
+  <p class="lede dash-skeleton" data-draw="verdict" data-source="narrative" data-field="text" data-where="section=verdict" data-read lang="en">—</p>
+  <p class="meta"><a class="it-back" href="../">All countries</a> · Narrative updated <span data-draw="updated" data-source="narrative" data-field="updated" data-where="section=verdict">—</span> · Page built %%BUILT%%</p>
 </header>
 <nav class="it-tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="t-overview" data-tab="overview" aria-selected="true">Overview</button>
@@ -171,19 +172,29 @@ body{font-family:var(--font-anthropic-sans)}
   </div>
 
   <h2>The four risks</h2>
-  <div class="it-ph"><b>Narrative to come.</b> The written verdict, the four risk boxes and the calendar need a Greek content file written by Claude, as on the Italy page.</div>
+  <div class="it-boxes">
+    <div class="it-box"><h3>Fiscal stability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_fiscal" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Political roadblocks</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_politics" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Market vulnerability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_markets" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Growth and inflation</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_economy" data-read lang="en">—</p></div>
+  </div>
 
   <h2 id="ov-spread">10-year spread over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i class="dash"></i>Greece 20-year average</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="EL,IT,ES" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Greece, Italy and Spain since 2018"></div>
   <p class="note">Eurostat convergence yields. The 20-year window includes the years of the Greek debt crisis, so the average sits far above recent spreads.</p>
 
-  <h2 id="ov-news">Latest news</h2>
-  <ul class="it-news" data-draw="news" data-tab="all" data-limit="7" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
+  <div class="it-cols">
+    <div><h2 id="ov-cal">Coming up</h2><ol class="it-cal" data-draw="cal" data-tab="all" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2 id="ov-news">Latest news</h2><ul class="it-news" data-draw="news" data-tab="all" data-limit="7" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ POLITICS ============ -->
 <section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
+  <h2>Where the race stands</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=politics" data-read lang="en">—</div>
+
   <h2 id="po-gov">Government</h2>
   <div class="dash-skeleton" data-draw="gr-pm-card" data-source="government parties"></div>
 
@@ -206,13 +217,16 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-parties dash-skeleton" data-draw="gr-party-cards" data-source="parties polls_monthly"></div>
   <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by the latest full month of polls.</p>
 
-  <h2>Politics news</h2>
-  <ul class="it-news" data-draw="news" data-tab="politics" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
+  <div class="it-cols">
+    <div><h2>Political calendar</h2><ol class="it-cal" data-draw="cal" data-tab="politics" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Politics news</h2><ul class="it-news" data-draw="news" data-tab="politics" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ ECONOMY ============ -->
 <section id="economy" data-section role="tabpanel" aria-labelledby="t-economy" hidden>
   <h2>Growth and prices</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=economy" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
     <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
@@ -244,13 +258,16 @@ body{font-family:var(--font-anthropic-sans)}
     <thead><tr><th data-field="source">Source</th><th data-field="published">Published</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
     <tbody data-draw="tb-fc" data-ind="gdp"></tbody></table></div>
 
-  <h2>Economy news</h2>
-  <ul class="it-news" data-draw="news" data-tab="economy" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
+  <div class="it-cols">
+    <div><h2>Data calendar</h2><ol class="it-cal" data-draw="cal" data-tab="economy" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Economy news</h2><ul class="it-news" data-draw="news" data-tab="economy" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ BUDGET ============ -->
 <section id="budget" data-section role="tabpanel" aria-labelledby="t-budget" hidden>
   <h2>The budget and the debt</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=budget" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
     <div class="it-tile"><p class="lb">Interest, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="interest">—</span><p class="c"><b data-draw="kc" data-key="interest">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="interest">—</p></div>
@@ -277,13 +294,16 @@ body{font-family:var(--font-anthropic-sans)}
     <tbody data-draw="tb-fc" data-ind="balance,primary,debt"></tbody></table></div>
   <p class="note">Balances are surpluses when positive. The budget's primary balance is the government's own measure and its definition may differ slightly from the Commission's. A dash means the source gives no figure for that year.</p>
 
-  <h2>Budget news</h2>
-  <ul class="it-news" data-draw="news" data-tab="budget" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
+  <div class="it-cols">
+    <div><h2>Budget calendar</h2><ol class="it-cal" data-draw="cal" data-tab="budget" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Budget news</h2><ul class="it-news" data-draw="news" data-tab="budget" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ MARKETS ============ -->
 <section id="markets" data-section role="tabpanel" aria-labelledby="t-markets" hidden>
   <h2>Markets</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=markets" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> <span data-draw="kvs" data-key="spread">vs previous day</span></p><p class="p" data-draw="kp" data-key="spread">—</p></div>
     <div class="it-tile"><p class="lb">10-year GGB yield</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> <span data-draw="kvs" data-key="ggb10y">vs previous day</span></p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
@@ -332,8 +352,10 @@ body{font-family:var(--font-anthropic-sans)}
   <h2 id="mk-more">CDS</h2>
   <div class="it-ph"><b>To come.</b> CDS would be compiled by hand as on the Italy page.</div>
 
-  <h2>Market news</h2>
-  <ul class="it-news" data-draw="news" data-tab="markets" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
+  <div class="it-cols">
+    <div><h2>Market calendar</h2><ol class="it-cal" data-draw="cal" data-tab="markets" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Market news</h2><ul class="it-news" data-draw="news" data-tab="markets" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <details class="it-about" id="sources">

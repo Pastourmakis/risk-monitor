@@ -43,7 +43,9 @@
     "parliament.json",
     "government.json",
     "electoral_rules.json",
-    "news.json"
+    "news.json",
+    "narrative.json",
+    "calendar.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -174,6 +176,16 @@
     "news": [
       "News",
       "Greek and international press, summarised by Claude",
+      null
+    ],
+    "narrative": [
+      "Narrative",
+      "Written by Claude from official sources, working papers, news and the page's own data",
+      null
+    ],
+    "calendar": [
+      "Calendar",
+      "Dated events compiled by Claude",
       null
     ]
   },
