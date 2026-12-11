@@ -228,7 +228,9 @@ body{font-family:var(--font-anthropic-sans)}
   </div>
 
   <h2 id="ec-fc">Growth forecasts</h2>
-  <div class="it-ph"><b>To come.</b> Forecasts from the Commission, the IMF, the Bank of Greece and the government, compiled by hand as on the Italy page.</div>
+  <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
+    <thead><tr><th data-field="source">Source</th><th data-field="published">Published</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
+    <tbody data-draw="tb-fc" data-ind="gdp"></tbody></table></div>
 </section>
 
 <!-- ============ BUDGET ============ -->
@@ -255,7 +257,10 @@ body{font-family:var(--font-anthropic-sans)}
   <p class="note">ECB quarterly sector accounts. Debt securities only, so the official loans are not in this chart. Non-residents include the ECB's own holdings.</p>
 
   <h2 id="bu-fc">Fiscal forecasts</h2>
-  <div class="it-ph"><b>To come.</b> Deficit, debt and interest forecasts, compiled by hand as on the Italy page.</div>
+  <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
+    <thead><tr><th data-field="label">Measure</th><th data-field="source">Source</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
+    <tbody data-draw="tb-fc" data-ind="balance,primary,debt"></tbody></table></div>
+  <p class="note">Balances are surpluses when positive. The budget's primary balance is the government's own measure and its definition may differ slightly from the Commission's. A dash means the source gives no figure for that year.</p>
 </section>
 
 <!-- ============ MARKETS ============ -->

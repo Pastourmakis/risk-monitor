@@ -38,6 +38,7 @@
   ],
   "content": [
     "reference.json",
+    "forecasts.json",
     "parties.json",
     "parliament.json",
     "government.json",
@@ -163,6 +164,11 @@
       "Athex Composite Share Price Index, daily close",
       "EODHD end-of-day data API",
       "https://eodhd.com"
+    ],
+    "forecasts": [
+      "Official forecasts",
+      "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
+      null
     ]
   },
   "daily": {

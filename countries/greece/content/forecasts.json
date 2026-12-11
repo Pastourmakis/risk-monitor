@@ -1,0 +1,132 @@
+[
+ {
+  "indicator": "gdp",
+  "label": "Real GDP growth, %",
+  "source": "European Commission",
+  "published": "2026-11-17",
+  "y2026": 1.8,
+  "y2027": 1.5,
+  "y2028": 1.5,
+  "url": "https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages/greece/economic-forecast-greece_en"
+ },
+ {
+  "indicator": "gdp",
+  "label": "Real GDP growth, %",
+  "source": "OECD",
+  "published": "2026-12-04",
+  "y2026": 2.0,
+  "y2027": 2.0,
+  "y2028": 1.9,
+  "url": "https://www.oecd.org/en/about/news/press-releases/2026/12/greece-s-economic-turnaround-can-be-sustained-with-continued-fiscal-prudence-and-reforms-to-boost-skills-health-and-housing-supply-says-oecd.html"
+ },
+ {
+  "indicator": "gdp",
+  "label": "Real GDP growth, %",
+  "source": "IMF",
+  "published": "2026-10-13",
+  "y2026": 1.8,
+  "y2027": 1.8,
+  "y2028": null,
+  "url": "https://www.tovima.com/finance/imf-cuts-greece-growth-forecast-as-inflation-rises/"
+ },
+ {
+  "indicator": "gdp",
+  "label": "Real GDP growth, %",
+  "source": "Bank of Greece",
+  "published": "2026-10-23",
+  "y2026": 2.0,
+  "y2027": 1.9,
+  "y2028": 2.0,
+  "url": "https://www.powergame.gr/ikonomia/1440599/i-tte-vlepei-apoklimakosi-tou-plithorismou-apo-to-2027/"
+ },
+ {
+  "indicator": "gdp",
+  "label": "Real GDP growth, %",
+  "source": "Government (2027 budget)",
+  "published": "2026-11-20",
+  "y2026": 2.0,
+  "y2027": 2.3,
+  "y2028": null,
+  "url": "https://www.skai.gr/news/finance/katatethike-sti-vouli-o-kratikos-proypologismos-2027"
+ },
+ {
+  "indicator": "balance",
+  "label": "General government balance, % of GDP",
+  "source": "European Commission",
+  "published": "2026-11-17",
+  "y2026": 0.9,
+  "y2027": 0.7,
+  "y2028": 0.2,
+  "url": "https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages/greece/economic-forecast-greece_en"
+ },
+ {
+  "indicator": "balance",
+  "label": "General government balance, % of GDP",
+  "source": "OECD",
+  "published": "2026-12-04",
+  "y2026": 0.6,
+  "y2027": 0.3,
+  "y2028": 0.4,
+  "url": "https://www.forin.gr/articles/article/93554/oosa-anaptuksh-2-kai-upoxwrhsh-tou-plhthwrismou-sto-29-sthn-ellada-to-2027"
+ },
+ {
+  "indicator": "balance",
+  "label": "General government balance, % of GDP",
+  "source": "Government (2027 budget)",
+  "published": "2026-11-20",
+  "y2026": 0.6,
+  "y2027": 0.1,
+  "y2028": null,
+  "url": "https://www.skai.gr/news/finance/katatethike-sti-vouli-o-kratikos-proypologismos-2027"
+ },
+ {
+  "indicator": "primary",
+  "label": "Primary balance, % of GDP",
+  "source": "European Commission",
+  "published": "2026-11-17",
+  "y2026": 4.1,
+  "y2027": 3.7,
+  "y2028": 3.4,
+  "url": "https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages/greece/economic-forecast-greece_en"
+ },
+ {
+  "indicator": "primary",
+  "label": "Primary balance, % of GDP",
+  "source": "Government (2027 budget)",
+  "published": "2026-11-20",
+  "y2026": 3.6,
+  "y2027": 3.2,
+  "y2028": null,
+  "url": "https://www.skai.gr/news/finance/katatethike-sti-vouli-o-kratikos-proypologismos-2027"
+ },
+ {
+  "indicator": "debt",
+  "label": "Gross debt, % of GDP",
+  "source": "European Commission",
+  "published": "2026-11-17",
+  "y2026": 135.7,
+  "y2027": 130.7,
+  "y2028": 126.6,
+  "url": "https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages/greece/economic-forecast-greece_en"
+ },
+ {
+  "indicator": "debt",
+  "label": "Gross debt, % of GDP",
+  "source": "OECD",
+  "published": "2026-12-04",
+  "y2026": 135.8,
+  "y2027": null,
+  "y2028": 124.5,
+  "url": "https://www.forin.gr/articles/article/93554/oosa-anaptuksh-2-kai-upoxwrhsh-tou-plhthwrismou-sto-29-sthn-ellada-to-2027"
+ },
+ {
+  "indicator": "debt",
+  "label": "Gross debt, % of GDP",
+  "source": "Government (2027 budget)",
+  "published": "2026-11-20",
+  "y2026": 135.8,
+  "y2027": 128.5,
+  "y2028": null,
+  "url": "https://www.skai.gr/news/finance/katatethike-sti-vouli-o-kratikos-proypologismos-2027"
+ }
+]
