@@ -24,6 +24,7 @@
   "spread_avg_key": "spread_gr_20y_avg",
   "official": [
     "yields_monthly.csv",
+    "athex_daily.csv",
     "equity_daily.csv",
     "spreads_daily.csv",
     "yields_daily.csv",
@@ -157,6 +158,11 @@
       "Greek equities, daily",
       "Amundi MSCI Greece UCITS ETF (FR0010405431), daily price on Borsa Italiana, as a proxy for the Athens market",
       "https://www.borsaitaliana.it/borsa/etf/scheda/FR0010405431.html?lang=en"
+    ],
+    "athex_daily": [
+      "Athex Composite Share Price Index, daily close",
+      "EODHD end-of-day data API",
+      "https://eodhd.com"
     ]
   },
   "daily": {
@@ -186,7 +192,8 @@
         "freq": 1
       }
     ],
-    "equity_key": "GRC.ETF"
+    "equity_key": "GRC.ETF",
+    "athex_start": "2021-01-01"
   },
   "spreads": {
     "btp_bund": "YIELD10_BTP",

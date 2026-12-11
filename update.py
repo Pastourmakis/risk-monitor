@@ -23,6 +23,7 @@ import html
 import io
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -50,13 +51,14 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "reference.json", "forecasts.json",
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
-OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "athex_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
     "yields_daily.csv": ["date", "{bond}10y", "bund10y", "spread_bp", "{bond}_src"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
     "equity_daily.csv": ["date", "close"],
+    "athex_daily.csv": ["date", "close"],
     "releases.csv": ["chart", "date", "release"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
@@ -95,6 +97,7 @@ META = {
     "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
     "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
     "spreads_daily": ("10-year spreads over the Bund, daily", "Borsa Italiana (data by Teleborsa)", "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.htm"),
+    "athex_daily": ("Athex Composite, daily close", "EODHD end-of-day API", "https://eodhd.com"),
     "equity_daily": ("Stock market, daily close", "Borsa Italiana", "https://www.borsaitaliana.it"),
     "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
@@ -450,6 +453,58 @@ def build_equity_daily(c, prev=None):
     country whose own exchange cannot be read automatically (Greece: an ETF that tracks the MSCI Greece index)."""
     d = c["daily"]
     return build_index_daily({"daily": {"index_key": d["equity_key"], "start": d.get("equity_start", d["start"])}}, prev, dp=4, col=1)
+
+
+EODHD = "https://eodhd.com/api/"
+
+
+def eodhd(path, **params):
+    """One call to the EODHD API (eodhd.com), a paid-or-free data service built for programmatic use. The key comes
+    from the EODHD_API_KEY environment variable (a GitHub secret) and never appears in the log: errors are re-raised
+    without the address."""
+    key = os.environ.get("EODHD_API_KEY")
+    if not key:
+        raise RuntimeError("no EODHD_API_KEY set")
+    url = EODHD + path + "?" + urllib.parse.urlencode({**params, "api_token": key, "fmt": "json"})
+    try:
+        return json.loads(http_get(url, tries=2))
+    except Exception as e:
+        raise RuntimeError(f"EODHD {path}: {str(e).replace(url, '').replace(key, '***')[-80:]}") from None
+
+
+def build_athex_daily(c, prev=None):
+    """Daily close of the Athex Composite Share Price Index (the General Index) from EODHD. The free plan holds one
+    year of history, so earlier days already saved are kept and the new ones added on top. If no ticker is set in
+    c['daily']['athex_ticker'], EODHD's search is asked and likely tickers tried, and the one that works is logged."""
+    d = c["daily"]
+    rows = {r["date"]: r["close"] for r in csv.DictReader(io.StringIO(prev or "")) if r.get("close")}
+    tickers = [d["athex_ticker"]] if d.get("athex_ticker") else []
+    if not tickers:
+        try:
+            found = eodhd("search/Athex", type="index", limit=20)
+            log.info("EODHD search Athex: %s", "; ".join(f"{x.get('Code')}.{x.get('Exchange')} {x.get('Name')}" for x in found))
+            tickers += [f"{x['Code']}.{x['Exchange']}" for x in found if "composite" in str(x.get("Name", "")).lower()]
+        except Exception as e:
+            log.info("EODHD search failed: %s", e)
+        tickers += [t for t in ("ATG.INDX", "GD.INDX", "ATHEX.INDX") if t not in tickers]
+    start = max(rows) if rows else d.get("athex_start", "2025-01-01")
+    for t in tickers[:4]:
+        try:
+            data = eodhd("eod/" + t, **{"from": start})
+        except Exception as e:
+            log.info("EODHD ticker %s: %s", t, e)
+            continue
+        if data:
+            if not d.get("athex_ticker"):
+                log.info("EODHD ticker %s works: %d days, last %s %s. Put it in country.json as daily.athex_ticker",
+                         t, len(data), data[-1]["date"], data[-1]["close"])
+            for r in data:
+                if r.get("close") is not None:
+                    rows[r["date"]] = fmt(float(r["close"]), 2)
+            break
+    else:
+        raise RuntimeError("no working EODHD ticker for the Athex Composite")
+    return [[day, rows[day]] for day in sorted(rows)]
 
 
 def teleborsa_spread(code):
@@ -855,7 +910,7 @@ def build_releases(c, prev=None):
     return rows
 
 
-BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "athex_daily.csv": build_athex_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
             "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
 
 
@@ -934,7 +989,7 @@ def pull_content(cfg, country, cache, offline, c=None):
 
 
 def official_files(c=None):
-    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f != "equity_daily.csv"])
+    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f not in ("equity_daily.csv", "athex_daily.csv")])
 
 
 def content_files(c=None):

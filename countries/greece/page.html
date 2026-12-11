@@ -286,6 +286,12 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Greece's 10-year yield minus Italy's and Spain's"></div>
   <p class="note">A negative gap means Greece borrows more cheaply than that country.</p>
 
+  <h2 id="mk-athex">Athex Composite and the MSCI Greece ETF, daily, first common day = 100</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Athex Composite</span><span><i data-c="1"></i>MSCI Greece ETF</span></p>
+  <p class="it-next" data-draw="gr-athex-sum" data-source="athex_daily equity_daily"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="gr-ch-athex" data-source="athex_daily equity_daily" role="img" aria-label="Athex Composite and the MSCI Greece ETF rebased to 100"></div>
+  <p class="note">The Athex Composite Share Price Index, the Athens General Index, comes from the EODHD data service. The ETF tracks the MSCI Greece IMI + Coca-Cola 20/35 index, 27 stocks against the Composite's 60, and pays out dividends, so it drifts below a price index over time.</p>
+
   <h2 id="mk-equity">Greek equities, daily, euro per share</h2>
   <p class="it-next" data-draw="gr-equity-sum" data-source="equity_daily"></p>
   <div class="it-fig sm dash-skeleton" data-draw="gr-ch-equity" data-source="equity_daily" role="img" aria-label="Daily price of the Amundi MSCI Greece UCITS ETF"></div>

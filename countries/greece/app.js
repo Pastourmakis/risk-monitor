@@ -513,6 +513,35 @@ dash.draw('gr-ch-ydaily', (el) => {
   const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
   lineChart(el, { series: [{ name: 'GGB', color: C[0], width: 1.6, pts: pts('ggb10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
+// The Athex Composite (General Index) and the MSCI Greece ETF, both rebased to 100 on their first common day
+const grIdx = () => {
+  const one = (ds) => new Map([...dash.data(ds).data].filter((r) => N(r.close) != null).map((r) => [r.date, N(r.close)]));
+  const g = one('athex_daily'), e = one('equity_daily');
+  const days = [...g.keys()].filter((d) => e.has(d)).sort();
+  return { g, e, days };
+};
+dash.draw('gr-ch-athex', (el) => {
+  if (hold(el, status(['athex_daily', 'equity_daily']), 'This chart')) return;
+  const C = COL(), { g, e, days } = grIdx();
+  if (!days.length) return;
+  const b = days[0];
+  const pts = (m) => days.map((d) => [pD(d), (m.get(d) / m.get(b)) * 100]);
+  lineChart(el, { series: [{ name: 'Athex Composite', color: C[0], width: 1.8, pts: pts(g) }, { name: 'MSCI Greece ETF', color: C[1 % C.length], width: 1.2, pts: pts(e) }], connectGaps: true, yFmt: (v) => d3.format('.0f')(v), valFmt: (v) => d3.format('.1f')(v), h: 260, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
+});
+dash.draw('gr-athex-sum', (el) => {
+  if (status(['athex_daily', 'equity_daily']) !== 'ready') return;
+  const { g, e, days } = grIdx();
+  if (days.length < 30) return;
+  const rg = [], re = [];
+  for (let i = 1; i < days.length; i++) { rg.push(g.get(days[i]) / g.get(days[i - 1]) - 1); re.push(e.get(days[i]) / e.get(days[i - 1]) - 1); }
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length, mg = mean(rg), me = mean(re);
+  let sgg = 0, see = 0, sge = 0, sdd = 0;
+  for (let i = 0; i < rg.length; i++) { sgg += (rg[i] - mg) ** 2; see += (re[i] - me) ** 2; sge += (rg[i] - mg) * (re[i] - me); sdd += (re[i] - rg[i]) ** 2; }
+  const corr = sge / Math.sqrt(sgg * see), te = Math.sqrt(sdd / rg.length) * Math.sqrt(252) * 100;
+  const last = days[days.length - 1], ago = [...days].reverse().find((d) => d <= (+last.slice(0, 4) - 1) + last.slice(4));
+  const ch = (m) => (m.get(last) / m.get(ago) - 1) * 100;
+  el.textContent = 'Athex Composite ' + d3.format(',.2f')(g.get(last)) + ' on ' + fDay(pD(last)) + '. Since ' + fDay(pD(days[0])) + ' the daily moves of the ETF and the index correlate at ' + d3.format('.2f')(corr) + ', and the annualised gap between their daily returns is ' + d3.format('.1f')(te) + ' points.' + (ago ? ' Over twelve months the index is ' + d3.format('+.1f')(ch(g)) + '% and the ETF ' + d3.format('+.1f')(ch(e)) + '%, the ETF price falling on its dividend dates.' : '');
+});
 dash.draw('gr-ch-equity', (el) => {
   if (hold(el, dash.data('equity_daily').status, 'This chart')) return;
   const C = COL();

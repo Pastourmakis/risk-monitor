@@ -35,6 +35,8 @@ jobs:
       - name: Run the tests
         run: python -m unittest discover -s tests
       - name: Download official data and build the page
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
         run: python update.py
       - name: Prepare the site
         run: |
