@@ -643,7 +643,7 @@ dash.draw('gr-ch-gd', (el) => {
   lineChart(el, { series: [{ name: 'Athex Composite', color: C[0], width: 1.6, pts: rows.map((r) => [pD(r.date), N(r.close)]) }], connectGaps: true, yFmt: (v) => d3.format(',.0f')(v), valFmt: (v) => d3.format(',.2f')(v), h: 240, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
 dash.draw('gr-gd-sum', (el) => {
-  if (dash.data('athex_daily').status !== 'ready') return;
+  if (dash.data('athex_daily').status !== 'ok') return;
   const rows = gdRows();
   if (rows.length < 2) return;
   const last = rows[rows.length - 1], prev = rows[rows.length - 2];
@@ -668,7 +668,7 @@ dash.draw('gr-ch-athex', (el) => {
   lineChart(el, { series: [{ name: 'Athex Composite', color: C[0], width: 1.8, pts: pts(g) }, { name: 'MSCI Greece ETF', color: C[1 % C.length], width: 1.2, pts: pts(e) }], connectGaps: true, yFmt: (v) => d3.format('.0f')(v), valFmt: (v) => d3.format('.1f')(v), h: 260, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
 });
 dash.draw('gr-athex-sum', (el) => {
-  if (status(['athex_daily', 'equity_daily']) !== 'ready') return;
+  if (status(['athex_daily', 'equity_daily']) !== 'ok') return;
   const { g, e, days } = grIdx();
   if (days.length < 30) return;
   const rg = [], re = [];
@@ -689,7 +689,7 @@ dash.draw('gr-ch-equity', (el) => {
   lineChart(el, { series: [{ name: 'MSCI Greece ETF', color: C[0], width: 1.6, pts }], connectGaps: true, yFmt: (v) => '€' + d3.format('.2f')(v), valFmt: (v) => '€' + d3.format('.4f')(v), h: 240, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
 });
 dash.draw('gr-equity-sum', (el) => {
-  if (dash.data('equity_daily').status !== 'ready') return;
+  if (dash.data('equity_daily').status !== 'ok') return;
   const rows = [...dash.data('equity_daily').data].filter((r) => N(r.close) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
   if (rows.length < 2) return;
   const last = rows[rows.length - 1], prev = rows[rows.length - 2];
