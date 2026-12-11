@@ -370,6 +370,16 @@ def check_daily_vs_monthly(c, cache):
             m[0] += y
             m[1] += 1
         show("single benchmark bond", bs)
+        curve = {r["date"]: float(r[col]) for r in csv.DictReader(io.StringIO(daily)) if r.get(col)}
+        bund = {r["date"]: float(r["bund10y"]) for r in csv.DictReader(io.StringIO(daily)) if r.get("bund10y")}
+
+        def noise(series):
+            days = sorted(x for x in series if x >= "2026-01-21" and x in bund)
+            ch = [((series[b] - bund[b]) - (series[a] - bund[a])) * 100 for a, b in zip(days, days[1:])]
+            mean = sum(ch) / len(ch)
+            return (sum((x - mean) ** 2 for x in ch) / len(ch)) ** 0.5, max(abs(x) for x in ch), len(ch)
+        log.info("daily spread changes since 21 Jan 2026, sd / largest / days: pooled %.1f / %.1f / %d bp, single bond %.1f / %.1f / %d bp",
+                 *noise(curve), *noise(c["_bench"]))
 
 
 def build_yields_daily(c, prev=None):
