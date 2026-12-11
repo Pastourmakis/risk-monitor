@@ -401,7 +401,7 @@ class Builders(unittest.TestCase):
             if "2026-09-01" <= r[0] <= "2026-10-30":  # pretend the last two months were not saved yet
                 r[1] = r[3] = ""
         prev = update.csv_text(rows[0], rows[1:])
-        got = update.csv_text(update.HEADERS["yields_daily.csv"], update.build_yields_daily(self.c, prev))
+        got = update.csv_text(update.header("yields_daily.csv", self.c), update.build_yields_daily(self.c, prev))
         self.assertEqual(got.strip(), seed.strip())
         self.assertEqual(len([u for u in self.net.calls if "bancaditalia" in u]), 3)
 
@@ -527,3 +527,12 @@ class Releases(unittest.TestCase):
         self.assertEqual(got["esi"], ("2099-01-30", "Economic Sentiment Indicator, January 2099"))
         self.assertNotIn("gdp", got)
         update.parse("releases.csv", update.csv_text(update.header("releases.csv"), rows))
+
+
+class GgbYield(unittest.TestCase):
+    """Annual-coupon GGB yields against the Greek debt office's syndication re-offer yields and Borsa Italiana."""
+    def test_reoffer_yields(self):
+        D = update.dt.date
+        self.assertAlmostEqual(update.btp_yield(96.527, 3.375, D(2036, 6, 16), D(2026, 6, 10), 1), 3.799, places=2)
+        self.assertAlmostEqual(update.btp_yield(99.196, 3.375, D(2036, 6, 16), D(2026, 1, 13), 1, D(2026, 1, 20)), 3.470, places=2)
+        self.assertAlmostEqual(update.btp_yield(99.23, 3.625, D(2035, 6, 15), D(2026, 4, 28), 1), 3.72, places=1)

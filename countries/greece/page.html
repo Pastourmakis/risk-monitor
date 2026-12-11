@@ -155,8 +155,8 @@ body{font-family:var(--font-anthropic-sans)}
 <!-- ============ OVERVIEW ============ -->
 <section id="overview" data-section role="tabpanel" aria-labelledby="t-overview">
   <div class="it-tiles">
-    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp, monthly average</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
-    <div class="it-tile"><p class="lb">10-year GGB yield, monthly average</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
+    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> <span data-draw="kvs" data-key="spread">vs previous day</span></p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year GGB yield</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> <span data-draw="kvs" data-key="ggb10y">vs previous day</span></p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
     <div class="it-tile"><p class="lb">Gross debt, % of GDP</p><span class="v" data-draw="kv" data-key="debt">—</span><p class="c"><b data-draw="kc" data-key="debt">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="debt">—</p></div>
     <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
     <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
@@ -262,10 +262,20 @@ body{font-family:var(--font-anthropic-sans)}
 <section id="markets" data-section role="tabpanel" aria-labelledby="t-markets" hidden>
   <h2>Markets</h2>
   <div class="it-tiles">
-    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp, monthly average</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="spread">—</p></div>
-    <div class="it-tile"><p class="lb">10-year GGB yield, monthly average</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
-    <div class="it-tile"><p class="lb">Greece minus Italy, 10y, bp</p><span class="v" data-draw="kv" data-key="elit">—</span><p class="c"><b data-draw="kc" data-key="elit">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="elit">—</p></div>
+    <div class="it-tile"><p class="lb">GGB–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> <span data-draw="kvs" data-key="spread">vs previous day</span></p><p class="p" data-draw="kp" data-key="spread">—</p></div>
+    <div class="it-tile"><p class="lb">10-year GGB yield</p><span class="v" data-draw="kv" data-key="ggb10y">—</span><p class="c"><b data-draw="kc" data-key="ggb10y">—</b> <span data-draw="kvs" data-key="ggb10y">vs previous day</span></p><p class="p" data-draw="kp" data-key="ggb10y">—</p></div>
+    <div class="it-tile"><p class="lb">Greece minus Italy, 10y, bp</p><span class="v" data-draw="kv" data-key="elit">—</span><p class="c"><b data-draw="kc" data-key="elit">—</b> <span data-draw="kvs" data-key="elit">vs previous day</span></p><p class="p" data-draw="kp" data-key="elit">—</p></div>
   </div>
+
+  <h2 id="mk-daily">10-year spreads over the Bund, daily, bp</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span></p>
+  <div class="it-fig dash-skeleton" data-draw="gr-ch-daily" data-source="yields_daily spreads_daily" role="img" aria-label="Daily 10-year spreads over the Bund for Greece, Italy, Spain and France"></div>
+  <p class="note">Greece's spread is the yield on the benchmark 10-year GGB, worked out from its closing price on Borsa Italiana, minus the Bundesbank's 10-year Bund yield. The other countries are Borsa Italiana's own daily spreads. Greek bonds trade thinly on Borsa Italiana, so a single day can be noisy.</p>
+
+  <h2 id="mk-ydaily">10-year GGB and Bund yields, daily, %</h2>
+  <p class="it-leg"><span><i data-c="0"></i>GGB</span><span><i data-c="3"></i>Bund</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="gr-ch-ydaily" data-source="yields_daily" role="img" aria-label="Daily 10-year GGB and Bund yields"></div>
+  <p class="note">The benchmark is the 3.625% GGB due June 2035 until 20 January 2026, then the 3.375% GGB due June 2036. Yields assume settlement two business days after the trade and annual coupons.</p>
 
   <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span><span><i class="dash"></i>Greece 20-year average</span></p>
@@ -276,8 +286,8 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Greece's 10-year yield minus Italy's and Spain's"></div>
   <p class="note">A negative gap means Greece borrows more cheaply than that country.</p>
 
-  <h2 id="mk-daily">Daily yields, spread, Athens stock index and CDS</h2>
-  <div class="it-ph"><b>To come.</b> Daily closes need a free source for Greek bond and Athens exchange prices that GitHub's servers can reach, still to be found, then a daily benchmark GGB yield worked out as for the BTP. CDS would be compiled by hand as on the Italy page.</div>
+  <h2 id="mk-more">Athens stock index and CDS</h2>
+  <div class="it-ph"><b>To come.</b> The Athens exchange is now run by Euronext, whose terms bar automated reading of its pages, and no other free source with a daily close allows it yet. CDS would be compiled by hand as on the Italy page.</div>
 </section>
 
 <details class="it-about" id="sources">

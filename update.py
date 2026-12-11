@@ -54,7 +54,7 @@ OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
-    "yields_daily.csv": ["date", "btp10y", "bund10y", "spread_bp", "btp_src"],
+    "yields_daily.csv": ["date", "{bond}10y", "bund10y", "spread_bp", "{bond}_src"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
     "releases.csv": ["chart", "date", "release"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
@@ -68,7 +68,7 @@ HEADERS = {
     "poll_latest.csv": ["date", "party_id", "share", "n_polls", "source", "url"],
 }
 # Italy's settings stand in when a function is called without a country (tests, the parsers' defaults).
-DEFAULT_COUNTRY = {"geo": "IT", "peers": ["DE", "FR", "ES", "EL"],
+DEFAULT_COUNTRY = {"geo": "IT", "peers": ["DE", "FR", "ES", "EL"], "daily": {"bond": "btp"},
                    "polls": {"monthly": {"FdI": "fdi", "PD": "pd", "M5S": "m5s", "Lega": "lega", "FI": "fi", "AVS": "avs",
                                          "FN": "fn", "CSX": "CSX", "CDX": "CDX"}}}
 
@@ -84,7 +84,7 @@ def header(name, c=None):
         elif col == "{polls}":
             out += list((c.get("polls") or DEFAULT_COUNTRY["polls"]).get("monthly", DEFAULT_COUNTRY["polls"]["monthly"]))
         else:
-            out.append(col.replace("{geo}", c["geo"]))
+            out.append(col.replace("{geo}", c["geo"]).replace("{bond}", (c.get("daily") or {}).get("bond", "btp")))
     return out
 
 
@@ -224,14 +224,25 @@ def pivot(cells, row_dim, col_fn):
 
 
 # ---------------------------------------------------------------- official series
-def mot_closes(isin):
-    """Daily closing prices of a bond on Borsa Italiana's MOT, from the same chart service as the FTSE MIB."""
-    body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "5y", "RequestedDataSetType": "ohlc",
-                                   "ChartPriceType": "price", "Key": isin + ".MOT", "OffSet": 0, "FromDate": None,
-                                   "ToDate": None, "UseDelay": True, "KeyType": "Topic", "KeyType2": "Topic",
-                                   "Language": "en-US"}}).encode()
-    rows = json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body))["d"]
-    return {dt.datetime.fromtimestamp(r[0] / 1000, dt.timezone.utc).date(): float(r[1]) for r in rows if r[1]}
+def mot_closes(isin, suffixes=(".MOT",)):
+    """Daily closing prices of a bond on Borsa Italiana's MOT, from the same chart service as the FTSE MIB. Foreign
+    government bonds sit in the EuroMOT segment, so more than one key form can be tried; the first that answers wins."""
+    for suf in suffixes:
+        body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "5y", "RequestedDataSetType": "ohlc",
+                                       "ChartPriceType": "price", "Key": isin + suf, "OffSet": 0, "FromDate": None,
+                                       "ToDate": None, "UseDelay": True, "KeyType": "Topic", "KeyType2": "Topic",
+                                       "Language": "en-US"}}).encode()
+        try:
+            rows = json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body))["d"] or []
+        except Exception as e:
+            log.info("Borsa Italiana key %s%s: %s", isin, suf, str(e)[:80])
+            continue
+        out = {dt.datetime.fromtimestamp(r[0] / 1000, dt.timezone.utc).date(): float(r[1]) for r in rows if r[1]}
+        if len(suffixes) > 1:
+            log.info("Borsa Italiana key %s%s: %d closes%s", isin, suf, len(out), f", last {max(out)}" if out else "")
+        if out:
+            return out
+    return {}
 
 
 def add_business_days(day, n):
@@ -242,24 +253,28 @@ def add_business_days(day, n):
     return day
 
 
-def btp_yield(price, coupon, maturity, trade_date):
-    """Gross yield to maturity of a BTP from its clean price, compounded annually as Italian market reports quote it.
-    Coupons are paid twice a year on the maturity day and month and six months earlier; settlement is two business days
-    after the trade."""
+def btp_yield(price, coupon, maturity, trade_date, freq=2, accrual=None):
+    """Gross yield to maturity of a bond from its clean price, compounded annually as market reports quote it.
+    Coupons are paid freq times a year (2 for a BTP, 1 for a GGB) counted back from the maturity date; settlement is
+    two business days after the trade. accrual is the date interest starts on a new bond, for its short first coupon."""
     settle = add_business_days(trade_date, 2)
+    step = 12 // freq
     dates, d = [], maturity
     while d > settle:
         dates.append(d)
-        m = d.month - 6
+        m = d.month - step
         d = dt.date(d.year - (m <= 0), m + 12 if m <= 0 else m, d.day)
     prev_coupon, dates = d, sorted(dates)
     period = (dates[0] - prev_coupon).days
-    dirty = price + coupon / 2 * (settle - prev_coupon).days / period
+    start = max(prev_coupon, accrual) if accrual else prev_coupon
+    first = coupon / freq * (dates[0] - start).days / period  # the next coupon, short if the bond is new
+    dirty = price + coupon / freq * (settle - start).days / period
     f0 = (dates[0] - settle).days / period
 
     def pv(y):
-        r = (1 + y) ** 0.5 - 1
-        return sum((coupon / 2 + (100 if i == len(dates) - 1 else 0)) / (1 + r) ** (f0 + i) for i in range(len(dates)))
+        r = (1 + y) ** (1 / freq) - 1
+        return sum(((first if i == 0 else coupon / freq) + (100 if i == len(dates) - 1 else 0)) / (1 + r) ** (f0 + i)
+                   for i in range(len(dates)))
 
     lo, hi = -0.05, 0.3
     for _ in range(80):
@@ -268,19 +283,26 @@ def btp_yield(price, coupon, maturity, trade_date):
     return (lo + hi) / 2 * 100
 
 
+def benchmarks(c):
+    d = c["daily"]
+    return d.get("benchmarks") or d.get("btp_benchmarks") or []
+
+
 def mot_benchmark_yields(c, after):
-    """Daily 10-year BTP yield after the given date, from the closing price of the benchmark BTP in force on each day
-    (c['daily']['btp_benchmarks'], each with the date from which it is the benchmark)."""
-    marks = sorted(c["daily"]["btp_benchmarks"], key=lambda b: b["from"])
+    """Daily 10-year yield after the given date, from the closing price on Borsa Italiana of the benchmark bond in
+    force on each day (c['daily']['benchmarks'], each with the date from which it is the benchmark)."""
+    marks = sorted(benchmarks(c), key=lambda b: b["from"])
+    suffixes = tuple(c["daily"].get("mot_suffixes", [".MOT"]))
     out = {}
     for i, b in enumerate(marks):
         first = max(dt.date.fromisoformat(b["from"]), dt.date.fromisoformat(after) + dt.timedelta(days=1))
         last = dt.date.fromisoformat(marks[i + 1]["from"]) - dt.timedelta(days=1) if i + 1 < len(marks) else dt.date.max
         if first > last:
             continue
-        for day, px in mot_closes(b["isin"]).items():
+        acc = dt.date.fromisoformat(b["accrual"]) if b.get("accrual") else None
+        for day, px in mot_closes(b["isin"], suffixes).items():
             if first <= day <= last:
-                out[day.isoformat()] = btp_yield(px, b["coupon"], dt.date.fromisoformat(b["maturity"]), day)
+                out[day.isoformat()] = btp_yield(px, b["coupon"], dt.date.fromisoformat(b["maturity"]), day, b.get("freq", 2), acc)
     return out
 
 
@@ -292,32 +314,36 @@ def build_yields_daily(c, prev=None):
     With a saved copy (prev) only the last three Banca d'Italia pages are read again. If Banca d'Italia
     cannot be reached, the BTP yields already known are kept and the Bund is still brought up to date."""
     d = c["daily"]
-    start = d["start"]
+    start, col = d["start"], d.get("bond", "btp") + "10y"
     if not prev and c.get("_dir"):
         shipped = Path(c["_dir"]) / "data" / "yields_daily.csv"
         prev = shipped.read_text(encoding="utf-8") if shipped.exists() else None
     known = {}
     for r in csv.DictReader(io.StringIO(prev or "")):
-        if r.get("date", "") >= start and r.get("btp10y"):
-            known[r["date"]] = float(r["btp10y"])
+        if r.get("date", "") >= start and r.get(col):
+            known[r["date"]] = float(r[col])
     week_after = (dt.date.fromisoformat(start) + dt.timedelta(days=7)).isoformat()
     full = not known or min(known) > week_after
     btp = {} if full else dict(known)
-    try:
-        btp.update(bdi_daily(d["bdi_cube"], d["bdi_series"], start if full else None, 80 if full else 3))
-    except Exception as e:
-        if not known:
-            raise
-        log.warning("Banca d'Italia not reached (%s), BTP yields kept up to %s", str(e)[:80], max(known))
-        btp = known
-    src = {day: "bdi" for day in btp}
-    if d.get("btp_benchmarks") and btp:
+    if d.get("bdi_cube"):
         try:
-            mot = mot_benchmark_yields(c, max(btp))
+            btp.update(bdi_daily(d["bdi_cube"], d["bdi_series"], start if full else None, 80 if full else 3))
+        except Exception as e:
+            if not known:
+                raise
+            log.warning("Banca d'Italia not reached (%s), BTP yields kept up to %s", str(e)[:80], max(known))
+            btp = known
+    src = {day: "bdi" for day in btp}
+    if benchmarks(c) and (btp or not d.get("bdi_cube")):
+        try:
+            after = max(btp) if btp and d.get("bdi_cube") else (dt.date.fromisoformat(start) - dt.timedelta(days=1)).isoformat()
+            mot = mot_benchmark_yields(c, after)
             btp.update(mot)
             src.update({day: "mot" for day in mot})
         except Exception as e:
-            log.warning("Borsa Italiana BTP prices not reached (%s)", str(e)[:80])
+            if not d.get("bdi_cube") and not known:
+                raise
+            log.warning("Borsa Italiana bond prices not reached (%s)", str(e)[:80])
     bund = bbk_series(d["bund_key"], start)
     rows = []
     for day in sorted(x for x in set(btp) | set(bund) if x >= start):
@@ -779,7 +805,7 @@ def parse(name, text, c=None):
         raise ValueError("too few rows")
     for r in rows:
         for k, v in r.items():
-            if k not in ("month", "quarter", "date", "iso", "country", "party_id", "source", "url", "btp_src", "chart", "release") and v not in ("", None):
+            if k not in ("month", "quarter", "date", "iso", "country", "party_id", "source", "url", "chart", "release") and not k.endswith("_src") and v not in ("", None):
                 float(v)
     return rows
 

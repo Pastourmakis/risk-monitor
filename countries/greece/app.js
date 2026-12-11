@@ -271,7 +271,35 @@ const KF = {
   bdi: [(v) => '€' + f(',d')(v), (c) => f('+,d')(c), 'bn'],
   nonres: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
 };
-const kpi = (key) => { const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((r) => r.key === key) : null; };
+// daily readings from Borsa Italiana first, the monthly Eurostat ones when the daily series did not load
+dash.calc('gr-kd', {
+  title: 'Daily market readings',
+  description: 'Latest daily GGB–Bund spread, 10-year GGB yield and Greece minus Italy, with the change on the day before.',
+  inputs: ['yields_daily', 'spreads_daily'],
+  fn: (yd, sd) => {
+    const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
+    const rd = (v, dp) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** dp) / 10 ** dp);
+    const rows = yd.filter((r) => n(r.ggb10y) != null && n(r.spread_bp) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
+    const out = [];
+    const x = rows[rows.length - 1], y = rows[rows.length - 2];
+    if (x) {
+      out.push({ key: 'spread', value: rd(n(x.spread_bp), 1), change: y ? rd(n(x.spread_bp) - n(y.spread_bp), 1) : null, period: x.date, good: 'down', daily: true });
+      out.push({ key: 'ggb10y', value: rd(n(x.ggb10y), 2), change: y ? rd((n(x.ggb10y) - n(y.ggb10y)) * 100, 0) : null, period: x.date, good: 'down', daily: true });
+    }
+    const btp = new Map(sd.filter((r) => n(r.btp_bund) != null).map((r) => [r.date, n(r.btp_bund)]));
+    const both = rows.filter((r) => btp.has(r.date));
+    const b1 = both[both.length - 1], b0 = both[both.length - 2];
+    if (b1) out.push({ key: 'elit', value: rd(n(b1.spread_bp) - btp.get(b1.date), 1), change: b0 ? rd(n(b1.spread_bp) - btp.get(b1.date) - (n(b0.spread_bp) - btp.get(b0.date)), 1) : null, period: b1.date, good: 'down', daily: true });
+    return out;
+  },
+});
+const kpi = (key) => {
+  const d = dash.data('gr-kd');
+  const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
+  if (r) return r;
+  const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((x) => x.key === key) : null;
+};
+dash.draw('kvs', (el) => { const r = kpi(el.dataset.key); el.textContent = r && r.daily ? 'vs previous day' : 'vs previous month'; });
 const markEl = (tag, cls, text, src, field, where) => { const e = mk(tag, cls, text); e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
 dash.draw('kv', (el) => {
   const key = el.dataset.key;
@@ -468,6 +496,23 @@ dash.draw('ch-ydaily', (el) => {
   lineChart(el, { series: [{ name: 'BTP', color: C[0], width: 1.6, pts: pts('btp10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], vrefs: firstMot ? [{ x: pD(firstMot.date), label: 'Borsa Italiana prices' }] : [], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
 });
 
+// Greece: daily spreads over the Bund (Greece worked out from GGB prices, the others from Borsa Italiana)
+dash.draw('gr-ch-daily', (el) => {
+  if (hold(el, status(['yields_daily', 'spreads_daily']), 'This chart')) return;
+  const C = COL();
+  const by = (ds) => [...dash.data(ds).data].sort((x, y) => (x.date < y.date ? -1 : 1));
+  const pts = (rows, k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
+  const yd = by('yields_daily'), first = yd.length ? yd[0].date : '';
+  const sd = by('spreads_daily').filter((r) => r.date >= first);
+  lineChart(el, { series: [{ name: 'Greece', color: C[0], width: 1.8, pts: pts(yd, 'spread_bp') }, { name: 'Italy', color: C[1 % C.length], width: 1.1, pts: pts(sd, 'btp_bund') }, { name: 'Spain', color: C[2 % C.length], width: 1.1, pts: pts(sd, 'bono_bund') }, { name: 'France', color: C[3 % C.length], width: 1.1, pts: pts(sd, 'oat_bund') }], connectGaps: true, yFmt: (v) => d3.format('.0f')(v), valFmt: (v) => d3.format('.1f')(v), h: 280, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
+});
+dash.draw('gr-ch-ydaily', (el) => {
+  if (hold(el, dash.data('yields_daily').status, 'This chart')) return;
+  const C = COL();
+  const rows = [...dash.data('yields_daily').data].sort((x, y) => (x.date < y.date ? -1 : 1));
+  const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
+  lineChart(el, { series: [{ name: 'GGB', color: C[0], width: 1.6, pts: pts('ggb10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
+});
 dash.draw('ch-mib', (el) => {
   if (hold(el, dash.data('ftsemib_daily').status, 'This chart')) return;
   const C = COL();

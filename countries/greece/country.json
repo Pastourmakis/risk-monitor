@@ -24,6 +24,8 @@
   "spread_avg_key": "spread_gr_20y_avg",
   "official": [
     "yields_monthly.csv",
+    "spreads_daily.csv",
+    "yields_daily.csv",
     "gdp_usd.csv",
     "fiscal_quarterly.csv",
     "gdp_quarterly.csv",
@@ -139,6 +141,49 @@
       "Electoral law",
       "Law 4654/2020 as described by Parapolitika and Naftemporiki, compiled by Claude",
       "https://www.parapolitika.gr/politiki/article/1033453/perase-o-eklogikos-nomos-me-163-psifous"
+    ],
+    "yields_daily": [
+      "10-year GGB and Bund yields, daily",
+      "GGB: yield worked out from the closing price of the benchmark 10-year GGB on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
+      "https://www.borsaitaliana.it/borsa/obbligazioni/mot/euro-obbligazioni/lista.html"
+    ],
+    "spreads_daily": [
+      "10-year spreads over the Bund for Italy, France and Spain, daily",
+      "Borsa Italiana (Teleborsa)",
+      "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.en.htm"
     ]
+  },
+  "daily": {
+    "start": "2025-01-23",
+    "bond": "ggb",
+    "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
+    "mot_suffixes": [
+      ".MOT",
+      ".MOTX",
+      "-MOTX.MOT"
+    ],
+    "benchmarks": [
+      {
+        "isin": "GR0124041758",
+        "coupon": 3.625,
+        "maturity": "2035-06-15",
+        "from": "2025-01-23",
+        "accrual": "2025-01-21",
+        "freq": 1
+      },
+      {
+        "isin": "GR0124042764",
+        "coupon": 3.375,
+        "maturity": "2036-06-16",
+        "from": "2026-01-21",
+        "accrual": "2026-01-20",
+        "freq": 1
+      }
+    ]
+  },
+  "spreads": {
+    "btp_bund": "YIELD10_BTP",
+    "oat_bund": "YIELD10_OAT",
+    "bono_bund": "YIELD10_BONO"
   }
 }
