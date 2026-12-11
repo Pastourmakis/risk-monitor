@@ -208,7 +208,7 @@
   },
   "daily": {
     "start": "2025-01-23",
-    "curve_start": "2015",
+    "curve_start": "2019",
     "bond": "ggb",
     "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
     "mot_suffixes": [
