@@ -987,12 +987,42 @@ def build_page(cdir, c, datasets, origins, out_path):
     write(out_path, doc)
 
 
+def probe_sources():
+    """Temporary: test candidate daily sources for Greece from GitHub and log what answers."""
+    for key in ["D.GR.EUR.4F.BB.GR10YT_RR.YLD", "B.GR.EUR.4F.BB.GR10YT_RR.YLD", "D.IT.EUR.4F.BB.IT10YT_RR.YLD", "D.DE.EUR.4F.BB.DE10YT_RR.YLD"]:
+        try:
+            t = http_get(ECB + "FM/" + key + "?lastNObservations=3&format=csvdata", tries=1, timeout=40)
+            rows = [l.split(",") for l in t.strip().splitlines()]
+            h = rows[0]
+            i, j = h.index("TIME_PERIOD"), h.index("OBS_VALUE")
+            log.info("probe ECB %s: %s", key, "; ".join(f"{r[i]} {r[j]}" for r in rows[1:]))
+        except Exception as e:
+            log.info("probe ECB %s: failed %s", key, str(e)[:100])
+    for code in ["YIELD10_GREECE", "YIELD10_GGB", "YIELD10_GRECIA", "YIELD10_GRE", "YIELD10_GR"]:
+        try:
+            v = teleborsa_spread(code)
+            log.info("probe Teleborsa %s: %d days, last %s", code, len(v), max(v.items()) if v else None)
+        except Exception as e:
+            log.info("probe Teleborsa %s: failed %s", code, str(e)[:80])
+    for key in ["FR0010405431.ETFP", "GRC.ETFP", "FR0010405431.ETF", "GRC.ETF", "FR0010405431-ETFP.ETFP", "FTSEATHEX.IDX", "ATG.IDX"]:
+        body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "1m", "RequestedDataSetType": "ohlc", "ChartPriceType": "price",
+                                       "Key": key, "OffSet": 0, "FromDate": None, "ToDate": None, "UseDelay": True, "KeyType": "Topic",
+                                       "KeyType2": "Topic", "Language": "en-US"}}).encode()
+        try:
+            d = json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body, tries=1))["d"] or []
+            log.info("probe BIT %s: %d rows, last %s", key, len(d), d[-1][:2] if d else None)
+        except Exception as e:
+            log.info("probe BIT %s: failed %s", key, str(e)[:80])
+
+
 def run_country(cfg, country, offline, open_page):
     cdir = ROOT / "countries" / country
     c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
     c["_dir"] = str(cdir)
     cache = ROOT / "cache" / country
     log.info("=== %s", c["name"])
+    if not offline and country == "greece":
+        probe_sources()
     pull_content(cfg, country, cache, offline, c)
     fetch_official(c, cache, offline)
     datasets, origins = {}, {}
