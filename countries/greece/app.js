@@ -536,6 +536,105 @@ dash.draw('gr-ch-ydaily', (el) => {
   const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
   lineChart(el, { series: [{ name: 'GGB', color: C[0], width: 1.6, pts: pts('ggb10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
+// ---------- yield curve ----------
+const TENORS = [3, 5, 7, 10, 15, 20, 30];
+// one curve per series, x = years to maturity
+function curveChart(el, cfg) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), H = cfg.h || 260, narrow = W < 520;
+  const series = cfg.series.filter((s) => s.pts.some((p) => p[1] != null));
+  const all = series.flatMap((s) => s.pts.filter((p) => p[1] != null));
+  if (!all.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const [v0, v1] = d3.extent(all, (p) => p[1]);
+  const pad = (v1 - v0) * 0.08 || 0.2;
+  const y = d3.scaleLinear().domain([v0 - pad, v1 + pad]).nice(narrow ? 4 : 6);
+  const yt = y.ticks(narrow ? 4 : 6);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const m = { t: 10, r: 14, b: 24, l: Math.ceil(measure(svg, yt.map(cfg.yFmt))) + 10 };
+  const x = d3.scaleLinear().domain([0, 31]).range([m.l, W - m.r]);
+  y.range([H - m.b, m.t]);
+  const g = svg.append('g');
+  g.selectAll('line.gr').data(yt).join('line').attr('class', 'gr').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  g.selectAll('text.yl').data(yt).join('text').attr('class', 'tick yl').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt);
+  if (y.domain()[0] < 0 && y.domain()[1] > 0) g.append('line').attr('class', 'zero').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+  g.append('line').attr('class', 'axis').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b);
+  const xt = narrow ? [3, 5, 10, 15, 20, 30] : TENORS;
+  g.selectAll('line.xt').data(xt).join('line').attr('class', 'axis xt').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', H - m.b).attr('y2', H - m.b + 4);
+  g.selectAll('text.xl').data(xt).join('text').attr('class', 'tick xl').attr('x', (t) => x(t)).attr('y', H - 6).attr('text-anchor', 'middle').text((t) => t + 'y');
+  const line = d3.line().defined((p) => p[1] != null).x((p) => x(p[0])).y((p) => y(p[1]));
+  for (const s of series) {
+    svg.append('path').attr('fill', 'none').attr('stroke-width', s.width || 2).attr('stroke-linejoin', 'round').style('stroke', s.color).style('stroke-dasharray', s.dash ? '5 4' : null).attr('d', line(s.pts.filter((p) => p[1] != null)));
+    if (!s.dash) svg.append('g').selectAll('circle').data(s.pts.filter((p) => p[1] != null)).join('circle').attr('r', 2.6).attr('cx', (p) => x(p[0])).attr('cy', (p) => y(p[1])).style('fill', s.color);
+  }
+  const hair = svg.append('line').attr('class', 'hair').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', Math.max(0, H - m.t - m.b)).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const t = TENORS.reduce((b, k) => (Math.abs(x(k) - px) < Math.abs(x(b) - px) ? k : b), TENORS[0]);
+      hair.attr('x1', x(t)).attr('x2', x(t)).style('opacity', 1);
+      tip.replaceChildren(mk('b', null, t + '-year'));
+      for (const s of series) { const p = s.pts.find((q) => q[0] === t); if (p && p[1] != null) { const row = mk('div'); const sw = mk('span'); sw.textContent = '■ '; sw.style.color = s.color; row.append(sw, document.createTextNode(s.name + ' ' + cfg.valFmt(p[1]))); tip.append(row); } }
+      tip.hidden = false;
+      const tw = tip.offsetWidth, left = x(t) + 12 + tw > W ? x(t) - 12 - tw : x(t) + 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = m.t + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; hair.style('opacity', 0); });
+}
+const curveRows = (id, key) => (dash.data(id).status === 'ok' ? [...dash.data(id).data].filter((r) => N(r.y10) != null).sort((a, b) => (a[key] < b[key] ? -1 : 1)) : []);
+// the latest day, the same day a month earlier (or the nearest day before it), and the same month a year earlier
+function curveSet() {
+  const d = curveRows('curve_daily', 'date'), mo = curveRows('curve_monthly', 'month');
+  const last = d[d.length - 1];
+  if (!last) return null;
+  const ld = pD(last.date);
+  const back = new Date(ld.getFullYear(), ld.getMonth() - 1, ld.getDate());
+  const bs = back.getFullYear() + '-' + String(back.getMonth() + 1).padStart(2, '0') + '-' + String(back.getDate()).padStart(2, '0');
+  const month = [...d].reverse().find((r) => r.date <= bs && r.date < last.date);
+  const ym = (+last.date.slice(0, 4) - 1) + last.date.slice(4, 7);
+  const year = mo.find((r) => r.month === ym) || null;
+  return { last, month, year };
+}
+const ys = (r, p) => TENORS.map((t) => [t, r ? N(r[p + t]) : null]);
+dash.draw('gr-curve', (el) => {
+  if (hold(el, status(['curve_daily', 'curve_monthly']), 'This chart')) return;
+  const C = COL(), s = curveSet();
+  if (!s) { el.replaceChildren(mk('p', 'it-fail', 'No data yet.')); return; }
+  const series = [{ name: fDay(pD(s.last.date)), color: C[0], width: 2.2, pts: ys(s.last, 'y') }];
+  if (s.month) series.push({ name: fDay(pD(s.month.date)), color: C[2 % C.length], width: 1.6, pts: ys(s.month, 'y') });
+  if (s.year) series.push({ name: fMon(pM(s.year.month)) + ' average', color: C[1 % C.length], width: 1.6, pts: ys(s.year, 'y') });
+  series.push({ name: 'Bund, ' + fDay(pD(s.last.date)), color: C[3 % C.length], width: 1.6, dash: true, pts: ys(s.last, 'de') });
+  curveChart(el, { series, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v) + '%', h: 260 });
+  const leg = el.previousElementSibling;
+  if (leg && leg.classList.contains('it-leg')) leg.replaceChildren(...series.map((x) => { const sp = mk('span'); const i = mk('i'); if (x.dash) i.className = 'dash'; else i.style.background = x.color; if (x.dash) i.style.borderTopColor = x.color; sp.append(i, x.name); return sp; }));
+});
+dash.draw('gr-curve-sp', (el) => {
+  if (hold(el, status(['curve_daily', 'curve_monthly']), 'This chart')) return;
+  const C = COL(), s = curveSet();
+  if (!s) { el.replaceChildren(mk('p', 'it-fail', 'No data yet.')); return; }
+  const sp = (r) => TENORS.map((t) => [t, r && N(r['y' + t]) != null && N(r['de' + t]) != null ? Math.round((N(r['y' + t]) - N(r['de' + t])) * 100) : null]);
+  const series = [{ name: fDay(pD(s.last.date)), color: C[0], width: 2.2, pts: sp(s.last) }];
+  if (s.month) series.push({ name: fDay(pD(s.month.date)), color: C[2 % C.length], width: 1.6, pts: sp(s.month) });
+  if (s.year) series.push({ name: fMon(pM(s.year.month)) + ' average', color: C[1 % C.length], width: 1.6, pts: sp(s.year) });
+  curveChart(el, { series, yFmt: (v) => d3.format('d')(v), valFmt: (v) => d3.format('d')(v) + 'bp', h: 220 });
+  const leg = el.previousElementSibling;
+  if (leg && leg.classList.contains('it-leg')) leg.replaceChildren(...series.map((x) => { const sp2 = mk('span'); const i = mk('i'); i.style.background = x.color; sp2.append(i, x.name); return sp2; }));
+});
+dash.draw('gr-curve-sum', (el) => {
+  if (hold(el, status(['curve_daily', 'curve_monthly']), '')) return;
+  const s = curveSet();
+  if (!s) { el.textContent = '—'; return; }
+  const v = (r, p, t) => (r ? N(r[p + t]) : null);
+  const bp = (a, b) => (a == null || b == null ? null : Math.round((a - b) * 100));
+  const pc = (x) => d3.format('.2f')(x) + '%';
+  const L = s.last, slope = bp(v(L, 'y', 30), v(L, 'y', 3)), slopeY = s.year ? bp(v(s.year, 'y', 30), v(s.year, 'y', 3)) : null;
+  const de = bp(v(L, 'de', 30), v(L, 'de', 3));
+  let t = 'On ' + fDay(pD(L.date)) + ' the Greek benchmark yields ran from ' + pc(v(L, 'y', 3)) + ' at 3 years to ' + pc(v(L, 'y', 10)) + ' at 10 and ' + pc(v(L, 'y', 30)) + ' at 30 years.';
+  if (slope != null) t += ' The 3-to-30-year slope was ' + slope + 'bp' + (slopeY != null ? ', against ' + slopeY + 'bp in ' + fMon(pM(s.year.month)) : '') + (de != null ? ', and ' + de + 'bp on the Bund curve.' : '.');
+  const s3 = bp(v(L, 'y', 3), v(L, 'de', 3)), s30 = bp(v(L, 'y', 30), v(L, 'de', 30));
+  if (s3 != null && s30 != null) t += ' The spread over the Bund was ' + s3 + 'bp at 3 years and ' + s30 + 'bp at 30.';
+  el.textContent = t;
+});
 // The Athex Composite (General Index) on its own
 const gdRows = () => [...dash.data('athex_daily').data].filter((r) => N(r.close) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
 dash.draw('gr-ch-gd', (el) => {

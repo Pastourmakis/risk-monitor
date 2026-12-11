@@ -27,6 +27,8 @@
     "equity_daily.csv",
     "spreads_daily.csv",
     "yields_daily.csv",
+    "curve_daily.csv",
+    "curve_monthly.csv",
     "gdp_usd.csv",
     "fiscal_quarterly.csv",
     "gdp_quarterly.csv",
@@ -173,6 +175,16 @@
       "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
       null
     ],
+    "curve_daily": [
+      "Yield curve, daily",
+      "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
+      "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
+    ],
+    "curve_monthly": [
+      "Yield curve, monthly average",
+      "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
+      "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
+    ],
     "cds": [
       "5-year CDS quotes",
       "worldgovernmentbonds.com, compiled by Claude",
@@ -196,6 +208,7 @@
   },
   "daily": {
     "start": "2025-01-23",
+    "curve_start": "2015",
     "bond": "ggb",
     "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
     "mot_suffixes": [

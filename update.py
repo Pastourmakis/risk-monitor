@@ -39,6 +39,8 @@ EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/
 ECB = "https://data-api.ecb.europa.eu/service/data/"
 BDI = "https://infostat.bancaditalia.it/inquiry/home?calltype=asin&service=PROSPETTODATI"
 BBK = "https://api.statistiken.bundesbank.de/rest/data/"
+BOG_CURVE = "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
+CURVE_TENORS = [3, 5, 7, 10, 15, 20, 30]
 BIT = "https://charts.borsaitaliana.it/charts/services/ChartWService.asmx/GetPrices"
 IMF = "https://www.imf.org/external/datamapper/api/v1/NGDPD/"
 WIKI_API = "https://en.wikipedia.org/w/api.php"
@@ -51,7 +53,7 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "reference.json", "forecasts.json",
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
-OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "athex_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "athex_daily.csv", "curve_daily.csv", "curve_monthly.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
@@ -59,6 +61,8 @@ HEADERS = {
     "ftsemib_daily.csv": ["date", "ftsemib"],
     "equity_daily.csv": ["date", "close"],
     "athex_daily.csv": ["date", "close"],
+    "curve_daily.csv": ["date", "y3", "y5", "y7", "y10", "y15", "y20", "y30", "de3", "de5", "de7", "de10", "de15", "de20", "de30"],
+    "curve_monthly.csv": ["month", "y3", "y5", "y7", "y10", "y15", "y20", "y30", "de3", "de5", "de7", "de10", "de15", "de20", "de30"],
     "releases.csv": ["chart", "date", "release"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
@@ -98,6 +102,8 @@ META = {
     "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
     "spreads_daily": ("10-year spreads over the Bund, daily", "Borsa Italiana (data by Teleborsa)", "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.htm"),
     "athex_daily": ("Athex Composite, daily close", "EODHD end-of-day API", "https://eodhd.com"),
+    "curve_daily": ("Government bond yield curve, daily", "Bank of Greece benchmark bond yields; Bundesbank par yields on Federal securities", "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"),
+    "curve_monthly": ("Government bond yield curve, monthly average", "Bank of Greece benchmark bond yields; Bundesbank par yields on Federal securities", "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"),
     "equity_daily": ("Stock market, daily close", "Borsa Italiana", "https://www.borsaitaliana.it"),
     "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
@@ -206,11 +212,11 @@ def bdi_daily(cube, series, start, max_pages):
 
 
 def bbk_series(key, start):
-    """Daily values of one Bundesbank series, {date: value}. Days without a value ('.') are skipped."""
+    """Values of one Bundesbank series, {date or month: value}. Periods without a value ('.') are skipped."""
     text = http_get(f"{BBK}{key}?format=csv&lang=en&startPeriod={start}")
     out = {}
     for row in csv.reader(io.StringIO(text)):
-        if len(row) >= 2 and re.fullmatch(r"\d{4}-\d\d-\d\d", row[0]) and row[1] not in ("", "."):
+        if len(row) >= 2 and re.fullmatch(r"\d{4}-\d\d(-\d\d)?", row[0]) and row[1] not in ("", "."):
             out[row[0]] = float(row[1])
     if not out:
         raise RuntimeError("Bundesbank answer held no values")
@@ -538,6 +544,99 @@ def build_athex_daily(c, prev=None):
     out = [[day, rows[day]] for day in sorted(rows)]
     log.info("Athex Composite, last closes: %s", "; ".join(f"{d} {v}" for d, v in out[-8:]))
     return out
+
+
+MONTH_NAMES = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                            "September", "October", "November", "December"], 1)}
+
+
+def parse_bog_curve(page):
+    """Yields of the Greek benchmark bonds from the Bank of Greece page, ({date: [y3..y30]}, {month: [y3..y30]}).
+
+    The table lists, for maturities 3, 5, 7, 10, 15, 20 and 30 years, a clean price and a yield per bond: daily rows
+    dated dd/mm/yyyy for the last 30 trading days, then monthly averages labelled "November 2026". Decimals are commas."""
+    tenors = [int(x) for x in re.findall(r'<th colspan="2">\s*(\d+)\s*</th>', page)]
+    if tenors[:len(CURVE_TENORS)] != CURVE_TENORS:
+        raise RuntimeError(f"unexpected maturities on the Bank of Greece page: {tenors[:10]}")
+    daily, monthly = {}, {}
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(cells) != 1 + 2 * len(CURVE_TENORS):
+            continue
+        try:
+            nums = [float(x.replace(",", ".")) for x in cells[1:]]
+        except ValueError:
+            continue  # the page's own template row
+        yields = nums[1::2]
+        if not all(-2 < y < 40 for y in yields):
+            raise RuntimeError(f"implausible yields for {cells[0]}: {yields}")
+        m = re.fullmatch(r"(\d\d)/(\d\d)/(\d{4})", cells[0])
+        if m:
+            daily[f"{m[3]}-{m[2]}-{m[1]}"] = yields
+            continue
+        m = re.fullmatch(r"([A-Z][a-z]+) (\d{4})", cells[0])
+        if m and m[1] in MONTH_NAMES:
+            monthly[f"{m[2]}-{MONTH_NAMES[m[1]]:02d}"] = yields
+    if not daily and not monthly:
+        raise RuntimeError("no yields found on the Bank of Greece page")
+    return daily, monthly
+
+
+def bund_curve(freq, start):
+    """Bundesbank par yields on Federal securities at the curve's maturities, {period: {years: yield}}."""
+    out = {}
+    for years in CURVE_TENORS:
+        key = f"BBSIS/{freq}.I.ZAR.ZI.EUR.S1311.B.A604.R{years:02d}XX.R.A.A._Z._Z.A"
+        try:
+            for period, v in bbk_series(key, start).items():
+                out.setdefault(period, {})[years] = v
+        except Exception as e:
+            log.info("Bundesbank %s-year par yield (%s): %s", years, freq, str(e)[:100])
+    return out
+
+
+def curve_rows(old, key, new, bund):
+    """Merge new yields and Bund yields into saved rows {period: row}; returns sorted rows for the CSV."""
+    for period, ys in new.items():
+        old[period] = {key: period, **{f"y{t}": fmt(y, 2) for t, y in zip(CURVE_TENORS, ys)}}
+    for period, row in old.items():
+        de = bund.get(period, {})
+        for t in CURVE_TENORS:
+            if t in de or not row.get(f"de{t}"):
+                row[f"de{t}"] = fmt(de.get(t), 2)
+    return [[old[p].get(col, "") for col in HEADERS["curve_daily.csv" if key == "date" else "curve_monthly.csv"]] for p in sorted(old)]
+
+
+def build_curve_daily(c, prev=None):
+    """Daily yields of the Greek benchmark bonds (Bank of Greece, last 30 trading days on each visit, kept and added
+    to), with the Bundesbank par yields of Federal securities at the same maturities."""
+    old = {r["date"]: r for r in csv.DictReader(io.StringIO(prev or "")) if r.get("date")}
+    daily, _ = parse_bog_curve(http_get(BOG_CURVE))
+    if not daily:
+        raise RuntimeError("no daily rows on the Bank of Greece page")
+    start = (dt.date.fromisoformat(min(daily)) - dt.timedelta(days=7)).isoformat()
+    out = curve_rows(old, "date", daily, bund_curve("D", start))
+    last = out[-1]
+    log.info("GGB curve %s: %s; Bund %s", last[0], " ".join(f"{t}y {v}" for t, v in zip(CURVE_TENORS, last[1:8])), " ".join(last[8:]))
+    return out
+
+
+def build_curve_monthly(c, prev=None):
+    """Monthly average yields of the Greek benchmark bonds from the Bank of Greece, back to daily.curve_start, with the
+    Bundesbank monthly par yields. Earlier years are read once and kept; the current year is read on every run."""
+    old = {r["month"]: r for r in csv.DictReader(io.StringIO(prev or "")) if r.get("month")}
+    first = int((c.get("daily") or {}).get("curve_start", "2015"))
+    this = dt.date.today().year
+    _, monthly = parse_bog_curve(http_get(BOG_CURVE))
+    for year in range(first, this):
+        if any(m.startswith(f"{year}-") for m in old) and (year < this - 1 or f"{year}-12" in old):
+            continue
+        try:
+            monthly.update(parse_bog_curve(http_get(f"{BOG_CURVE}?year={year}"))[1])
+            time.sleep(1)
+        except Exception as e:
+            log.info("Bank of Greece curve %s: %s", year, str(e)[:100])
+    return curve_rows(old, "month", monthly, bund_curve("M", f"{first}-01"))
 
 
 def teleborsa_spread(code):
@@ -943,7 +1042,7 @@ def build_releases(c, prev=None):
     return rows
 
 
-BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "athex_daily.csv": build_athex_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "athex_daily.csv": build_athex_daily, "curve_daily.csv": build_curve_daily, "curve_monthly.csv": build_curve_monthly, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
             "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
 
 
@@ -1022,7 +1121,7 @@ def pull_content(cfg, country, cache, offline, c=None):
 
 
 def official_files(c=None):
-    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f not in ("equity_daily.csv", "athex_daily.csv")])
+    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f not in ("equity_daily.csv", "athex_daily.csv", "curve_daily.csv", "curve_monthly.csv")])
 
 
 def content_files(c=None):

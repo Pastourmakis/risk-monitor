@@ -323,6 +323,15 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="gr-ch-ydaily" data-source="yields_daily" role="img" aria-label="Daily 10-year GGB and Bund yields"></div>
   <p class="note">The benchmark is the 3.625% GGB due June 2035 until 20 January 2026, then the 3.375% GGB due June 2036. Yields assume settlement two business days after the trade and annual coupons. Each update compares the monthly average with Eurostat's figure in the update log.</p>
 
+  <h2 id="mk-curve">Yield curve, %</h2>
+  <p class="note" data-draw="gr-curve-sum" data-source="curve_daily curve_monthly">—</p>
+  <p class="it-leg"></p>
+  <div class="it-fig dash-skeleton" data-draw="gr-curve" data-source="curve_daily curve_monthly" role="img" aria-label="Greek government bond yields by maturity, with the Bund curve"></div>
+  <h2 id="mk-curvesp">Spread over the Bund by maturity, bp</h2>
+  <p class="it-leg"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="gr-curve-sp" data-source="curve_daily curve_monthly" role="img" aria-label="GGB minus Bund yield at each maturity"></div>
+  <p class="note">Yields of the Greek benchmark bonds for each maturity from the Bank of Greece, daily for the last 30 trading days and as monthly averages. The Bund curve is the Bundesbank's par yield on Federal securities at the same maturities. A benchmark bond's remaining life can differ from its nominal maturity, so the spread at each point is approximate.</p>
+
   <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span><span><i class="dash"></i>Greece 20-year average</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="EL,IT,ES,FR" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Greece, Italy, Spain and France since 2018"></div>

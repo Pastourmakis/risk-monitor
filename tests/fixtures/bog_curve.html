@@ -1,0 +1,94 @@
+<table class="insuranceRecord__table">
+<thead>
+<tr><th>&nbsp;</th><th colspan="14">
+ Maturity (Years)
+</th></tr>
+<tr>
+<th>&nbsp;</th>
+<th colspan="2">3</th>
+<th colspan="2">5</th>
+<th colspan="2">7</th>
+<th colspan="2">10</th>
+<th colspan="2">15</th>
+<th colspan="2">20</th>
+<th colspan="2">30</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>10/12/2026</td>
+  <td>101,52</td>
+  <td>3,16</td>
+  <td>88,91</td>
+  <td>3,45</td>
+  <td>101,47</td>
+  <td>3,63</td>
+  <td>95,02</td>
+  <td>4,01</td>
+  <td>102,23</td>
+  <td>4,13</td>
+  <td>99,21</td>
+  <td>4,27</td>
+  <td>93,32</td>
+  <td>4,55</td>
+</tr>
+<tr>
+  <td>09/12/2026</td>
+  <td>101,61</td>
+  <td>3,12</td>
+  <td>88,92</td>
+  <td>3,44</td>
+  <td>101,49</td>
+  <td>3,62</td>
+  <td>94,96</td>
+  <td>4,02</td>
+  <td>102,39</td>
+  <td>4,11</td>
+  <td>99,34</td>
+  <td>4,26</td>
+  <td>93,29</td>
+  <td>4,56</td>
+</tr>
+<tr>
+<td class="headCell alignCenter" colspan="15">Monthly average prices and yields</td>
+</tr>
+<tr>
+  <td>November 2026</td>
+  <td>101,35</td>
+  <td>3,25</td>
+  <td>88,06</td>
+  <td>3,62</td>
+  <td>100,50</td>
+  <td>3,80</td>
+  <td>93,67</td>
+  <td>4,19</td>
+  <td>100,85</td>
+  <td>4,28</td>
+  <td>97,43</td>
+  <td>4,43</td>
+  <td>91,14</td>
+  <td>4,70</td>
+</tr>
+<tr>
+  <td>October 2026</td>
+  <td>100,93</td>
+  <td>3,46</td>
+  <td>87,05</td>
+  <td>3,83</td>
+  <td>99,31</td>
+  <td>4,02</td>
+  <td>92,00</td>
+  <td>4,41</td>
+  <td>98,75</td>
+  <td>4,51</td>
+  <td>95,10</td>
+  <td>4,65</td>
+  <td>87,99</td>
+  <td>4,93</td>
+</tr>
+<tr v-for="item in results.byMonth">
+<td>{{item.label}}</td>
+<td v-for="value in item.values">{{value}}</td>
+</tr>
+</tbody>
+</table>

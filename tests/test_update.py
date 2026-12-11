@@ -563,3 +563,29 @@ class CurveYield(unittest.TestCase):
         finally:
             update.mot_closes = old
 
+
+
+class BankOfGreeceCurve(unittest.TestCase):
+    def test_parses_daily_and_monthly_yields(self):
+        page = (Path(__file__).parent / "fixtures" / "bog_curve.html").read_text(encoding="utf-8")
+        daily, monthly = update.parse_bog_curve(page)
+        self.assertEqual(sorted(daily), ["2026-12-09", "2026-12-10"])
+        self.assertEqual(daily["2026-12-10"], [3.16, 3.45, 3.63, 4.01, 4.13, 4.27, 4.55])
+        self.assertEqual(sorted(monthly), ["2026-10", "2026-11"])
+        self.assertEqual(monthly["2026-11"][3], 4.19)
+
+    def test_rejects_other_maturities(self):
+        page = (Path(__file__).parent / "fixtures" / "bog_curve.html").read_text(encoding="utf-8").replace('colspan="2">7<', 'colspan="2">8<')
+        with self.assertRaises(RuntimeError):
+            update.parse_bog_curve(page)
+
+    def test_merge_keeps_saved_rows_and_adds_bund(self):
+        old = {"2026-12-09": {"date": "2026-12-09", "y3": "3.12", "de3": "2.40"}}
+        rows = update.curve_rows(old, "date", {"2026-12-10": [3.16, 3.45, 3.63, 4.01, 4.13, 4.27, 4.55]},
+                                 {"2026-12-10": {3: 2.41, 10: 3.21}})
+        self.assertEqual([r[0] for r in rows], ["2026-12-09", "2026-12-10"])
+        self.assertEqual(rows[0][8], "2.40")
+        self.assertEqual(rows[1][1], "3.16")
+        self.assertEqual(rows[1][8], "2.41")
+        self.assertEqual(rows[1][11], "3.21")
+        self.assertEqual(rows[1][9], "")
