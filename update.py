@@ -346,6 +346,16 @@ def curve_yields(c, after):
     return out
 
 
+def log_digest(c, cache):
+    """Log the last rows of every official dataset, so the narrative can be checked against the page's own numbers."""
+    for name in official_files(c):
+        text = read(cache / "official" / name)
+        if not text:
+            continue
+        lines = text.strip().splitlines()
+        log.info("digest %s: %s | %s", name, lines[0], " | ".join(lines[-3:]))
+
+
 def check_athex_vs_etf(cache):
     """Log how closely the MSCI Greece ETF follows the Athex Composite over the days both have."""
     a, e = read(cache / "official" / "athex_daily.csv"), read(cache / "official" / "equity_daily.csv")
@@ -1038,6 +1048,7 @@ def fetch_official(c, cache, offline):
             log.warning("official %s: %s", name, status[name])
     if not offline and "yields_daily.csv" in official_files(c):
         try:
+            log_digest(c, cache)
             check_athex_vs_etf(cache)
             check_daily_vs_monthly(c, cache)
         except Exception as e:
