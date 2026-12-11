@@ -987,12 +987,26 @@ def build_page(cdir, c, datasets, origins, out_path):
     write(out_path, doc)
 
 
+def probe(c):
+    """Temporary: report whether candidate source pages answer from this machine, and the data links they carry."""
+    for url in c.get("probe", []):
+        try:
+            page = http_get(url, tries=1, timeout=30)
+            links = sorted(set(re.findall(r'href="([^"]+)"', page)))
+            hits = [l for l in links if re.search(r"xls|csv|bond|yield|interest|market|omolog|apodos|epitok|ΟΜΟΛ|ομολ", l, re.I)]
+            log.info("probe %s: %d chars, %d links, data-like: %s", url, len(page), len(links), " | ".join(hits[:60]))
+        except Exception as e:
+            log.info("probe %s: failed %s", url, str(e)[:120])
+
+
 def run_country(cfg, country, offline, open_page):
     cdir = ROOT / "countries" / country
     c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
     c["_dir"] = str(cdir)
     cache = ROOT / "cache" / country
     log.info("=== %s", c["name"])
+    if not offline:
+        probe(c)
     pull_content(cfg, country, cache, offline, c)
     fetch_official(c, cache, offline)
     datasets, origins = {}, {}
