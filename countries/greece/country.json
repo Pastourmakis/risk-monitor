@@ -42,7 +42,8 @@
     "parties.json",
     "parliament.json",
     "government.json",
-    "electoral_rules.json"
+    "electoral_rules.json",
+    "news.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -168,6 +169,11 @@
     "forecasts": [
       "Official forecasts",
       "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
+      null
+    ],
+    "news": [
+      "News",
+      "Greek and international press, summarised by Claude",
       null
     ]
   },

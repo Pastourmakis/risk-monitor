@@ -165,12 +165,15 @@ body{font-family:var(--font-anthropic-sans)}
   </div>
 
   <h2>The four risks</h2>
-  <div class="it-ph"><b>Narrative to come.</b> The written verdict, the four risk boxes, news and calendar need a Greek content file written by Claude, as on the Italy page.</div>
+  <div class="it-ph"><b>Narrative to come.</b> The written verdict, the four risk boxes and the calendar need a Greek content file written by Claude, as on the Italy page.</div>
 
   <h2 id="ov-spread">10-year spread over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i class="dash"></i>Greece 20-year average</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-spreads" data-keys="EL,IT,ES" data-source="spreads reference" role="img" aria-label="Monthly 10-year spreads over the Bund for Greece, Italy and Spain since 2018"></div>
   <p class="note">Eurostat convergence yields. The 20-year window includes the years of the Greek debt crisis, so the average sits far above recent spreads.</p>
+
+  <h2 id="ov-news">Latest news</h2>
+  <ul class="it-news" data-draw="news" data-tab="all" data-limit="7" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
 </section>
 
 <!-- ============ POLITICS ============ -->
@@ -196,6 +199,9 @@ body{font-family:var(--font-anthropic-sans)}
   <h2 id="po-partylist">The parties</h2>
   <div class="it-parties dash-skeleton" data-draw="gr-party-cards" data-source="parties polls_monthly"></div>
   <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by the latest full month of polls.</p>
+
+  <h2>Politics news</h2>
+  <ul class="it-news" data-draw="news" data-tab="politics" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
 </section>
 
 <!-- ============ ECONOMY ============ -->
@@ -231,6 +237,9 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
     <thead><tr><th data-field="source">Source</th><th data-field="published">Published</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
     <tbody data-draw="tb-fc" data-ind="gdp"></tbody></table></div>
+
+  <h2>Economy news</h2>
+  <ul class="it-news" data-draw="news" data-tab="economy" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
 </section>
 
 <!-- ============ BUDGET ============ -->
@@ -261,6 +270,9 @@ body{font-family:var(--font-anthropic-sans)}
     <thead><tr><th data-field="label">Measure</th><th data-field="source">Source</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
     <tbody data-draw="tb-fc" data-ind="balance,primary,debt"></tbody></table></div>
   <p class="note">Balances are surpluses when positive. The budget's primary balance is the government's own measure and its definition may differ slightly from the Commission's. A dash means the source gives no figure for that year.</p>
+
+  <h2>Budget news</h2>
+  <ul class="it-news" data-draw="news" data-tab="budget" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
 </section>
 
 <!-- ============ MARKETS ============ -->
@@ -313,6 +325,9 @@ body{font-family:var(--font-anthropic-sans)}
 
   <h2 id="mk-more">CDS</h2>
   <div class="it-ph"><b>To come.</b> CDS would be compiled by hand as on the Italy page.</div>
+
+  <h2>Market news</h2>
+  <ul class="it-news" data-draw="news" data-tab="markets" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p>
 </section>
 
 <details class="it-about" id="sources">
