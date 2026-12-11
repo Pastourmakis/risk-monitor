@@ -193,7 +193,8 @@
       }
     ],
     "equity_key": "GRC.ETF",
-    "athex_start": "2021-01-01"
+    "athex_start": "2021-01-01",
+    "athex_ticker": "ATG.INDX"
   },
   "spreads": {
     "btp_bund": "YIELD10_BTP",

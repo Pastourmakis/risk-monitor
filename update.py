@@ -346,6 +346,27 @@ def curve_yields(c, after):
     return out
 
 
+def check_athex_vs_etf(cache):
+    """Log how closely the MSCI Greece ETF follows the Athex Composite over the days both have."""
+    a, e = read(cache / "official" / "athex_daily.csv"), read(cache / "official" / "equity_daily.csv")
+    if not a or not e:
+        return
+    g = {r["date"]: float(r["close"]) for r in csv.DictReader(io.StringIO(a)) if r.get("close")}
+    f = {r["date"]: float(r["close"]) for r in csv.DictReader(io.StringIO(e)) if r.get("close")}
+    days = sorted(set(g) & set(f))
+    if len(days) < 30:
+        return
+    rg = [g[b] / g[a] - 1 for a, b in zip(days, days[1:])]
+    rf = [f[b] / f[a] - 1 for a, b in zip(days, days[1:])]
+    n = len(rg)
+    mg, mf = sum(rg) / n, sum(rf) / n
+    cov = sum((x - mg) * (y - mf) for x, y in zip(rg, rf))
+    corr = cov / (sum((x - mg) ** 2 for x in rg) * sum((y - mf) ** 2 for y in rf)) ** 0.5
+    te = (sum((y - x) ** 2 for x, y in zip(rg, rf)) / n) ** 0.5 * 252 ** 0.5 * 100
+    log.info("Athex vs ETF, %s to %s (%d days): daily correlation %.3f, annualised gap %.1f pts, index %+.1f%%, ETF %+.1f%%",
+             days[0], days[-1], n + 1, corr, te, (g[days[-1]] / g[days[0]] - 1) * 100, (f[days[-1]] / f[days[0]] - 1) * 100)
+
+
 def check_daily_vs_monthly(c, cache):
     """Log the monthly average of the daily 10-year yield next to the official monthly figure, as a quality check."""
     daily, monthly = read(cache / "official" / "yields_daily.csv"), read(cache / "official" / "yields_monthly.csv")
@@ -1015,6 +1036,7 @@ def fetch_official(c, cache, offline):
             log.warning("official %s: %s", name, status[name])
     if not offline and "yields_daily.csv" in official_files(c):
         try:
+            check_athex_vs_etf(cache)
             check_daily_vs_monthly(c, cache)
         except Exception as e:
             log.info("daily vs monthly check skipped: %s", str(e)[:80])
