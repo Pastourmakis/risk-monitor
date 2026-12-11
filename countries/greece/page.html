@@ -286,6 +286,13 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Greece's 10-year yield minus Italy's and Spain's"></div>
   <p class="note">A negative gap means Greece borrows more cheaply than that country.</p>
 
+  <h2 id="mk-gd">Athex Composite (General Index), daily close</h2>
+  <p class="it-next" data-draw="gr-gd-sum" data-source="athex_daily"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="gr-ch-gd" data-source="athex_daily" role="img" aria-label="Daily close of the Athex Composite Share Price Index"></div>
+  <p class="note">The Athex Composite Share Price Index, the Athens General Index, from the EODHD data service. Each update adds the latest close to the history already saved.</p>
+
+  <!-- Hidden for now: the ETF comparison and the ETF price. Remove the hidden attribute to show them again. -->
+  <div hidden>
   <h2 id="mk-athex">Athex Composite and the MSCI Greece ETF, daily, first common day = 100</h2>
   <p class="it-leg"><span><i data-c="0"></i>Athex Composite</span><span><i data-c="1"></i>MSCI Greece ETF</span></p>
   <p class="it-next" data-draw="gr-athex-sum" data-source="athex_daily equity_daily"></p>
@@ -296,6 +303,8 @@ body{font-family:var(--font-anthropic-sans)}
   <p class="it-next" data-draw="gr-equity-sum" data-source="equity_daily"></p>
   <div class="it-fig sm dash-skeleton" data-draw="gr-ch-equity" data-source="equity_daily" role="img" aria-label="Daily price of the Amundi MSCI Greece UCITS ETF"></div>
   <p class="note">The Amundi MSCI Greece UCITS ETF, at its daily price on Borsa Italiana. It tracks an MSCI index of Greek listed companies, so it follows the Athens market closely without being the Athens General index itself. Euronext, which now runs the Athens exchange, bars automated reading of its pages.</p>
+
+  </div>
 
   <h2 id="mk-more">CDS</h2>
   <div class="it-ph"><b>To come.</b> CDS would be compiled by hand as on the Italy page.</div>

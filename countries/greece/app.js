@@ -513,6 +513,23 @@ dash.draw('gr-ch-ydaily', (el) => {
   const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
   lineChart(el, { series: [{ name: 'GGB', color: C[0], width: 1.6, pts: pts('ggb10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
+// The Athex Composite (General Index) on its own
+const gdRows = () => [...dash.data('athex_daily').data].filter((r) => N(r.close) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
+dash.draw('gr-ch-gd', (el) => {
+  if (hold(el, dash.data('athex_daily').status, 'This chart')) return;
+  const C = COL(), rows = gdRows();
+  lineChart(el, { series: [{ name: 'Athex Composite', color: C[0], width: 1.6, pts: rows.map((r) => [pD(r.date), N(r.close)]) }], connectGaps: true, yFmt: (v) => d3.format(',.0f')(v), valFmt: (v) => d3.format(',.2f')(v), h: 240, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
+});
+dash.draw('gr-gd-sum', (el) => {
+  if (dash.data('athex_daily').status !== 'ready') return;
+  const rows = gdRows();
+  if (rows.length < 2) return;
+  const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+  const yearAgo = [...rows].reverse().find((r) => r.date <= (+last.date.slice(0, 4) - 1) + last.date.slice(4));
+  const ytdBase = [...rows].reverse().find((r) => r.date < last.date.slice(0, 4) + '-01-01');
+  const pc = (a, b) => (b ? d3.format('+.1f')((N(a.close) / N(b.close) - 1) * 100) + '%' : 'n/a');
+  el.textContent = 'Last close ' + d3.format(',.2f')(N(last.close)) + ' on ' + fDay(pD(last.date)) + '. ' + pc(last, prev) + ' on the day, ' + pc(last, ytdBase) + ' this year, ' + pc(last, yearAgo) + ' over twelve months.';
+});
 // The Athex Composite (General Index) and the MSCI Greece ETF, both rebased to 100 on their first common day
 const grIdx = () => {
   const one = (ds) => new Map([...dash.data(ds).data].filter((r) => N(r.close) != null).map((r) => [r.date, N(r.close)]));
