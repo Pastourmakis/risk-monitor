@@ -525,7 +525,9 @@ def build_athex_daily(c, prev=None):
             break
     else:
         raise RuntimeError("no working EODHD ticker for the Athex Composite")
-    return [[day, rows[day]] for day in sorted(rows)]
+    out = [[day, rows[day]] for day in sorted(rows)]
+    log.info("Athex Composite, last closes: %s", "; ".join(f"{d} {v}" for d, v in out[-8:]))
+    return out
 
 
 def teleborsa_spread(code):
