@@ -24,6 +24,7 @@
   "spread_avg_key": "spread_gr_20y_avg",
   "official": [
     "yields_monthly.csv",
+    "equity_daily.csv",
     "spreads_daily.csv",
     "yields_daily.csv",
     "gdp_usd.csv",
@@ -144,13 +145,18 @@
     ],
     "yields_daily": [
       "10-year GGB and Bund yields, daily",
-      "GGB: yield worked out from the closing price of the benchmark 10-year GGB on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
+      "GGB: constant-maturity 10-year yield fitted each day to the yields of the GGBs with 6 to 12 years left, worked out from their reference prices on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
       "https://www.borsaitaliana.it/borsa/obbligazioni/mot/euro-obbligazioni/lista.html"
     ],
     "spreads_daily": [
       "10-year spreads over the Bund for Italy, France and Spain, daily",
       "Borsa Italiana (Teleborsa)",
       "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.en.htm"
+    ],
+    "equity_daily": [
+      "Greek equities, daily",
+      "Amundi MSCI Greece UCITS ETF (FR0010405431), daily price on Borsa Italiana, as a proxy for the Athens market",
+      "https://www.borsaitaliana.it/borsa/etf/scheda/FR0010405431.html?lang=en"
     ]
   },
   "daily": {
@@ -163,6 +169,37 @@
       "-MOTX.MOT"
     ],
     "benchmarks": [
+      {
+        "isin": "GR0124041758",
+        "coupon": 3.625,
+        "maturity": "2035-06-15",
+        "from": "2025-01-23",
+        "accrual": "2025-01-21",
+        "freq": 1
+      },
+      {
+        "isin": "GR0124042764",
+        "coupon": 3.375,
+        "maturity": "2036-06-16",
+        "from": "2026-01-21",
+        "accrual": "2026-01-20",
+        "freq": 1
+      }
+    ],
+    "equity_key": "GRC.ETF",
+    "curve": [
+      {
+        "isin": "GR0124039737",
+        "coupon": 4.25,
+        "maturity": "2033-06-15",
+        "freq": 1
+      },
+      {
+        "isin": "GR0124040743",
+        "coupon": 3.375,
+        "maturity": "2034-06-15",
+        "freq": 1
+      },
       {
         "isin": "GR0124041758",
         "coupon": 3.625,

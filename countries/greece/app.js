@@ -513,6 +513,23 @@ dash.draw('gr-ch-ydaily', (el) => {
   const pts = (k) => rows.filter((r) => N(r[k]) != null).map((r) => [pD(r.date), N(r[k])]);
   lineChart(el, { series: [{ name: 'GGB', color: C[0], width: 1.6, pts: pts('ggb10y') }, { name: 'Bund', color: C[3 % C.length], width: 1.6, pts: pts('bund10y') }], connectGaps: true, yFmt: (v) => d3.format('.1f')(v) + '%', valFmt: (v) => d3.format('.2f')(v), h: 220, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
 });
+dash.draw('gr-ch-equity', (el) => {
+  if (hold(el, dash.data('equity_daily').status, 'This chart')) return;
+  const C = COL();
+  const rows = [...dash.data('equity_daily').data].sort((x, y) => (x.date < y.date ? -1 : 1));
+  const pts = rows.filter((r) => N(r.close) != null).map((r) => [pD(r.date), N(r.close)]);
+  lineChart(el, { series: [{ name: 'MSCI Greece ETF', color: C[0], width: 1.6, pts }], connectGaps: true, yFmt: (v) => '€' + d3.format('.2f')(v), valFmt: (v) => '€' + d3.format('.4f')(v), h: 240, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 12 : 6)) });
+});
+dash.draw('gr-equity-sum', (el) => {
+  if (dash.data('equity_daily').status !== 'ready') return;
+  const rows = [...dash.data('equity_daily').data].filter((r) => N(r.close) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
+  if (rows.length < 2) return;
+  const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+  const yearAgo = [...rows].reverse().find((r) => r.date <= (+last.date.slice(0, 4) - 1) + last.date.slice(4));
+  const ytdBase = [...rows].reverse().find((r) => r.date < last.date.slice(0, 4) + '-01-01');
+  const pc = (a, b) => (b ? d3.format('+.1f')((N(a.close) / N(b.close) - 1) * 100) + '%' : 'n/a');
+  el.textContent = 'Last close €' + d3.format('.4f')(N(last.close)) + ' on ' + fDay(pD(last.date)) + '. ' + pc(last, prev) + ' on the day, ' + pc(last, ytdBase) + ' this year, ' + pc(last, yearAgo) + ' over twelve months.';
+});
 dash.draw('ch-mib', (el) => {
   if (hold(el, dash.data('ftsemib_daily').status, 'This chart')) return;
   const C = COL();

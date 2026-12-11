@@ -270,12 +270,12 @@ body{font-family:var(--font-anthropic-sans)}
   <h2 id="mk-daily">10-year spreads over the Bund, daily, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span></p>
   <div class="it-fig dash-skeleton" data-draw="gr-ch-daily" data-source="yields_daily spreads_daily" role="img" aria-label="Daily 10-year spreads over the Bund for Greece, Italy, Spain and France"></div>
-  <p class="note">Greece's spread is the yield on the benchmark 10-year GGB, worked out from its closing price on Borsa Italiana, minus the Bundesbank's 10-year Bund yield. The other countries are Borsa Italiana's own daily spreads. Greek bonds trade thinly on Borsa Italiana, so a single day can be noisy.</p>
+  <p class="note">Greece's spread is a constant-maturity 10-year GGB yield minus the Bundesbank's 10-year Bund par yield, which is also a constant-maturity rate. The GGB yield is fitted each day across the GGBs with 6 to 12 years left, from their reference prices on Borsa Italiana. Greek bonds rarely trade there, and on a day without trades the reference price is set from the best bids and offers in the order book, so pooling four bonds keeps one stale quote from moving the line. The other countries are Borsa Italiana's own daily spreads.</p>
 
   <h2 id="mk-ydaily">10-year GGB and Bund yields, daily, %</h2>
   <p class="it-leg"><span><i data-c="0"></i>GGB</span><span><i data-c="3"></i>Bund</span></p>
   <div class="it-fig sm dash-skeleton" data-draw="gr-ch-ydaily" data-source="yields_daily" role="img" aria-label="Daily 10-year GGB and Bund yields"></div>
-  <p class="note">The benchmark is the 3.625% GGB due June 2035 until 20 January 2026, then the 3.375% GGB due June 2036. Yields assume settlement two business days after the trade and annual coupons.</p>
+  <p class="note">The bonds pooled are the 4.25% GGB due June 2033, the 3.375% due June 2034, the 3.625% due June 2035 and, from 21 January 2026, the 3.375% due June 2036. Yields assume settlement two business days after the trade and annual coupons. The update log compares each month's average with Eurostat's official monthly figure.</p>
 
   <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Spain</span><span><i data-c="3"></i>France</span><span><i class="dash"></i>Greece 20-year average</span></p>
@@ -286,8 +286,13 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Greece's 10-year yield minus Italy's and Spain's"></div>
   <p class="note">A negative gap means Greece borrows more cheaply than that country.</p>
 
-  <h2 id="mk-more">Athens stock index and CDS</h2>
-  <div class="it-ph"><b>To come.</b> The Athens exchange is now run by Euronext, whose terms bar automated reading of its pages, and no other free source with a daily close allows it yet. CDS would be compiled by hand as on the Italy page.</div>
+  <h2 id="mk-equity">Greek equities, daily, euro per share</h2>
+  <p class="it-next" data-draw="gr-equity-sum" data-source="equity_daily"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="gr-ch-equity" data-source="equity_daily" role="img" aria-label="Daily price of the Amundi MSCI Greece UCITS ETF"></div>
+  <p class="note">The Amundi MSCI Greece UCITS ETF, at its daily price on Borsa Italiana. It tracks an MSCI index of Greek listed companies, so it follows the Athens market closely without being the Athens General index itself. Euronext, which now runs the Athens exchange, bars automated reading of its pages.</p>
+
+  <h2 id="mk-more">CDS</h2>
+  <div class="it-ph"><b>To come.</b> CDS would be compiled by hand as on the Italy page.</div>
 </section>
 
 <details class="it-about" id="sources">

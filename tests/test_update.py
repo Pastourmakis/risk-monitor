@@ -536,3 +536,30 @@ class GgbYield(unittest.TestCase):
         self.assertAlmostEqual(update.btp_yield(96.527, 3.375, D(2036, 6, 16), D(2026, 6, 10), 1), 3.799, places=2)
         self.assertAlmostEqual(update.btp_yield(99.196, 3.375, D(2036, 6, 16), D(2026, 1, 13), 1, D(2026, 1, 20)), 3.470, places=2)
         self.assertAlmostEqual(update.btp_yield(99.23, 3.625, D(2035, 6, 15), D(2026, 4, 28), 1), 3.72, places=1)
+
+
+class CurveYield(unittest.TestCase):
+    def test_line_read_at_ten_years(self):
+        c = {"daily": {"curve": [{"isin": "A", "coupon": 3.0, "maturity": "2034-06-15", "freq": 1},
+                                 {"isin": "B", "coupon": 3.0, "maturity": "2036-06-15", "freq": 1}]}}
+        day = update.dt.date(2026, 6, 15)
+        old = update.mot_closes
+        update.mot_closes = lambda isin, suffixes=(".MOT",): {day: 100.0}
+        try:
+            out = update.curve_yields(c, "2026-06-01")
+        finally:
+            update.mot_closes = old
+        ya = update.btp_yield(100.0, 3.0, update.dt.date(2034, 6, 15), day, 1)
+        yb = update.btp_yield(100.0, 3.0, update.dt.date(2036, 6, 15), day, 1)
+        self.assertEqual(list(out), ["2026-06-15"])
+        self.assertTrue(min(ya, yb) - 0.05 <= out["2026-06-15"] <= max(ya, yb) + 0.05)
+
+    def test_one_bond_is_not_enough(self):
+        c = {"daily": {"curve": [{"isin": "A", "coupon": 3.0, "maturity": "2034-06-15", "freq": 1}]}}
+        old = update.mot_closes
+        update.mot_closes = lambda isin, suffixes=(".MOT",): {update.dt.date(2026, 6, 15): 100.0}
+        try:
+            self.assertEqual(update.curve_yields(c, "2026-06-01"), {})
+        finally:
+            update.mot_closes = old
+

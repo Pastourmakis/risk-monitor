@@ -50,12 +50,13 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "reference.json", "forecasts.json",
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
-OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
     "yields_daily.csv": ["date", "{bond}10y", "bund10y", "spread_bp", "{bond}_src"],
     "ftsemib_daily.csv": ["date", "ftsemib"],
+    "equity_daily.csv": ["date", "close"],
     "releases.csv": ["chart", "date", "release"],
     "spreads_daily.csv": ["date", "btp_bund", "oat_bund", "bono_bund"],
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
@@ -94,6 +95,7 @@ META = {
     "yields_daily": ("10-year yields and spread, daily", "Banca d'Italia BMK0200 benchmark BTP gross yield; Bundesbank 10-year par yield on Federal securities", "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_02_01_05&ITEMSELEZ=BMK0200:true&OPEN=false/&ep:LC=EN&COMM=BANKITALIA&ENV=LIVE&CTX=DIFF&IDX=2&/view:CUBEIDS=BMK0200/"),
     "gdp_usd": ("Nominal GDP in US dollars, Italy and peers", "IMF World Economic Outlook, NGDPD", "https://www.imf.org/external/datamapper/NGDPD@WEO/ITA"),
     "spreads_daily": ("10-year spreads over the Bund, daily", "Borsa Italiana (data by Teleborsa)", "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.htm"),
+    "equity_daily": ("Stock market, daily close", "Borsa Italiana", "https://www.borsaitaliana.it"),
     "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
     "gdp_quarterly": ("Real GDP growth", "Eurostat namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
@@ -306,6 +308,60 @@ def mot_benchmark_yields(c, after):
     return out
 
 
+def curve_yields(c, after):
+    """Daily constant-maturity 10-year yield from several bonds at once (c['daily']['curve']), for a market where
+    no single bond trades often enough. Each day the yields of the bonds with 6 to 12 years left are fitted with a
+    straight line against years to maturity, and the line is read at 10 years. Days with fewer than two such bonds
+    are left out. Pooling the bonds' order books makes one stale or wide quote matter less."""
+    d = c["daily"]
+    suffixes = tuple(d.get("mot_suffixes", [".MOT"]))
+    first = dt.date.fromisoformat(after) + dt.timedelta(days=1)
+    by_day = {}
+    for b in d["curve"]:
+        mat = dt.date.fromisoformat(b["maturity"])
+        acc = dt.date.fromisoformat(b["accrual"]) if b.get("accrual") else None
+        start = max(first, dt.date.fromisoformat(b.get("from", "1900-01-01")))
+        closes = mot_closes(b["isin"], suffixes)
+        log.info("curve bond %s (%s%% %s): %d closes", b["isin"], b["coupon"], b["maturity"], len(closes))
+        for day, px in closes.items():
+            t = (mat - day).days / 365.25
+            if day >= start and 6 <= t <= 12:
+                by_day.setdefault(day, []).append((t, btp_yield(px, b["coupon"], mat, day, b.get("freq", 2), acc)))
+    out, used = {}, {}
+    for day, pts in by_day.items():
+        if len(pts) < 2:
+            continue
+        n = len(pts)
+        mt, my = sum(t for t, _ in pts) / n, sum(y for _, y in pts) / n
+        sxx = sum((t - mt) ** 2 for t, _ in pts)
+        slope = sum((t - mt) * (y - my) for t, y in pts) / sxx if sxx else 0.0
+        out[day.isoformat()] = my + slope * (10 - mt)
+        used[day.isoformat()] = n
+    if out:
+        last = max(out)
+        log.info("curve 10y on %s: %.3f%% from %d bonds", last, out[last], used[last])
+    return out
+
+
+def check_daily_vs_monthly(c, cache):
+    """Log the monthly average of the daily 10-year yield next to the official monthly figure, as a quality check."""
+    daily, monthly = read(cache / "official" / "yields_daily.csv"), read(cache / "official" / "yields_monthly.csv")
+    if not daily or not monthly:
+        return
+    col = c["daily"].get("bond", "btp") + "10y"
+    sums = {}
+    for r in csv.DictReader(io.StringIO(daily)):
+        if r.get(col):
+            m = sums.setdefault(r["date"][:7], [0.0, 0])
+            m[0] += float(r[col])
+            m[1] += 1
+    official = {r["month"]: r.get(c["geo"]) for r in csv.DictReader(io.StringIO(monthly))}
+    pairs = [(m, sums[m][0] / sums[m][1], float(official[m])) for m in sorted(sums) if official.get(m)][-6:]
+    if pairs:
+        log.info("daily %s, monthly average vs official monthly: %s", col,
+                 "; ".join(f"{m} {a:.2f} vs {o:.2f} ({(a - o) * 100:+.0f} bp)" for m, a, o in pairs))
+
+
 def build_yields_daily(c, prev=None):
     """Daily 10-year BTP and Bund yields and their spread since c['daily']['start'].
 
@@ -338,8 +394,10 @@ def build_yields_daily(c, prev=None):
         try:
             after = max(btp) if btp and d.get("bdi_cube") else (dt.date.fromisoformat(start) - dt.timedelta(days=1)).isoformat()
             mot = mot_benchmark_yields(c, after)
+            if d.get("curve"):
+                mot.update(curve_yields(c, after))
             btp.update(mot)
-            src.update({day: "mot" for day in mot})
+            src.update({day: ("curve" if d.get("curve") else "mot") for day in mot})
         except Exception as e:
             if not d.get("bdi_cube") and not known:
                 raise
@@ -356,7 +414,7 @@ def build_yields_daily(c, prev=None):
     return rows
 
 
-def build_index_daily(c, prev=None):
+def build_index_daily(c, prev=None, dp=2, col=5):
     """Daily closing level of the stock index named in c['daily']['index_key'] since the start date.
 
     Borsa Italiana's chart service answers rows [time in ms at 00:00 UTC, close, open, high, low, close].
@@ -369,11 +427,18 @@ def build_index_daily(c, prev=None):
     rows, prev_close = [], None
     for r in sorted(answer["d"], key=lambda r: r[0]):
         day = dt.datetime.fromtimestamp(r[0] / 1000, dt.timezone.utc).date().isoformat()
-        close = fmt(float(r[5]), 2)
+        close = fmt(float(r[col]), dp)
         if day >= d["start"] and close != prev_close:
             rows.append([day, close])
         prev_close = close
     return rows
+
+
+def build_equity_daily(c, prev=None):
+    """Daily reference price of the equity series named in c['daily']['equity_key'] on Borsa Italiana, to four decimals, for a
+    country whose own exchange cannot be read automatically (Greece: an ETF that tracks the MSCI Greece index)."""
+    d = c["daily"]
+    return build_index_daily({"daily": {"index_key": d["equity_key"], "start": d.get("equity_start", d["start"])}}, prev, dp=4, col=1)
 
 
 def teleborsa_spread(code):
@@ -779,7 +844,7 @@ def build_releases(c, prev=None):
     return rows
 
 
-BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
+BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
             "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
 
 
@@ -882,6 +947,11 @@ def fetch_official(c, cache, offline):
         except Exception as e:
             status[name] = f"failed ({str(e)[:120]})"
             log.warning("official %s: %s", name, status[name])
+    if not offline and "yields_daily.csv" in official_files(c):
+        try:
+            check_daily_vs_monthly(c, cache)
+        except Exception as e:
+            log.info("daily vs monthly check skipped: %s", str(e)[:80])
     return status
 
 
@@ -987,35 +1057,12 @@ def build_page(cdir, c, datasets, origins, out_path):
     write(out_path, doc)
 
 
-def probe_sources():
-    """Temporary: how stale are GGB closes on MOT, and does EuroTLX carry the same bonds."""
-    def rows(key):
-        body = json.dumps({"request": {"SampleTime": "1d", "TimeFrame": "1y", "RequestedDataSetType": "ohlc", "ChartPriceType": "price",
-                                       "Key": key, "OffSet": 0, "FromDate": None, "ToDate": None, "UseDelay": True, "KeyType": "Topic",
-                                       "KeyType2": "Topic", "Language": "en-US"}}).encode()
-        try:
-            return json.loads(http_get(BIT, headers={"Content-Type": "application/json; charset=utf-8"}, data=body, tries=1))["d"] or []
-        except Exception as e:
-            return str(e)[:60]
-    for isin in ["GR0124041758", "GR0124042764", "GR0124040743", "IT0005631590"]:
-        for suf in [".MOT", ".TLX", "-TLX.TLX", ".ETLX", ".MTF", "-ETLX.ETLX"]:
-            r = rows(isin + suf)
-            if isinstance(r, str) or not r:
-                log.info("probe %s%s: %s", isin, suf, r or "0 rows")
-                continue
-            same = sum(1 for a, b in zip(r, r[1:]) if b[1] == a[1])
-            flat = sum(1 for x in r if len(x) > 4 and x[3] == x[4])
-            log.info("probe %s%s: %d rows, unchanged closes %d, high==low %d, last %s", isin, suf, len(r), same, flat, r[-1])
-
-
 def run_country(cfg, country, offline, open_page):
     cdir = ROOT / "countries" / country
     c = json.loads((cdir / "country.json").read_text(encoding="utf-8"))
     c["_dir"] = str(cdir)
     cache = ROOT / "cache" / country
     log.info("=== %s", c["name"])
-    if not offline and country == "greece":
-        probe_sources()
     pull_content(cfg, country, cache, offline, c)
     fetch_official(c, cache, offline)
     datasets, origins = {}, {}
