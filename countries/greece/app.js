@@ -259,6 +259,7 @@ const KF = {
   ndlead: [(v) => f('+.1f')(v), (c) => f('+.1f')(c) + ' pp'],
   oatgap: [(v) => f('+d')(v)],
   ftsemib: [(v) => f(',d')(v), (c) => f('+.2f')(c) + '%'],
+  athex: [(v) => f(',.2f')(v), (c) => f('+.2f')(c) + '%'],
   cds: [(v) => f('.1f')(v), (c) => f('+.1f')(c) + ' bp'],
   debt: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
   primary: [(v) => f('+.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
@@ -293,10 +294,32 @@ dash.calc('gr-kd', {
     return out;
   },
 });
+// the CDS quote and the Athex close each in their own reading, so one missing file blanks only its own tile
+const lastTwoBy = (rows, f) => { const ok = rows.filter((r) => r[f] !== '' && r[f] != null).sort((x, y) => (x.date < y.date ? -1 : 1)); return [ok[ok.length - 1], ok[ok.length - 2]]; };
+dash.calc('gr-kcds', {
+  title: '5-year CDS, latest quote',
+  description: 'Latest indicative 5-year CDS quote and its change on the previous quote, in basis points.',
+  inputs: ['cds'],
+  fn: (cds) => {
+    const [x, y] = lastTwoBy(cds, 'cds5y');
+    return x ? [{ key: 'cds', value: Math.round(+x.cds5y * 10) / 10, change: y ? Math.round((+x.cds5y - +y.cds5y) * 10) / 10 : null, period: x.date, good: 'down' }] : [];
+  },
+});
+dash.calc('gr-kathex', {
+  title: 'Athex Composite, latest close',
+  description: 'Latest daily close of the Athex Composite and its percentage change on the day.',
+  inputs: ['athex_daily'],
+  fn: (rows) => {
+    const [x, y] = lastTwoBy(rows, 'close');
+    return x ? [{ key: 'athex', value: Math.round(+x.close * 100) / 100, change: y ? Math.round((+x.close / +y.close - 1) * 10000) / 100 : null, period: x.date, good: 'up' }] : [];
+  },
+});
 const kpi = (key) => {
-  const d = dash.data('gr-kd');
-  const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
-  if (r) return r;
+  for (const id of ['gr-kd', 'gr-kcds', 'gr-kathex']) {
+    const d = dash.data(id);
+    const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
+    if (r) return r;
+  }
   const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((x) => x.key === key) : null;
 };
 dash.draw('kvs', (el) => { const r = kpi(el.dataset.key); el.textContent = r && r.daily ? 'vs previous day' : 'vs previous month'; });

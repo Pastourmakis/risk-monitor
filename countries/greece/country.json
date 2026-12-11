@@ -44,7 +44,8 @@
     "electoral_rules.json",
     "news.json",
     "narrative.json",
-    "calendar.json"
+    "calendar.json",
+    "cds.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -170,6 +171,11 @@
     "forecasts": [
       "Official forecasts",
       "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
+      null
+    ],
+    "cds": [
+      "5-year CDS quotes",
+      "worldgovernmentbonds.com, compiled by Claude",
       null
     ],
     "news": [
