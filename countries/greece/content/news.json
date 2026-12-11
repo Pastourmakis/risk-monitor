@@ -8,14 +8,6 @@
   "url": "https://en.protothema.gr/2026/12/11/mitsotakis-tells-new-democracy-mps-those-who-are-responsible-must-pay-as-he-calls-for-corruption-cases-to-be-fully-investigated/"
  },
  {
-  "date": "2026-12-10",
-  "tab": "politics",
-  "title": "Restive ND MPs as the budget debate opens",
-  "summary": "Government MPs are worried by slipping polls and the prospect of losing seats. Mitsotakis asked officials to stop commenting on the recycling centre case and let the judiciary do its work.",
-  "source": "Greek City Times",
-  "url": "https://greekcitytimes.com/2026/12/10/mitsotakis-budget-debate-nd-mps/"
- },
- {
   "date": "2026-12-07",
   "tab": "politics",
   "title": "ALCO poll puts New Democracy 9.5 points ahead",
@@ -96,22 +88,6 @@
   "url": "https://www.skai.gr/news/finance/katatethike-sti-vouli-o-kratikos-proypologismos-2027"
  },
  {
-  "date": "2026-11-20",
-  "tab": "budget",
-  "title": "Bond due in December 2027 to be repaid early",
-  "summary": "A bond of about €2.2bn that matures in December 2027 will be paid off this year, while primary spending is set to grow 3% in 2027 within the EU expenditure ceiling.",
-  "source": "Parapolitika",
-  "url": "https://www.parapolitika.gr/oikonomia/article/1801044/katatethike-o-proupologismos-2027-sti-vouli/"
- },
- {
-  "date": "2026-12-02",
-  "tab": "markets",
-  "title": "Athens General Index back above 2,600",
-  "summary": "The index rose 2.02% to 2,626.93, a 7% rally in five sessions from a four-month low of 2,454.",
-  "source": "Newmoney",
-  "url": "https://www.newmoney.gr/roh/agores/chrimatistirio-epestrepse-pano-apo-tis-2-600-monades-rali-7-to-telefteo-penthimero/"
- },
- {
   "date": "2026-11-26",
   "tab": "markets",
   "title": "Greece borrows more cheaply than Italy and France",
@@ -134,5 +110,61 @@
   "summary": "Fitch closed the 2026 review cycle without a change. It expects a general government surplus of 0.6% of GDP this year and Greek debt to fall below Italy's by the end of 2026.",
   "source": "To Vima",
   "url": "https://www.tovima.com/finance/fitch-sees-greek-public-debt-falling-below-italys-by-year-end/"
+ },
+ {
+  "date": "2026-12-10",
+  "tab": "politics",
+  "title": "Tsipras offers PASOK a progressive government",
+  "summary": "The ELAS leader set out three post-election outcomes and said his party would reach out to PASOK rather than act as a support for New Democracy, promising to end what he called unprecedented corruption.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/politics/2201317/al-tsipras-proodeytiki-diakyvernisi-me-to-pasok-gia-na-mpei-telos-sti-dysosmia-tis-diafthoras-aichmes-gia-tin-exoteriki-politiki-tis-nd/"
+ },
+ {
+  "date": "2026-12-10",
+  "tab": "politics",
+  "title": "Mitsotakis and Meloni meet in Rome",
+  "summary": "Over dinner the two leaders discussed the EU's next multi-year budget and regional developments, with Libya and the Eastern Mediterranean on the agenda.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/politics/2201486/to-polyetes-dimosionomiko-plaisio-kai-tis-perifereiakes-exelixeis-syzitisan-sti-romi-mitsotakis-kai-meloni/"
+ },
+ {
+  "date": "2026-12-09",
+  "tab": "politics",
+  "title": "Publisher held in the Athens recycling houses case",
+  "summary": "Giannis Kourtakis was remanded in custody in the case over recycling kiosks in the Municipality of Athens. Opposition parties accuse the government of trying to shift political responsibility.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/politics/2200072/kaminis-gia-koyrtaki-me-eiche-apeilisei-me-ti-frasi-opoy-ton-vrisko-tha-ton-go/"
+ },
+ {
+  "date": "2026-12-11",
+  "tab": "budget",
+  "title": "Early debt repayments reach €12.84bn this year",
+  "summary": "The debt agency completed the 2026 programme on 10 December by buying back a €2.2bn bond due in December 2027. A further €5.1bn early repayment is planned for June 2027, and gross issuance next year is expected at about €8bn.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/finance/economy/2201385/i-athina-katharizei-to-chreos-prin-apo-tis-kalpes-i-stratigiki-gia-to-dyskolo-2027/"
+ },
+ {
+  "date": "2026-12-10",
+  "tab": "budget",
+  "title": "Budget debate runs from 11 to 15 December",
+  "summary": "The plenary debate on the 2027 budget opens on Friday evening with the prime minister present and ends with a roll-call vote on Tuesday 15 December.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/politics/2201432/stin-enarxi-tis-syzitisis-gia-ton-proypologismo-tha-parastei-tin-paraskeyi-o-prothypoyrgos/"
+ },
+ {
+  "date": "2026-12-10",
+  "tab": "markets",
+  "title": "General Index back above 2,600",
+  "summary": "The Athens index rose 1.18% to 2,612.18, recovering after losses on 7 and 8 December.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/finance/markets/2201356/chrimatistirio-pano-apo-tis-2-600-o-genikos-deiktis-me-anodo-118/"
+ },
+ {
+  "date": "2026-12-08",
+  "tab": "markets",
+  "title": "Greek bonds win trust as France pays the bill",
+  "summary": "The 10-year GGB yielded about 4.07%, against 4.22% for Italy and 4.47% for France. It is still about 57bp higher than a year ago, though down from above 4.5% in October.",
+  "source": "Naftemporiki",
+  "url": "https://www.naftemporiki.gr/finance/markets/2200008/omologa-i-chronia-tis-megalis-anatropis-i-ellada-kerdizei-tin-empistosyni-i-gallia-plironei-ton-logariasmo/"
  }
 ]
