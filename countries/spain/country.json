@@ -1,192 +1,224 @@
 {
-  "name": "Spain",
-  "title": "Spain risk monitor",
-  "output": "Spain_Risk_Monitor.html",
-  "blurb": "Bonds, growth, public finances, politics and the new Congress.",
-  "geo": "ES",
-  "ecb_geo": "ES",
-  "iso3": "ESP",
-  "peers": [
-    "DE",
-    "FR",
-    "IT",
-    "PT",
-    "EL"
-  ],
-  "benchmark": "DE",
-  "ea_geo_macro": "EA21",
-  "ea_geo_gdp": "EA20",
-  "yields_start": "2018-01",
-  "fiscal_start": "2014-Q1",
-  "gdp_start": "2019-Q1",
-  "macro_start": "2021-01",
-  "holders_start": "2015-Q1",
-  "spread_avg_key": "spread_es_20y_avg",
-  "official": [
-    "yields_monthly.csv",
-    "ibex_daily.csv",
-    "gdp_usd.csv",
-    "fiscal_quarterly.csv",
-    "gdp_quarterly.csv",
-    "macro_monthly.csv",
-    "holders_quarterly.csv",
-    "polls_monthly.csv",
-    "releases.csv"
-  ],
-  "content": [
-    "reference.json",
-    "cds.json",
-    "parties.json",
-    "parliament.json",
-    "government.json",
-    "narrative.json",
-    "news.json",
-    "calendar.json"
-  ],
-  "gdp_usd": {
-    "countries": {
-      "DEU": "Germany",
-      "FRA": "France",
-      "ITA": "Italy",
-      "ESP": "Spain",
-      "NLD": "Netherlands",
-      "POL": "Poland",
-      "BEL": "Belgium",
-      "SWE": "Sweden",
-      "IRL": "Ireland",
-      "AUT": "Austria"
-    }
-  },
-  "meta": {
-    "yields_monthly": [
-      "10-year yields, monthly",
-      "Eurostat irt_lt_mcby_m",
-      "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
-    ],
-    "gdp_usd": [
-      "Nominal GDP in US dollars, the ten largest EU economies",
-      "IMF World Economic Outlook, NGDPD",
-      "https://www.imf.org/external/datamapper/NGDPD@WEO/ESP"
-    ],
-    "reference": [
-      "Reference levels",
-      "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
-      null
-    ],
-    "cds": [
-      "5-year CDS quotes",
-      "MacroMicro, compiled by Claude",
-      null
-    ],
-    "polls_monthly": [
-      "Party polls, monthly average",
-      "Wikipedia, Opinion polling for the 2026 and the next Spanish general election, averaged here",
-      "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Spanish_general_election"
-    ],
-    "parties": [
-      "Party profiles",
-      "Compiled by Claude from the sources on each card",
-      null
-    ],
-    "parliament": [
-      "Congress of Deputies by party after the 29 November 2026 election",
-      "Ministry of the Interior results, compiled by Claude",
-      "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
-    ],
-    "government": [
-      "Acting government",
-      "Compiled by Claude",
-      null
-    ],
-    "narrative": [
-      "Narrative",
-      "Written by Claude from official sources, news and the page's own data",
-      null
-    ],
-    "news": [
-      "News",
-      "Spanish and international press, summarised by Claude",
-      null
-    ],
-    "calendar": [
-      "Calendar",
-      "Compiled by Claude",
-      null
-    ]
-  },
-  "daily": {
-    "ibex_ticker": "IBEX.INDX",
-    "ibex_start": "2025-01-01"
-  },
-  "polls": {
-    "pages": [
-      {
-        "page": "Opinion_polling_for_the_2026_Spanish_general_election",
-        "max_tables": 3
-      },
-      {
-        "page": "Opinion_polling_for_the_next_Spanish_general_election",
-        "max_tables": 1
-      }
-    ],
-    "start": "2025-01",
-    "window_days": 30,
-    "require": [
-      "pp",
-      "psoe"
-    ],
-    "min_rows": 0,
-    "columns": {
-      "PP": "pp",
-      "People's Party (Spain)": "pp",
-      "PSOE": "psoe",
-      "Spanish Socialist Workers' Party": "psoe",
-      "Vox": "vox",
-      "Vox (political party)": "vox",
-      "FA": "fa",
-      "Broad Front (Spain)": "fa",
-      "Sumar": "sumar",
-      "Sumar (electoral platform)": "sumar",
-      "Sumar (political party)": "sumar",
-      "Podemos": "podemos",
-      "Podemos (Spanish political party)": "podemos",
-      "Se Acabó La Fiesta": "salf",
-      "ERC": "erc",
-      "Republican Left of Catalonia": "erc",
-      "Junts": "junts",
-      "Together for Catalonia (2020)": "junts",
-      "EH Bildu": "bildu",
-      "PNV": "pnv",
-      "Basque Nationalist Party": "pnv",
-      "BNG": "bng",
-      "Galician Nationalist Bloc": "bng",
-      "CCa": "cca",
-      "Canarian Coalition": "cca",
-      "UPN": "upn",
-      "Navarrese People's Union": "upn",
-      "Adelante Andalucía (2021)": "aa",
-      "FV": "fv",
-      "Valencian Front": "fv",
-      "Aliança.cat": "aliança",
-      "Catalan Alliance": "aliança"
-    },
-    "monthly": {
-      "PP": "pp",
-      "PSOE": "psoe",
-      "VOX": "vox",
-      "FA": "fa",
-      "SUMAR": "sumar",
-      "PODEMOS": "podemos",
-      "SALF": "salf",
-      "ERC": "erc",
-      "JUNTS": "junts",
-      "BILDU": "bildu",
-      "PNV": "pnv",
-      "BNG": "bng",
-      "AA": "aa",
-      "FV": "fv",
-      "CCA": "cca",
-      "UPN": "upn"
-    }
+ "name": "Spain",
+ "title": "Spain risk monitor",
+ "output": "Spain_Risk_Monitor.html",
+ "blurb": "Bonds, growth, public finances, politics and the new Congress.",
+ "geo": "ES",
+ "ecb_geo": "ES",
+ "iso3": "ESP",
+ "peers": [
+  "DE",
+  "FR",
+  "IT",
+  "PT",
+  "EL"
+ ],
+ "benchmark": "DE",
+ "ea_geo_macro": "EA21",
+ "ea_geo_gdp": "EA20",
+ "yields_start": "2018-01",
+ "fiscal_start": "2014-Q1",
+ "gdp_start": "2019-Q1",
+ "macro_start": "2021-01",
+ "holders_start": "2015-Q1",
+ "spread_avg_key": "spread_es_20y_avg",
+ "official": [
+  "yields_monthly.csv",
+  "yields_daily.csv",
+  "curve_daily.csv",
+  "curve_monthly.csv",
+  "ibex_daily.csv",
+  "gdp_usd.csv",
+  "fiscal_quarterly.csv",
+  "gdp_quarterly.csv",
+  "macro_monthly.csv",
+  "holders_quarterly.csv",
+  "polls_monthly.csv",
+  "releases.csv"
+ ],
+ "content": [
+  "reference.json",
+  "cds.json",
+  "parties.json",
+  "parliament.json",
+  "government.json",
+  "narrative.json",
+  "news.json",
+  "calendar.json"
+ ],
+ "gdp_usd": {
+  "countries": {
+   "DEU": "Germany",
+   "FRA": "France",
+   "ITA": "Italy",
+   "ESP": "Spain",
+   "NLD": "Netherlands",
+   "POL": "Poland",
+   "BEL": "Belgium",
+   "SWE": "Sweden",
+   "IRL": "Ireland",
+   "AUT": "Austria"
   }
+ },
+ "meta": {
+  "yields_monthly": [
+   "10-year yields, monthly",
+   "Eurostat irt_lt_mcby_m",
+   "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
+  ],
+  "gdp_usd": [
+   "Nominal GDP in US dollars, the ten largest EU economies",
+   "IMF World Economic Outlook, NGDPD",
+   "https://www.imf.org/external/datamapper/NGDPD@WEO/ESP"
+  ],
+  "reference": [
+   "Reference levels",
+   "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
+   null
+  ],
+  "cds": [
+   "5-year CDS quotes",
+   "MacroMicro, compiled by Claude",
+   null
+  ],
+  "polls_monthly": [
+   "Party polls, monthly average",
+   "Wikipedia, Opinion polling for the 2026 and the next Spanish general election, averaged here",
+   "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Spanish_general_election"
+  ],
+  "parties": [
+   "Party profiles",
+   "Compiled by Claude from the sources on each card",
+   null
+  ],
+  "parliament": [
+   "Congress of Deputies by party after the 29 November 2026 election",
+   "Ministry of the Interior results, compiled by Claude",
+   "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+  ],
+  "government": [
+   "Acting government",
+   "Compiled by Claude",
+   null
+  ],
+  "narrative": [
+   "Narrative",
+   "Written by Claude from official sources, news and the page's own data",
+   null
+  ],
+  "news": [
+   "News",
+   "Spanish and international press, summarised by Claude",
+   null
+  ],
+  "calendar": [
+   "Calendar",
+   "Compiled by Claude",
+   null
+  ],
+  "yields_daily": [
+   "10-year Bono and Bund yields, daily",
+   "Banco de España, 10-year government bond yield in the secondary market (Síntesis de indicadores, table 1.2). Bund: Bundesbank 10-year par yield",
+   "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_2.csv"
+  ],
+  "curve_daily": [
+   "Yield curve, daily",
+   "Banco de España, government bond yields in the secondary market at 3, 5, 10, 15 and 30 years; Bundesbank, par yields on Federal securities",
+   "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_2.csv"
+  ],
+  "curve_monthly": [
+   "Yield curve, monthly average",
+   "Monthly averages of the Banco de España daily yields; Bundesbank, par yields on Federal securities",
+   "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_2.csv"
+  ]
+ },
+ "daily": {
+  "ibex_ticker": "IBEX.INDX",
+  "ibex_start": "2025-01-01",
+  "start": "2025-01-01",
+  "curve_start": "2019",
+  "bond": "bono",
+  "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
+  "bde_table": "si_1_2",
+  "bde_10y": "DPUG0B1F0ZP",
+  "bde_spread": "DPUG0B1F0ZPD",
+  "bde_curve": {
+   "3": "DPUG0B1F0ZN",
+   "5": "DPUG0B1F0ZO",
+   "10": "DPUG0B1F0ZP",
+   "15": "DPUG0B1F0ZQ",
+   "30": "DPUG0B1F0ZR"
+  }
+ },
+ "polls": {
+  "pages": [
+   {
+    "page": "Opinion_polling_for_the_2026_Spanish_general_election",
+    "max_tables": 3
+   },
+   {
+    "page": "Opinion_polling_for_the_next_Spanish_general_election",
+    "max_tables": 1
+   }
+  ],
+  "start": "2025-01",
+  "window_days": 30,
+  "require": [
+   "pp",
+   "psoe"
+  ],
+  "min_rows": 0,
+  "columns": {
+   "PP": "pp",
+   "People's Party (Spain)": "pp",
+   "PSOE": "psoe",
+   "Spanish Socialist Workers' Party": "psoe",
+   "Vox": "vox",
+   "Vox (political party)": "vox",
+   "FA": "fa",
+   "Broad Front (Spain)": "fa",
+   "Sumar": "sumar",
+   "Sumar (electoral platform)": "sumar",
+   "Sumar (political party)": "sumar",
+   "Podemos": "podemos",
+   "Podemos (Spanish political party)": "podemos",
+   "Se Acabó La Fiesta": "salf",
+   "ERC": "erc",
+   "Republican Left of Catalonia": "erc",
+   "Junts": "junts",
+   "Together for Catalonia (2020)": "junts",
+   "EH Bildu": "bildu",
+   "PNV": "pnv",
+   "Basque Nationalist Party": "pnv",
+   "BNG": "bng",
+   "Galician Nationalist Bloc": "bng",
+   "CCa": "cca",
+   "Canarian Coalition": "cca",
+   "UPN": "upn",
+   "Navarrese People's Union": "upn",
+   "Adelante Andalucía (2021)": "aa",
+   "FV": "fv",
+   "Valencian Front": "fv",
+   "Aliança.cat": "aliança",
+   "Catalan Alliance": "aliança"
+  },
+  "monthly": {
+   "PP": "pp",
+   "PSOE": "psoe",
+   "VOX": "vox",
+   "FA": "fa",
+   "SUMAR": "sumar",
+   "PODEMOS": "podemos",
+   "SALF": "salf",
+   "ERC": "erc",
+   "JUNTS": "junts",
+   "BILDU": "bildu",
+   "PNV": "pnv",
+   "BNG": "bng",
+   "AA": "aa",
+   "FV": "fv",
+   "CCA": "cca",
+   "UPN": "upn"
+  }
+ }
 }

@@ -619,3 +619,26 @@ class PollHeadingLevels(unittest.TestCase):
         p = update._Tables()
         p.feed('<h4>Voting intention</h4><h5>2025</h5><table class="wikitable"><tr><td>x</td></tr></table>')
         self.assertEqual(p.tables[0]["year"], 2025)
+
+
+class BancoDeEspanaCsv(unittest.TestCase):
+    TEXT = ("CÓDIGO DE LA SERIE,DPUG0B1F0ZN,DPUG0B1F0ZP\n"
+            "NÚMERO SECUENCIAL,1,2\nALIAS DE LA SERIE,SI_1_2.2,SI_1_2.4\nDESCRIPCIÓN DE LA SERIE,a,b\n"
+            "DESCRIPCIÓN DE LAS UNIDADES,Porcentaje,Porcentaje\nFRECUENCIA,LABORABLE,LABORABLE\n"
+            "09 DIC 2026,3.184,3.721\n10 DIC 2026,_,3.700\n02 ENE 2027,3.1,\nFUENTE,,\nNOTAS,,\n")
+
+    def test_parse(self):
+        s = update.parse_bde_csv(self.TEXT)
+        self.assertEqual(s["DPUG0B1F0ZN"], {"2026-12-09": 3.184, "2027-01-02": 3.1})
+        self.assertEqual(s["DPUG0B1F0ZP"], {"2026-12-09": 3.721, "2026-12-10": 3.7})
+
+    def test_curve_and_months(self):
+        c = {"daily": {"bde_table": "si_1_2", "bde_curve": {"3": "DPUG0B1F0ZN", "10": "DPUG0B1F0ZP"}},
+             "_bde": {"si_1_2": update.parse_bde_csv(self.TEXT)}}
+        cur = update.bde_curve(c)
+        self.assertEqual(sorted(cur), ["2026-12-09", "2026-12-10"])  # no 10-year value on 2 Jan
+        self.assertEqual(cur["2026-12-09"][:4], [3.184, None, None, 3.721])
+        m = update.monthly_means(cur, "2026-01")
+        self.assertAlmostEqual(m["2026-12"][3], 3.7105)
+        self.assertEqual(m["2026-12"][0], 3.184)
+        self.assertIsNone(m["2026-12"][1])

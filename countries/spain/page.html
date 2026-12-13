@@ -311,7 +311,25 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="es-ch-ibex" data-source="ibex_daily" role="img" aria-label="Daily close of the IBEX 35"></div>
   <p class="note">The IBEX 35 from the EODHD data service. Each update adds the latest close to the history already saved.</p>
 
-  <div class="it-ph"><b>To come.</b> Daily Bono and Bund yields and the yield curve.</div>
+  <h2 id="mk-daily">Bono–Bund 10-year spread, daily, bp</h2>
+  <p class="it-next" data-draw="es-daily-sum" data-source="yields_daily"></p>
+  <p class="it-leg"><span><i data-c="0"></i>Spain</span><span><i class="dash"></i>Spain 20-year average</span></p>
+  <div class="it-fig dash-skeleton" data-draw="es-ch-daily" data-source="yields_daily reference" role="img" aria-label="Daily 10-year spread of the Bono over the Bund"></div>
+
+  <h2 id="mk-ydaily">10-year Bono and Bund yields, daily, %</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Bono</span><span><i data-c="3"></i>Bund</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="es-ch-ydaily" data-source="yields_daily" role="img" aria-label="Daily 10-year Bono and Bund yields"></div>
+  <p class="note">The Bono yield is the Banco de España's daily 10-year government bond yield in the secondary market, the average over all outright spot trades in the market. The Bund yield is the Bundesbank's 10-year par yield on Federal securities, as on the Italy and Greece pages. The Banco de España publishes with a lag of one or two business days. Each update compares the monthly average with Eurostat's figure in the update log.</p>
+
+  <h2 id="mk-curve">Yield curve, %</h2>
+  <p class="note" data-draw="es-curve-sum" data-source="curve_daily curve_monthly">—</p>
+  <p class="it-leg"></p>
+  <div class="it-fig dash-skeleton" data-draw="es-curve" data-source="curve_daily curve_monthly" role="img" aria-label="Spanish government bond yields by maturity, with the Bund curve"></div>
+  <h2 id="mk-curvesp">Spread over the Bund by maturity, bp</h2>
+  <p class="it-leg"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="es-curve-sp" data-source="curve_daily curve_monthly" role="img" aria-label="Bono minus Bund yield at each maturity"></div>
+  <p class="note">Spanish government bond yields in the secondary market at 3, 5, 10, 15 and 30 years from the Banco de España, daily, with monthly averages worked out from the daily figures. The Banco de España publishes no 7-year or 20-year yield, so the curve skips those points. The Bund curve is the Bundesbank's par yield on Federal securities at the same maturities.</p>
+
 
   <div class="it-cols">
     <div><h2>Market calendar</h2><ol class="it-cal" data-draw="cal" data-tab="markets" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>

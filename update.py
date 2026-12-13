@@ -414,6 +414,85 @@ def check_daily_vs_monthly(c, cache):
         show("single benchmark bond", bs)
 
 
+BDE_CSV = "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/"
+BDE_MONTHS = {m: i for i, m in enumerate(["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"], 1)}
+
+
+def parse_bde_csv(text):
+    """Series of a Banco de España statistics CSV, {series code: {YYYY-MM-DD: value}}.
+
+    The file is Latin-1. Its first row holds the series codes, five more rows hold metadata, then one row per day
+    dated "09 DIC 2026" with "_" where there is no value, and the last rows are FUENTE and NOTAS."""
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows or not rows[0] or not rows[0][0].startswith("C"):
+        raise RuntimeError("not a Banco de España series file")
+    codes = rows[0][1:]
+    out = {code: {} for code in codes}
+    for r in rows[1:]:
+        m = re.fullmatch(r"(\d\d) ([A-Z]{3}) (\d{4})", r[0].strip()) if r else None
+        if not m or m[2] not in BDE_MONTHS:
+            continue
+        day = f"{m[3]}-{BDE_MONTHS[m[2]]:02d}-{m[1]}"
+        for code, v in zip(codes, r[1:]):
+            v = v.strip()
+            if v and v != "_":
+                out[code][day] = float(v)
+    return out
+
+
+def bde_table(c, name):
+    """A Banco de España table, read once per run and shared by the builders that use it."""
+    store = c.setdefault("_bde", {})
+    if name not in store:
+        store[name] = parse_bde_csv(http_get(BDE_CSV + name + ".csv", encoding="latin-1"))
+    return store[name]
+
+
+def bde_curve(c):
+    """Daily Spanish government bond yields at the curve's maturities from the Banco de España, {date: [y3..y30]},
+    None where the Banco de España publishes no maturity. d['bde_curve'] maps years to series codes."""
+    d = c["daily"]
+    table = bde_table(c, d["bde_table"])
+    codes = {int(k): v for k, v in d["bde_curve"].items()}
+    days = set().union(*(table.get(code, {}) for code in codes.values()))
+    out = {}
+    for day in days:
+        ys = [table[codes[t]].get(day) if t in codes else None for t in CURVE_TENORS]
+        if any(y is not None and not -2 < y < 40 for y in ys):
+            raise RuntimeError(f"implausible Banco de España yields for {day}: {ys}")
+        if ys[CURVE_TENORS.index(10)] is not None:
+            out[day] = ys
+    if not out:
+        raise RuntimeError("no 10-year yields in the Banco de España table")
+    return out
+
+
+def build_yields_daily_bde(c, prev=None):
+    """Daily 10-year yields and spread from the Banco de España: the 10-year bond yield in the secondary market (table
+    si_1_2, all market trades, outright spot), and the Bundesbank 10-year par yield as on the other pages. The Banco de
+    España's own spread, which uses Reuters prices for the Bund, is logged next to it as a check."""
+    d = c["daily"]
+    start, col = d["start"], d.get("bond", "bono") + "10y"
+    table = bde_table(c, d["bde_table"])
+    bono = {k: v for k, v in table[d["bde_10y"]].items() if k >= start}
+    if not bono or not all(-2 < v < 40 for v in bono.values()):
+        raise RuntimeError("no plausible 10-year yields in the Banco de España table")
+    bund = bbk_series(d["bund_key"], start)
+    rows = []
+    for day in sorted(x for x in set(bono) | set(bund) if x >= start):
+        b, g = bono.get(day), bund.get(day)
+        s = (b - g) * 100 if b is not None and g is not None else None
+        rows.append([day, fmt(b, 3), fmt(g, 2), fmt(s, 1), "bde" if b is not None else ""])
+    own = table.get(d.get("bde_spread", ""), {})
+    last = [r for r in rows if r[1] and r[2]][-3:]
+    log.info("latest %s: %s", col, "; ".join(f"{r[0]} {r[1]}% (Bund {r[2]}%, spread {r[3]} bp, Banco de España spread "
+                                             f"{fmt(own[r[0]] * 100, 1) if r[0] in own else 'n/a'} bp)" for r in last))
+    if own:
+        k = max(own)
+        log.info("Banco de España 10-year spread over the Bund, latest: %s %.1f bp", k, own[k] * 100)
+    return rows
+
+
 def build_yields_daily(c, prev=None):
     """Daily 10-year BTP and Bund yields and their spread since c['daily']['start'].
 
@@ -422,6 +501,8 @@ def build_yields_daily(c, prev=None):
     With a saved copy (prev) only the last three Banca d'Italia pages are read again. If Banca d'Italia
     cannot be reached, the BTP yields already known are kept and the Bund is still brought up to date."""
     d = c["daily"]
+    if d.get("bde_table"):
+        return build_yields_daily_bde(c, prev)
     start, col = d["start"], d.get("bond", "btp") + "10y"
     if not prev and c.get("_dir"):
         shipped = Path(c["_dir"]) / "data" / "yields_daily.csv"
@@ -637,6 +718,13 @@ def build_curve_daily(c, prev=None):
     """Daily yields of the Greek benchmark bonds (Bank of Greece, last 30 trading days on each visit, kept and added
     to), with the Bundesbank par yields of Federal securities at the same maturities."""
     old = {r["date"]: r for r in csv.DictReader(io.StringIO(prev or "")) if r.get("date")}
+    if (c.get("daily") or {}).get("bde_curve"):
+        start = c["daily"]["start"]
+        daily = {k: v for k, v in bde_curve(c).items() if k >= start}
+        out = curve_rows(old, "date", daily, bund_curve("D", start))
+        last = out[-1]
+        log.info("Bono curve %s: %s; Bund %s", last[0], " ".join(f"{t}y {v}" for t, v in zip(CURVE_TENORS, last[1:8]) if v), " ".join(last[8:]))
+        return out
     daily, _ = parse_bog_curve(http_get(BOG_CURVE))
     if not daily:
         raise RuntimeError("no daily rows on the Bank of Greece page")
@@ -647,11 +735,25 @@ def build_curve_daily(c, prev=None):
     return out
 
 
+def monthly_means(daily, start):
+    """Average of daily curves by month for months from start on, maturity by maturity; None where a month has no value."""
+    acc = {}
+    for day, ys in daily.items():
+        if day[:7] >= start:
+            m = acc.setdefault(day[:7], [[] for _ in CURVE_TENORS])
+            for i, y in enumerate(ys):
+                if y is not None:
+                    m[i].append(y)
+    return {m: [sum(v) / len(v) if v else None for v in lists] for m, lists in acc.items()}
+
+
 def build_curve_monthly(c, prev=None):
     """Monthly average yields of the Greek benchmark bonds from the Bank of Greece, back to daily.curve_start, with the
     Bundesbank monthly par yields. Earlier years are read once and kept; the current year is read on every run."""
     old = {r["month"]: r for r in csv.DictReader(io.StringIO(prev or "")) if r.get("month")}
     first = int((c.get("daily") or {}).get("curve_start", "2015"))
+    if (c.get("daily") or {}).get("bde_curve"):
+        return curve_rows(old, "month", monthly_means(bde_curve(c), f"{first}-01"), bund_curve("M", f"{first}-01"))
     this = dt.date.today().year
     _, monthly = parse_bog_curve(http_get(BOG_CURVE))
     for year in range(first, this):
