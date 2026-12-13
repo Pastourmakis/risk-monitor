@@ -642,3 +642,18 @@ class BancoDeEspanaCsv(unittest.TestCase):
         self.assertAlmostEqual(m["2026-12"][3], 3.7105)
         self.assertEqual(m["2026-12"][0], 3.184)
         self.assertIsNone(m["2026-12"][1])
+
+
+class BancoDeEspanaFill(unittest.TestCase):
+    def test_reuters_fill_after_last_official_day(self):
+        table = {"Y10": {"2026-12-09": 3.721}, "SP": {"2026-12-09": 0.542, "2026-12-10": 0.546}, "DE": {"2026-12-09": 3.177, "2026-12-10": 3.163}}
+        c = {"daily": {"start": "2026-12-01", "bond": "bono", "bund_key": "x", "bde_table": "t", "bde_10y": "Y10", "bde_spread": "SP", "bde_bund": "DE"}, "_bde": {"t": table}}
+        orig = update.bbk_series
+        update.bbk_series = lambda key, start: {"2026-12-09": 3.22, "2026-12-10": 3.21, "2026-12-11": 3.18}
+        try:
+            rows = update.build_yields_daily_bde(c)
+        finally:
+            update.bbk_series = orig
+        self.assertEqual(rows[0], ["2026-12-09", "3.721", "3.22", "50.1", "bde"])
+        self.assertEqual(rows[1], ["2026-12-10", "3.709", "3.21", "49.9", "bde_ref"])
+        self.assertEqual(rows[2], ["2026-12-11", "", "3.18", "", ""])

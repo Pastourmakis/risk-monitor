@@ -477,13 +477,24 @@ def build_yields_daily_bde(c, prev=None):
     bono = {k: v for k, v in table[d["bde_10y"]].items() if k >= start}
     if not bono or not all(-2 < v < 40 for v in bono.values()):
         raise RuntimeError("no plausible 10-year yields in the Banco de España table")
+    src = {k: "bde" for k in bono}
+    # The secondary-market yield comes out a day or two after the Banco de España's Reuters-based Bund yield and spread.
+    # Until it does, the Bono yield is that Bund yield plus that spread, and the next run replaces it with the official one.
+    own, ref_bund = table.get(d.get("bde_spread", ""), {}), table.get(d.get("bde_bund", ""), {})
+    for day in sorted(k for k in set(own) & set(ref_bund) if k > max(bono)):
+        y = ref_bund[day] + own[day]
+        if -2 < y < 40:
+            bono[day], src[day] = round(y, 3), "bde_ref"
     bund = bbk_series(d["bund_key"], start)
     rows = []
     for day in sorted(x for x in set(bono) | set(bund) if x >= start):
         b, g = bono.get(day), bund.get(day)
         s = (b - g) * 100 if b is not None and g is not None else None
-        rows.append([day, fmt(b, 3), fmt(g, 2), fmt(s, 1), "bde" if b is not None else ""])
-    own = table.get(d.get("bde_spread", ""), {})
+        rows.append([day, fmt(b, 3), fmt(g, 2), fmt(s, 1), src.get(day, "")])
+    both = sorted(k for k in set(bono) & set(own) & set(ref_bund) if src[k] == "bde")[-5:]
+    if both:
+        log.info("Bono 10y, secondary market vs Reuters-based: %s", "; ".join(
+            f"{k} {bono[k]:.3f} vs {ref_bund[k] + own[k]:.3f}" for k in both))
     last = [r for r in rows if r[1] and r[2]][-3:]
     log.info("latest %s: %s", col, "; ".join(f"{r[0]} {r[1]}% (Bund {r[2]}%, spread {r[3]} bp, Banco de España spread "
                                              f"{fmt(own[r[0]] * 100, 1) if r[0] in own else 'n/a'} bp)" for r in last))
