@@ -757,7 +757,7 @@ dash.draw('es-ch-contrib', (el) => {
   if (hold(el, dash.data('contrib_quarterly').status, 'This chart')) return;
   const C = COL();
   const rows = [...dash.data('contrib_quarterly').data].filter((r) => r.quarter >= '2022-Q1').sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
-  contribBars(el, { rows, total: 'gdp', keys: ['households', 'government', 'investment', 'inventories', 'net_exports'], names: ['Households', 'Government', 'Fixed investment', 'Inventories', 'Net exports'], colors: [C[0], C[1 % C.length], C[2 % C.length], C[5 % C.length], C[3 % C.length]], yFmt: (v) => d3.format('+.1f')(v), valFmt: (v) => d3.format('+.2f')(v) + ' pp', h: 280 });
+  contribBars(el, { rows, total: 'gdp', keys: ['households', 'government', 'investment', 'inventories', 'net_exports'], names: ['Households', 'Government', 'Fixed investment', 'Inventories', 'Net exports'], colors: [C[0], C[1 % C.length], C[2 % C.length], 'var(--cds-chart-muted, #9a9a9a)', C[3 % C.length]], yFmt: (v) => d3.format('+.1f')(v), valFmt: (v) => d3.format('+.2f')(v) + ' pp', h: 280 });
 });
 const moved = (v, unit = '%') => (v === 0 ? 'was flat' : (v > 0 ? 'rose ' : 'fell ') + d3.format('.1f')(Math.abs(v)) + unit);
 const lastWith = (rows, col) => { const ok = rows.filter((r) => N(r[col]) != null); return ok[ok.length - 1] || null; };
