@@ -162,6 +162,7 @@ body{font-family:var(--font-anthropic-sans)}
     <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
     <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
     <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
+    <div class="it-tile"><p class="lb">Poll lead, pp</p><span class="v" data-draw="kv" data-key="pplead">—</span><p class="c"><span data-draw="kother" data-key="pplead">—</span>, <b data-draw="kc" data-key="pplead">—</b> vs previous month</p><p class="p" data-draw="kp" data-key="pplead">—</p></div>
   </div>
 
   <h2>The four risks</h2>
@@ -175,8 +176,28 @@ body{font-family:var(--font-anthropic-sans)}
 
 <!-- ============ POLITICS ============ -->
 <section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
-  <h2>Politics</h2>
-  <div class="it-ph"><b>To come.</b> The government, the Congress of Deputies by group, monthly poll averages from Wikipedia, party profiles and a seat projection.</div>
+  <h2 id="po-gov">Government</h2>
+  <div class="dash-skeleton" data-draw="es-pm-card" data-source="government parties"></div>
+
+  <div class="it-hemis">
+    <div><h2 id="po-parl">Congress of Deputies after the 29 November 2026 election, seats</h2><div class="it-hemi dash-skeleton" data-draw="es-hemi" data-source="parliament parties" role="img" aria-label="Seats in the Congress of Deputies by party after the 29 November 2026 election"></div><p class="note" data-draw="es-hemi-sum" data-source="parliament">—</p></div>
+    <div><h2 id="po-result">Election result, 29 November 2026</h2>
+      <div class="it-tbl"><table data-source="parliament"><thead><tr><th>Party</th><th>Vote, %</th><th>Seats</th><th>Change on 2023</th></tr></thead><tbody data-draw="es-result"></tbody></table></div></div>
+  </div>
+  <p class="note">Parties run from left to right. The Cortes meet on 23 December and form their parliamentary groups then, so the seats are shown by party list. <span data-draw="es-parl-src">—</span> Turnout was 79.5%, against 66.6% in 2023.</p>
+
+  <h2 id="po-polls">Party polls, monthly average of published polls, %</h2>
+  <p class="it-leg" data-draw="pleg" data-cols="PP,PSOE,VOX,FA,SUMAR,PODEMOS,SALF" data-source="parties"></p>
+  <div class="it-fig dash-skeleton" data-draw="ch-line" data-ds="polls_monthly" data-cols="PP,PSOE,VOX,FA,SUMAR,PODEMOS,SALF" data-colors="0,1,2,3,4,5,6" data-fmt=".1f" data-unit="%" data-source="polls_monthly parties" role="img" aria-label="Monthly poll averages for the main Spanish parties since January 2025"></div>
+  <p class="note">Simple monthly means of the national polls listed on Wikipedia, by the month fieldwork ended, from the articles on polling for the 2026 election and for the next one, worked out on every build. Sumar's polls end in October 2026, when the Broad Front took its place.</p>
+
+  <h2 id="po-parties">Party standings, latest full month of polls, %</h2>
+  <div class="it-bars dash-skeleton" data-draw="pbars" data-source="polls_monthly"></div>
+  <p class="note">Average of <span data-draw="pn" data-source="polls_monthly" data-field="n_polls">—</span> polls in <span data-draw="pm">—</span>. A month counts once it has at least six polls.</p>
+
+  <h2 id="po-partylist">The parties in the new Congress</h2>
+  <div class="it-parties dash-skeleton" data-draw="es-party-cards" data-source="parties parliament polls_monthly"></div>
+  <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by seats.</p>
 </section>
 
 <!-- ============ ECONOMY ============ -->
@@ -263,7 +284,7 @@ body{font-family:var(--font-anthropic-sans)}
 
 <details class="it-about" id="sources">
   <summary>Sources and data dates</summary>
-  <p>This page is built by update.py on GitHub. It downloads official series straight from Eurostat and the ECB. The IMF figures are refreshed by hand, and the 5-year CDS comes from a free quote page, so treat it as indicative.</p>
+  <p>This page is built by update.py on GitHub. It downloads official series straight from Eurostat and the ECB, and the poll averages from Wikipedia. The IMF figures are refreshed by hand, and the 5-year CDS comes from a free quote page, so treat it as indicative.</p>
   %%SOURCES%%
 </details>
 </div>

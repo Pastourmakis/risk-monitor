@@ -1,0 +1,329 @@
+[
+ {
+  "id": "PP",
+  "abbr": "PP",
+  "name_es": "Partido Popular",
+  "name_en": "People's Party",
+  "leader": "Alberto Núñez Feijóo",
+  "leader_role": "President of the party",
+  "eu_group": "EPP",
+  "color": "#1d84ce",
+  "tag": "Conservative, first party at the 2026 election",
+  "bullets": [
+   "Won 134 seats with its Navarrese ally UPN and 32.95% of the vote on 29 November 2026, four seats fewer than in 2023 and 42 short of a majority on its own.",
+   "Feijóo calls a coalition with Vox his priority and wants a programme agreement before the Cortes meet on 23 December. He sees an investiture debate before 6 January as very difficult.",
+   "Feijóo had promised there would be no coalition with Vox and dropped that promise in June 2026."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Diari Més, 6 Dec 2026",
+    "url": "https://www.diarimes.com/es/actualidad/261206/feijoo-veu-prioritari-fer-govern-coalicio-amb-vox-i-vol-tancar-acord-programatic-abans-23-desembre_245987.html"
+   },
+   {
+    "label": "elDiario.es, 20 Jun 2026",
+    "url": "https://www.eldiario.es/politica/feijoo-rompe-ano-promesa-no-gobernar-vox_1_13318736.html"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "PSOE",
+  "abbr": "PSOE",
+  "name_es": "Partido Socialista Obrero Español",
+  "name_en": "Spanish Socialist Workers' Party",
+  "leader": "Francina Armengol",
+  "leader_role": "Head of the caretaker committee",
+  "eu_group": "S&D",
+  "color": "#e30613",
+  "tag": "Centre-left, in government since 2018, now acting",
+  "bullets": [
+   "Won 117 seats and 28.88% of the vote, four seats fewer than in 2023. The count of the overseas vote on 4 December moved one A Coruña seat from the BNG to the PSOE.",
+   "Pedro Sánchez resigned as party leader on 30 November. A caretaker committee led by Francina Armengol, approved on 5 December, runs the party, with a new leader to be chosen after the regional and local elections of May 2027.",
+   "Rejected suggestions from the PNV and Junts that it abstain so that the PP could govern without Vox."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Vozpópuli, 4 Dec 2026",
+    "url": "https://www.vozpopuli.com/espana/galicia/el-voto-cera-da-un-vuelco-al-29n-en-a-coruna-el-psoe-arrebata-al-bng-su-tercer-diputado-y-alcanza-117-escanos.html"
+   },
+   {
+    "label": "teleSUR, 5 Dec 2026",
+    "url": "https://www.telesurtv.net/psoe-francina-armengol-lider-sanchez/"
+   },
+   {
+    "label": "El Salto, 30 Nov 2026",
+    "url": "https://www.elsaltodiario.com/psoe/sanchez-dimite-secretario-general"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "VOX",
+  "abbr": "Vox",
+  "name_es": "Vox",
+  "name_en": "Vox",
+  "leader": "Santiago Abascal",
+  "leader_role": "President of the party",
+  "eu_group": "Patriots for Europe",
+  "color": "#63be21",
+  "tag": "Nationalist far right, third party and the PP's only route to a majority",
+  "bullets": [
+   "Won 52 seats and 16.10% of the vote, up 19 seats, equalling its best result. With the PP and UPN it holds 186 of 350 seats.",
+   "Makes entering government conditional on a programme agreement, guarantees of visibility and autonomy in the areas it would run."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Wikipedia, 2026 election, government formation",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election#Government_formation"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "FA",
+  "abbr": "FA",
+  "name_es": "Frente Amplio",
+  "name_en": "Broad Front",
+  "leader": "Ada Colau",
+  "leader_role": "Leader",
+  "eu_group": "",
+  "color": "#c2185b",
+  "tag": "Left-wing alliance of United Left, Movimiento Sumar, Más Madrid and the Comuns",
+  "bullets": [
+   "Formed in 2026 to unite the left of the PSOE for the election. Won 10 seats and 5.07% of the vote."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, Broad Front (Spain)",
+    "url": "https://en.wikipedia.org/wiki/Broad_Front_(Spain)"
+   },
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "ERC",
+  "abbr": "ERC",
+  "name_es": "Esquerra Republicana de Catalunya",
+  "name_en": "Republican Left of Catalonia",
+  "leader": "Oriol Junqueras",
+  "leader_role": "President of the party",
+  "eu_group": "Greens/EFA",
+  "color": "#f5a623",
+  "tag": "Catalan pro-independence, centre-left",
+  "bullets": [
+   "Won 11 seats and 3.00% of the vote, up four seats, which makes it the fourth-largest party in the Congress."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "BILDU",
+  "abbr": "EH Bildu",
+  "name_es": "Euskal Herria Bildu",
+  "name_en": "EH Bildu",
+  "leader": "Arnaldo Otegi",
+  "leader_role": "General coordinator",
+  "eu_group": "The Left",
+  "color": "#0e8a79",
+  "tag": "Basque pro-independence left",
+  "bullets": [
+   "Won 7 seats and 1.82% of the vote, up one seat."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "JUNTS",
+  "abbr": "Junts",
+  "name_es": "Junts per Catalunya",
+  "name_en": "Together for Catalonia",
+  "leader": "Carles Puigdemont",
+  "leader_role": "President of the party",
+  "eu_group": "Non-attached",
+  "color": "#3cc9bf",
+  "tag": "Catalan pro-independence, centre-right",
+  "bullets": [
+   "Won 5 seats and 1.52% of the vote, two fewer than in 2023, when its votes were decisive for Sánchez's investiture.",
+   "Suggested, with the PNV, that the PSOE abstain so the PP could govern without Vox."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Wikipedia, 2026 election, government formation",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election#Government_formation"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "AA",
+  "abbr": "AA",
+  "name_es": "Adelante Andalucía",
+  "name_en": "Forward Andalusia",
+  "leader": "José Ignacio García",
+  "leader_role": "Leader",
+  "eu_group": "",
+  "color": "#2e9e5b",
+  "tag": "Andalusian nationalist left",
+  "bullets": [
+   "Won 4 seats and 1.91% of the vote, up from none in 2023."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "FV",
+  "abbr": "FV",
+  "name_es": "Compromís: Front Valencià",
+  "name_en": "Valencian Front",
+  "leader": "Electoral coalition",
+  "leader_role": "Compromís, Podemos, EUPV and ERPV",
+  "eu_group": "",
+  "color": "#e85b2a",
+  "tag": "Valencian left-wing coalition formed in October 2026",
+  "bullets": [
+   "Won 3 seats and 1.40% of the vote."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, Valencian Front",
+    "url": "https://en.wikipedia.org/wiki/Valencian_Front"
+   },
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "PNV",
+  "abbr": "PNV",
+  "name_es": "Partido Nacionalista Vasco",
+  "name_en": "Basque Nationalist Party",
+  "leader": "Aitor Esteban",
+  "leader_role": "President of the party",
+  "eu_group": "Renew Europe",
+  "color": "#1a7a3a",
+  "tag": "Basque nationalist, centre-right",
+  "bullets": [
+   "Won 3 seats and 0.91% of the vote, two fewer than in 2023.",
+   "Suggested, with Junts, that the PSOE abstain so the PP could govern without Vox."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Wikipedia, 2026 election, government formation",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election#Government_formation"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "BNG",
+  "abbr": "BNG",
+  "name_es": "Bloque Nacionalista Galego",
+  "name_en": "Galician Nationalist Bloc",
+  "leader": "Ana Pontón",
+  "leader_role": "National spokesperson",
+  "eu_group": "Greens/EFA",
+  "color": "#76b9e4",
+  "tag": "Galician nationalist left",
+  "bullets": [
+   "Won 2 seats and 1.01% of the vote, up one seat. It held a third seat on the election-night count and lost it to the PSOE when the overseas vote was counted on 4 December."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   },
+   {
+    "label": "Vozpópuli, 4 Dec 2026",
+    "url": "https://www.vozpopuli.com/espana/galicia/el-voto-cera-da-un-vuelco-al-29n-en-a-coruna-el-psoe-arrebata-al-bng-su-tercer-diputado-y-alcanza-117-escanos.html"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ },
+ {
+  "id": "CCA",
+  "abbr": "CCa",
+  "name_es": "Coalición Canaria",
+  "name_en": "Canarian Coalition",
+  "leader": "Fernando Clavijo",
+  "leader_role": "General secretary",
+  "eu_group": "",
+  "color": "#f2c200",
+  "tag": "Canarian regionalist, centrist",
+  "bullets": [
+   "Won 2 seats and 0.46% of the vote, up one seat."
+  ],
+  "sources": [
+   {
+    "label": "Wikipedia, 2026 election results",
+    "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+   }
+  ],
+  "reviewed": "2026-12-13",
+  "photo": "",
+  "logo": ""
+ }
+]

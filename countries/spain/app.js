@@ -253,6 +253,7 @@ const KF = {
   esit: [(v) => f('+~f')(v), (c) => f('+~f')(c) + ' bp'],
   cds: [(v) => f('.1f')(v), (c) => f('+.1f')(c) + ' bp'],
   ibex: [(v) => f(',.2f')(v), (c) => f('+.2f')(c) + '%'],
+  pplead: [(v) => f('+.1f')(v), (c) => f('+.1f')(c) + ' pp'],
   debt: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
   primary: [(v) => f('+.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
   interest: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
@@ -282,8 +283,20 @@ dash.calc('es-kibex', {
     return x ? [{ key: 'ibex', value: Math.round(+x.close * 100) / 100, change: y ? Math.round((+x.close / +y.close - 1) * 10000) / 100 : null, period: x.date, good: 'up' }] : [];
   },
 });
+dash.calc('es-kpoll', {
+  title: 'Poll lead',
+  description: 'Lead of the first party over the second in the latest month with at least six polls, and its change on the previous such month.',
+  inputs: ['polls_monthly'],
+  fn: (polls) => {
+    const full = polls.filter((r) => +r.n_polls >= MIN_POLLS);
+    const lead = (r) => { const xs = Object.keys(r).filter((k) => k !== 'month' && k !== 'n_polls' && r[k] !== '' && r[k] != null).map((k) => [k, +r[k]]).sort((x, y) => y[1] - x[1]); return xs.length > 1 ? { first: xs[0][0], second: xs[1][0], v: xs[0][1] - xs[1][1] } : null; };
+    const p1 = full[full.length - 1], p0 = full[full.length - 2];
+    const l1 = p1 ? lead(p1) : null, l0 = p0 ? lead(p0) : null;
+    return l1 ? [{ key: 'pplead', value: Math.round(l1.v * 10) / 10, change: l0 && l0.first === l1.first ? Math.round((l1.v - l0.v) * 10) / 10 : null, period: p1.month, good: 'neutral', other: (PARTY[l1.first] || l1.first) + ' over ' + (PARTY[l1.second] || l1.second) }] : [];
+  },
+});
 const kpi = (key) => {
-  for (const id of ['es-kcds', 'es-kibex']) {
+  for (const id of ['es-kcds', 'es-kibex', 'es-kpoll']) {
     const d = dash.data(id);
     const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
     if (r) return r;
@@ -307,6 +320,7 @@ dash.draw('kc', (el) => {
   if (r.good !== 'neutral' && r.change !== 0) el.classList.add((r.change < 0) === (r.good === 'down') ? 'good' : 'bad');
   el.replaceChildren(markEl('span', null, KF[key][1](r.change), 'kpi', 'change', 'key=' + key), document.createTextNode(KF[key][2] || ''));
 });
+dash.draw('kother', (el) => { if (hold(el, dash.data('kpi').status, '')) return; const r = kpi(el.dataset.key); el.textContent = r && r.other ? r.other : '—'; });
 dash.draw('kp', (el) => {
   if (hold(el, dash.data('kpi').status, '')) return;
   const r = kpi(el.dataset.key);
@@ -366,8 +380,9 @@ dash.draw('cal', (el) => {
 
 // ---------- charts ----------
 const LABELS = { ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', EL: 'Greece', hicp_yy_ES: 'Spain', hicp_yy_EA: 'Euro area', unemp_ES: 'Spain', unemp_EA: 'Euro area', esi_ES: 'Spain', esi_EA: 'Euro area', primary_4q_pc_gdp: 'Primary balance', interest_4q_pc_gdp: 'Interest paid', balance_4q_pc_gdp: 'Overall balance', debt_pc_gdp: 'Gross debt' };
-// party names for poll charts, filled in when the polls are added
-const PARTY = {};
+// poll columns: party names
+const PARTY = { PP: 'PP', PSOE: 'PSOE', VOX: 'Vox', FA: 'Broad Front', SUMAR: 'Sumar', PODEMOS: 'Podemos', SALF: 'SALF', ERC: 'ERC', JUNTS: 'Junts', BILDU: 'EH Bildu', PNV: 'PNV', BNG: 'BNG', AA: 'Adelante Andalucía', FV: 'Valencian Front', CCA: 'CCa', UPN: 'UPN' };
+const MIN_POLLS = 6;
 const pcolor = (k) => { const d = dash.data('parties'); const p = d.status === 'ok' ? d.data.find((x) => x.id === k) : null; return p && p.color ? p.color : null; };
 const ref = (key) => { const d = dash.data('reference'); return d.status === 'ok' ? d.data.find((r) => r.key === key) : null; };
 
@@ -380,7 +395,7 @@ dash.draw('ch-line', (el) => {
   const ci = (el.dataset.colors || '').split(',').map(Number);
   const fm = d3.format(el.dataset.fmt || '.1f'), unit = el.dataset.unit || '';
   const C = COL();
-  const series = cols.map((c, i) => ({ name: (ds === 'polls_monthly' ? (PARTY[c] || c) : LABELS[c]) || c, color: (ds === 'polls_monthly' && pcolor(c)) || C[(ci[i] ?? i) % C.length], pts: rows.map((r) => [parseX(r[xk]), N(r[c])]) }));
+  const series = cols.map((c, i) => ({ name: (ds === 'polls_monthly' ? (PARTY[c] || c) : LABELS[c]) || c, color: (ds === 'polls_monthly' && (pcolor(c) || (ES_EXTRA[c] && ES_EXTRA[c].color))) || C[(ci[i] ?? i) % C.length], pts: rows.map((r) => [parseX(r[xk]), N(r[c])]) }));
   const refs = el.dataset.ref != null ? [{ y: +el.dataset.ref }] : [];
   lineChart(el, { series, refs, yFmt: (v) => fm(v) + unit, h: el.classList.contains('sm') ? 200 : 260, tipFmt: xk === 'quarter' ? fQ : fMon });
 });
@@ -475,6 +490,180 @@ dash.draw('next', (el) => {
   const r = d.status === 'ok' ? d.data.filter((x) => keys.includes(x.chart) && x.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0] : null;
   el.textContent = r ? 'Next Eurostat release ' + (r.date === today ? 'today' : fDay(pD(r.date))) : '';
   if (r) el.title = r.release;
+});
+
+// ---------- politics: polls, the Congress, the government, the parties ----------
+const latestFullPoll = () => { const d = dash.data('polls_monthly'); if (d.status !== 'ok') return null; const full = d.data.filter((r) => N(r.n_polls) >= MIN_POLLS); return full[full.length - 1] || null; };
+dash.draw('pbars', (el) => {
+  if (hold(el, dash.data('polls_monthly').status, 'This chart')) return;
+  const r = latestFullPoll();
+  el.replaceChildren();
+  if (!r) { el.append(mk('p', 'it-fail', 'No month with enough polls yet.')); return; }
+  const cols = Object.keys(r).filter((k) => k !== 'month' && k !== 'n_polls' && N(r[k]) != null).sort((a, b) => N(r[b]) - N(r[a]));
+  for (const k of cols) {
+    const v = N(r[k]);
+    const bar = mk('div', 'it-bar');
+    const fill = mk('span', 'f'); fill.style.width = Math.min(100, (v / 40) * 100) + '%'; fill.style.background = pcolor(k) || (ES_EXTRA[k] && ES_EXTRA[k].color) || 'var(--cds-chart-muted)';
+    const t = mk('span', 't'); t.append(fill);
+    bar.append(mk('span', null, PARTY[k] || k), t, markEl('span', 'n', d3.format('.1f')(v), 'polls_monthly', k, 'month=' + r.month));
+    el.append(bar);
+  }
+});
+dash.draw('pn', (el) => { if (hold(el, dash.data('polls_monthly').status, '')) return; const r = latestFullPoll(); el.replaceChildren(r ? markEl('span', null, String(r.n_polls), 'polls_monthly', 'n_polls', 'month=' + r.month) : mk('span', null, '—')); });
+dash.draw('pm', (el) => { if (hold(el, dash.data('polls_monthly').status, '')) return; const r = latestFullPoll(); el.textContent = r ? fMon(pM(r.month)) : '—'; });
+dash.draw('pleg', (el) => {
+  el.replaceChildren(...el.dataset.cols.split(',').map((k) => { const s = mk('span'); const i = mk('i'); i.style.background = pcolor(k) || (ES_EXTRA[k] && ES_EXTRA[k].color) || 'var(--cds-chart-muted)'; s.append(i, PARTY[k] || k); return s; }));
+});
+// parties without a profile card
+const ES_EXTRA = {
+  UPN: { abbr: 'UPN', name: 'UPN–PP, Navarre', color: '#2a52be' }, SUMAR: { abbr: 'Sumar', name: 'Sumar', color: '#e51c55' },
+  PODEMOS: { abbr: 'Podemos', name: 'Podemos', color: '#6b2e68' }, SALF: { abbr: 'SALF', name: 'Se Acabó La Fiesta', color: '#5a4fcf' },
+};
+const EXTRA = ES_EXTRA;
+const partyMap = () => Object.fromEntries((dash.data('parties').status === 'ok' ? dash.data('parties').data : []).map((p) => [p.id, p]));
+const who = (id, pm) => pm[id] || EXTRA[id] || { abbr: id, name: id, color: '#999' };
+const imgOk = (u) => typeof u === 'string' && (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u) || /^\/_blob\/[0-9a-f]+$/.test(u));
+// lists inside a JSON row arrive as JSON text in the dashboard and as arrays in the PC page
+const asList = (v) => { if (Array.isArray(v)) return v; if (typeof v === 'string' && v.trim().startsWith('[')) { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch (e) { return []; } } return []; };
+const textOn = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff'; const v = parseInt(m[1], 16); const l = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255; return l > 0.6 ? '#1a1a1a' : '#fff'; };
+const initials = (name) => String(name).split(/\s+and\s+|\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+// a round picture of a person, or their initials in the party colour when no picture was supplied
+function face(url, name, color, cls) {
+  if (imgOk(url)) { const i = document.createElement('img'); i.src = url; i.alt = name; i.className = cls; return i; }
+  const s = mk('span', cls + ' it-ini', initials(name)); s.style.background = color; s.style.color = textOn(color); s.setAttribute('aria-hidden', 'true'); return s;
+}
+function badge(p) {
+  if (imgOk(p.logo)) { const i = document.createElement('img'); i.src = p.logo; i.alt = p.abbr + ' logo'; i.className = 'it-logo'; return i; }
+  const s = mk('span', 'it-logo it-abbr', p.abbr); s.style.background = p.color; s.style.color = textOn(p.color); return s;
+}
+
+const esMap = () => { const m = { ...ES_EXTRA }; for (const [k, p] of Object.entries(partyMap())) m[k] = { ...p, name: p.name_en }; return m; };
+function hemicycle(el, rows, pm) {
+  el.replaceChildren();
+  const n = rows.reduce((s, r) => s + r.seats, 0);
+  if (!n) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const W = Math.max(260, Math.min(el.clientWidth || 420, 560));
+  const nRows = Math.max(4, Math.round(Math.sqrt(n / 2.6)));
+  const inner = 0.38, R = W / 2 - 6, H = R + 10;
+  const radii = d3.range(nRows).map((i) => inner + ((1 - inner) * i) / (nRows - 1));
+  const tot = d3.sum(radii);
+  const counts = radii.map((r) => Math.floor((n * r) / tot));
+  for (let left = n - d3.sum(counts), i = nRows - 1; left > 0; left -= 1, i = (i - 1 + nRows) % nRows) counts[i] += 1;
+  const seats = [];
+  radii.forEach((r, i) => { const c = counts[i]; for (let j = 0; j < c; j += 1) { const t = c === 1 ? Math.PI / 2 : Math.PI - (Math.PI * j) / (c - 1); seats.push({ t, r }); } });
+  seats.sort((a, b) => b.t - a.t || a.r - b.r);
+  const gap = ((1 - inner) * R) / (nRows - 1);
+  const dot = Math.max(1.6, Math.min(gap * 0.4, d3.min(radii.map((r, i) => (Math.PI * r * R) / Math.max(1, counts[i] - 1))) * 0.42));
+  const fill = [];
+  for (const row of rows) for (let s = 0; s < row.seats; s += 1) fill.push(row);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+  const cx = W / 2, cy = H - 4;
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  svg.selectAll('circle').data(seats).join('circle')
+    .attr('cx', (d) => cx + R * d.r * Math.cos(d.t)).attr('cy', (d) => cy - R * d.r * Math.sin(d.t)).attr('r', dot)
+    .attr('fill', (d, i) => who(fill[i].id, pm).color)
+    .each(function (d, i) { this.__row = fill[i]; })
+    .on('pointerenter', function (ev) {
+      const row = this.__row;
+      tip.replaceChildren(mk('b', null, row.label), mk('div', null, row.seats + ' seats'));
+      tip.hidden = false;
+      const [mx, my] = d3.pointer(ev, el);
+      tip.style.left = Math.max(0, Math.min(mx + 10, W - tip.offsetWidth)) + 'px'; tip.style.top = Math.max(0, my - 40) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+  svg.append('line').attr('class', 'ref').attr('x1', cx).attr('x2', cx).attr('y1', cy - R - 2).attr('y2', cy - R * inner + 6);
+  svg.append('text').attr('class', 'hemi-n').attr('x', cx).attr('y', cy - 8).attr('text-anchor', 'middle').text(n);
+  const leg = mk('div', 'it-hleg');
+  for (const row of rows) {
+    const w = who(row.id, pm);
+    const s = mk('span'); const sw = mk('i'); sw.style.background = w.color;
+    s.append(sw, document.createTextNode((w.abbr || row.label) + ' ' + row.seats)); s.title = row.label;
+    leg.append(s);
+  }
+  el.append(leg);
+}
+dash.draw('es-hemi', (el) => {
+  if (hold(el, status(['parliament', 'parties']), 'This chart')) return;
+  const pm = esMap();
+  const rows = dash.data('parliament').data.slice().sort((a, b) => a.order - b.order).map((r) => ({ id: r.party_id, label: r.group, seats: +r.seats }));
+  hemicycle(el, rows, pm);
+});
+dash.draw('es-hemi-sum', (el) => {
+  if (hold(el, dash.data('parliament').status, '')) return;
+  const rows = dash.data('parliament').data;
+  const sum = (f) => rows.filter(f).reduce((s, r) => s + +r.seats, 0);
+  const pv = sum((r) => r.side === 'ppvox'), all = sum(() => true), maj = Math.floor(all / 2) + 1;
+  el.replaceChildren(mk('span', null, 'The PP, Vox and UPN together hold '), markEl('b', null, String(pv), 'parliament', 'seats'), mk('span', null, ' of ' + all + ' seats, ' + (pv - maj) + ' more than the ' + maj + ' needed for a majority. All other parties together hold ' + (all - pv) + '.'));
+});
+dash.draw('es-result', (el) => {
+  if (hold(el, status(['parliament', 'parties']), 'The table')) return;
+  const pm = esMap();
+  const rows = dash.data('parliament').data.slice().sort((a, b) => +b.seats - +a.seats || +b.vote_pct - +a.vote_pct);
+  el.replaceChildren(...rows.map((r) => {
+    const tr = mk('tr');
+    const w = who(r.party_id, pm);
+    const td = mk('td', 'src'); const sw = mk('span', null, '■ '); sw.style.color = w.color; td.append(sw, document.createTextNode(r.group));
+    tr.append(td, mk('td', null, r.vote_pct == null ? '–' : d3.format('.2f')(+r.vote_pct)), mk('td', null, String(r.seats)), mk('td', null, r.seat_change == null || r.seat_change === '' ? 'new' : d3.format('+d')(+r.seat_change).replace('+0', '0')));
+    return tr;
+  }));
+});
+dash.draw('es-parl-src', (el) => {
+  if (hold(el, dash.data('parliament').status, '')) return;
+  const d = dash.data('parliament').data;
+  el.textContent = 'Seats as of ' + fDay(pD(d.map((r) => r.as_of).sort().pop())) + ', after the count of the overseas vote. The definitive results appear in the Official State Gazette by 25 January.';
+});
+dash.draw('es-pm-card', (el) => {
+  if (hold(el, status(['government', 'parties']), 'The government card')) return;
+  const pm = esMap();
+  const rows = dash.data('government').data;
+  const p = rows.find((r) => r.role === 'Prime Minister');
+  if (!p) { el.replaceChildren(mk('p', 'it-fail', 'No data yet.')); return; }
+  const party = pm[p.party_id] || { color: '#999' };
+  const card = mk('div', 'it-pm');
+  card.append(face(party.photo, p.name, party.color, 'it-face lg'));
+  const body = mk('div');
+  body.append(mk('p', 'lb', p.role), mk('p', 'it-pm-name', p.name), mk('p', 'muted', (party.name_es ? party.name_es + ' · ' : '') + 'in office since ' + fDay(pD(p.since))));
+  if (p.note) body.append(mk('p', 'muted', p.note));
+  for (const d of rows.filter((r) => r.role !== 'Prime Minister')) body.append(mk('p', 'muted', d.role + ' ' + d.name + (d.note ? '. ' + d.note.replace(/\.$/, '') + '.' : '')));
+  const src = mk('p', 'it-party-s'); src.append(document.createTextNode('Sources: '));
+  rows.forEach((r, i) => { const u = safeUrl(r.url); if (i) src.append(document.createTextNode(', ')); if (u) { const a2 = mk('a', null, r.source); a2.href = u; a2.target = '_blank'; a2.rel = 'noopener'; src.append(a2); } else src.append(document.createTextNode(r.source)); });
+  body.append(src);
+  card.append(body);
+  el.replaceChildren(card);
+});
+// party profiles, by seats in the new Congress
+dash.draw('es-party-cards', (el) => {
+  if (hold(el, status(['parties', 'parliament']), 'The party list')) return;
+  const seats = Object.fromEntries(dash.data('parliament').data.map((r) => [r.party_id, +r.seats]));
+  const r = dash.data('polls_monthly').status === 'ok' ? latestFullPoll() : null;
+  const share = (k) => (r && N(r[k]) != null ? N(r[k]) : -1);
+  const list = dash.data('parties').data.slice().sort((a, b) => (seats[b.id] || 0) - (seats[a.id] || 0));
+  el.replaceChildren(...list.map((p) => {
+    const c = mk('article', 'it-party');
+    c.style.borderTopColor = p.color;
+    const head = mk('div', 'it-party-h');
+    const names = mk('div');
+    names.append(mk('h3', null, p.name_es), mk('p', 'muted', p.name_en + (p.tag ? ' · ' + p.tag : '')));
+    head.append(badge(p), names);
+    const lead = mk('div', 'it-party-l');
+    const lt = mk('div'); lt.append(mk('p', 'it-party-ln', p.leader), mk('p', 'muted', p.leader_role));
+    lead.append(face(p.photo, p.leader, p.color, 'it-face'), lt);
+    const meta = mk('p', 'it-party-m');
+    if (seats[p.id] != null) meta.append(mk('span', null, seats[p.id] + ' seats'));
+    if (p.eu_group) meta.append(mk('span', 'muted', 'EU: ' + p.eu_group));
+    if (share(p.id) >= 0) { const s = mk('span'); s.append(document.createTextNode('Polls ' + fMon(pM(r.month)) + ' '), markEl('b', null, d3.format('.1f')(share(p.id)), 'polls_monthly', p.id, 'month=' + r.month), document.createTextNode('%')); meta.append(s); }
+    const ul = mk('ul', 'it-party-b');
+    for (const b of asList(p.bullets).slice(0, 3)) ul.append(mk('li', null, String(b)));
+    const src = mk('p', 'it-party-s');
+    src.append(document.createTextNode('Reviewed ' + fDay(pD(p.reviewed)) + '. Sources: '));
+    asList(p.sources).filter((s) => s && typeof s === 'object').forEach((s, i) => {
+      const u = safeUrl(s.url);
+      if (i) src.append(document.createTextNode(', '));
+      if (u) { const a3 = mk('a', null, s.label); a3.href = u; a3.target = '_blank'; a3.rel = 'noopener'; src.append(a3); } else src.append(document.createTextNode(s.label));
+    });
+    c.append(head, lead, meta, ul, src);
+    return c;
+  }));
 });
 
 // ---------- the IBEX 35 ----------

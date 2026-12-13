@@ -2,7 +2,7 @@
   "name": "Spain",
   "title": "Spain risk monitor",
   "output": "Spain_Risk_Monitor.html",
-  "blurb": "Bonds, growth, public finances and the debt.",
+  "blurb": "Bonds, growth, public finances and the new Congress.",
   "geo": "ES",
   "ecb_geo": "ES",
   "iso3": "ESP",
@@ -35,7 +35,10 @@
   ],
   "content": [
     "reference.json",
-    "cds.json"
+    "cds.json",
+    "parties.json",
+    "parliament.json",
+    "government.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -76,6 +79,21 @@
       "Party polls, monthly average",
       "Wikipedia, Opinion polling for the 2026 and the next Spanish general election, averaged here",
       "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Spanish_general_election"
+    ],
+    "parties": [
+      "Party profiles",
+      "Compiled by Claude from the sources on each card",
+      null
+    ],
+    "parliament": [
+      "Congress of Deputies by party after the 29 November 2026 election",
+      "Ministry of the Interior results, compiled by Claude",
+      "https://en.wikipedia.org/wiki/2026_Spanish_general_election"
+    ],
+    "government": [
+      "Acting government",
+      "Compiled by Claude",
+      null
     ]
   },
   "daily": {
