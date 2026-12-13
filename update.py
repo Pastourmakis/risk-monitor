@@ -130,14 +130,14 @@ log = logging.getLogger("risk-monitor")
 
 
 # ---------------------------------------------------------------- downloads
-def http_get(url, headers=None, timeout=60, tries=3, data=None):
-    """GET, or POST when data (bytes) is given. Returns the body as text."""
+def http_get(url, headers=None, timeout=60, tries=3, data=None, encoding="utf-8-sig"):
+    """GET, or POST when data (bytes) is given. Returns the body as text in the given encoding."""
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "*/*", **(headers or {})})
     last = None
     for attempt in range(tries):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8-sig")
+                return r.read().decode(encoding)
         except urllib.error.HTTPError as e:
             last = e
             if e.code in (400, 401, 403, 404):
