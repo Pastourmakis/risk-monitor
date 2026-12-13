@@ -303,26 +303,28 @@ const kpi = (key) => {
   }
   const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((x) => x.key === key) : null;
 };
+// the tiles wait until every reading has settled, so a slow file does not leave a tile empty
+const tileStatus = () => (['kpi', 'es-kcds', 'es-kibex', 'es-kpoll'].some((id) => dash.data(id).status === 'loading') ? 'loading' : dash.data('kpi').status);
 dash.draw('kvs', (el) => { const r = kpi(el.dataset.key); el.textContent = r && r.daily ? 'vs previous day' : 'vs previous month'; });
 const markEl = (tag, cls, text, src, field, where) => { const e = mk(tag, cls, text); e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
 dash.draw('kv', (el) => {
   const key = el.dataset.key;
-  if (hold(el, dash.data('kpi').status, '')) return;
+  if (hold(el, tileStatus(), '')) return;
   const r = kpi(key);
   el.replaceChildren(r && r.value != null && KF[key] ? markEl('span', null, KF[key][0](r.value), 'kpi', 'value', 'key=' + key) : mk('span', null, '—'));
 });
 dash.draw('kc', (el) => {
   const key = el.dataset.key;
-  if (hold(el, dash.data('kpi').status, '')) return;
+  if (hold(el, tileStatus(), '')) return;
   const r = kpi(key);
   el.classList.remove('good', 'bad');
   if (!r || r.change == null || !KF[key] || !KF[key][1]) { el.textContent = '—'; return; }
   if (r.good !== 'neutral' && r.change !== 0) el.classList.add((r.change < 0) === (r.good === 'down') ? 'good' : 'bad');
   el.replaceChildren(markEl('span', null, KF[key][1](r.change), 'kpi', 'change', 'key=' + key), document.createTextNode(KF[key][2] || ''));
 });
-dash.draw('kother', (el) => { if (hold(el, dash.data('kpi').status, '')) return; const r = kpi(el.dataset.key); el.textContent = r && r.other ? r.other : '—'; });
+dash.draw('kother', (el) => { if (hold(el, tileStatus(), '')) return; const r = kpi(el.dataset.key); el.textContent = r && r.other ? r.other : '—'; });
 dash.draw('kp', (el) => {
-  if (hold(el, dash.data('kpi').status, '')) return;
+  if (hold(el, tileStatus(), '')) return;
   const r = kpi(el.dataset.key);
   el.textContent = r && r.period ? fPeriod(r.period) : '—';
 });
