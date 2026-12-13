@@ -612,3 +612,10 @@ class PollDates(unittest.TestCase):
         d = update._end_date("1–3 Jan", None)
         self.assertLessEqual(d, dt.date.today() + dt.timedelta(days=7))
         self.assertEqual((d.month, d.day), (1, 3))
+
+
+class PollHeadingLevels(unittest.TestCase):
+    def test_h5_year_heading(self):
+        p = update._Tables()
+        p.feed('<h4>Voting intention</h4><h5>2025</h5><table class="wikitable"><tr><td>x</td></tr></table>')
+        self.assertEqual(p.tables[0]["year"], 2025)

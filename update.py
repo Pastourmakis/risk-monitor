@@ -805,7 +805,7 @@ MONTHS = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Ju
 
 class _Tables(html.parser.HTMLParser):
     """Collects every wikitable as a grid of cells ({text, links, colspan, rowspan}) together with the most recent
-    four-digit year heading (h2 to h4) seen before the table."""
+    four-digit year heading (h2 to h5) seen before the table."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -813,7 +813,7 @@ class _Tables(html.parser.HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag in ("h2", "h3", "h4"):
+        if tag in ("h2", "h3", "h4", "h5"):
             self.heading = ""
         if tag == "table" and "wikitable" in (a.get("class") or ""):
             self.stack.append({"year": self.year, "rows": [], "row": None, "cell": None, "skip": 0})
@@ -838,7 +838,7 @@ class _Tables(html.parser.HTMLParser):
             t["cell"]["text"] += "\n"
 
     def handle_endtag(self, tag):
-        if tag in ("h2", "h3", "h4") and self.heading is not None:
+        if tag in ("h2", "h3", "h4", "h5") and self.heading is not None:
             m = re.fullmatch(r"\s*((?:19|20)\d\d)\s*(\([^)]*\))?\s*(\[edit\])?\s*", self.heading)
             if m:
                 self.year = int(m.group(1))
