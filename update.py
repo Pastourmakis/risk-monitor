@@ -839,7 +839,7 @@ class _Tables(html.parser.HTMLParser):
 
     def handle_endtag(self, tag):
         if tag in ("h2", "h3", "h4") and self.heading is not None:
-            m = re.fullmatch(r"\s*((?:19|20)\d\d)\s*(\[edit\])?\s*", self.heading)
+            m = re.fullmatch(r"\s*((?:19|20)\d\d)\s*(\([^)]*\))?\s*(\[edit\])?\s*", self.heading)
             if m:
                 self.year = int(m.group(1))
             self.heading = None
@@ -904,18 +904,34 @@ def _end_date(text, year):
     t = re.sub(r"\[[^\]]*\]", "", text).replace("\u2013", "-").replace("\u2014", "-")
     m = re.search(r"(\d{1,2})\s+([A-Z][a-z]{2})[a-z]*\.?(?:\s+((?:19|20)\d\d))?\s*$", t.strip())
     year = int(m.group(3)) if m and m.group(3) else year
-    if not m or m.group(2) not in MONTHS or not year:
+    if not m or m.group(2) not in MONTHS:
         return None
+    guess = not year
+    if guess:
+        year = dt.date.today().year
     try:
-        return dt.date(year, MONTHS[m.group(2)], int(m.group(1)))
+        d = dt.date(year, MONTHS[m.group(2)], int(m.group(1)))
     except ValueError:
         return None
+    if guess and d > dt.date.today() + dt.timedelta(days=7):
+        d = d.replace(year=year - 1)  # an article with no year headings yet: the most recent such date
+    return d
 
 
 def wiki_polls(c):
     """Individual national polls from the Wikipedia article in c['polls']['page'], as
     (end date, firm, {party id or 'CSX'/'CDX': share}) and the article's revision id."""
-    q = urllib.parse.urlencode({"action": "parse", "page": c["polls"]["page"], "prop": "text|revid", "format": "json",
+    pages = c["polls"].get("pages") or [{"page": c["polls"]["page"], "max_tables": c["polls"].get("max_tables", 99)}]
+    polls, revid = [], None
+    for pg in pages:
+        got, revid = _wiki_poll_page(c, pg["page"], pg.get("max_tables", 99))
+        polls += got
+    return polls, revid
+
+
+def _wiki_poll_page(c, page, max_tables):
+    """The polls in one Wikipedia article, from its first max_tables tables that hold the required parties."""
+    q = urllib.parse.urlencode({"action": "parse", "page": page, "prop": "text|revid", "format": "json",
                                 "formatversion": "2", "redirects": "1"})
     j = json.loads(http_get(WIKI_API + "?" + q, headers={"User-Agent": WIKI_UA}))["parse"]
     p = _Tables()
@@ -923,7 +939,7 @@ def wiki_polls(c):
     by_title = c["polls"]["columns"]
     polls, used = [], 0
     for t in p.tables:
-        if used >= c["polls"].get("max_tables", 99):
+        if used >= max_tables:
             break  # later tables hold hypothetical scenarios
         grid = _grid(t["rows"])
         head = next((r for r in grid if any("Fieldwork" in x["text"] for x in r)), None)
@@ -993,7 +1009,7 @@ def build_poll_latest(c, prev=None):
     first = newest - dt.timedelta(days=c["polls"]["window_days"])
     recent = [p for p in polls if p[0] > first]
     order = [pid for pid in c["polls"]["columns"].values() if pid not in ("CSX", "CDX")]
-    url = "https://en.wikipedia.org/w/index.php?oldid=" + str(revid) if revid else "https://en.wikipedia.org/wiki/" + c["polls"]["page"]
+    url = "https://en.wikipedia.org/w/index.php?oldid=" + str(revid) if revid else "https://en.wikipedia.org/wiki/" + (c["polls"].get("page") or c["polls"]["pages"][-1]["page"])
     span = f"{(first + dt.timedelta(days=1)).day} {first + dt.timedelta(days=1):%b}–{newest.day} {newest:%b %Y}"
     rows = []
     for pid in dict.fromkeys(order):

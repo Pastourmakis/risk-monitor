@@ -600,3 +600,15 @@ class EodhdDue(unittest.TestCase):
 
     def test_old_rows_are_due(self):
         self.assertTrue(update.eodhd_due({"2020-01-02": "1"}))
+
+
+class PollDates(unittest.TestCase):
+    def test_heading_with_months_sets_year(self):
+        p = update._Tables()
+        p.feed('<h3>2026 (Oct–Nov)</h3><table class="wikitable"><tr><td>x</td></tr></table>')
+        self.assertEqual(p.tables[0]["year"], 2026)
+
+    def test_date_without_year_is_the_latest_past_one(self):
+        d = update._end_date("1–3 Jan", None)
+        self.assertLessEqual(d, dt.date.today() + dt.timedelta(days=7))
+        self.assertEqual((d.month, d.day), (1, 3))
