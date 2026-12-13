@@ -1,0 +1,498 @@
+{
+// ---------- helpers ----------
+const COL = () => (Array.isArray(dash.colors) && dash.colors.length ? dash.colors : ['#2a6fa8', '#b5413a', '#4f7a3a', '#c08a1e', '#6b5ca5', '#3a8f8f']);
+const N = (v) => (v === null || v === undefined || v === '' || Number.isNaN(+v) ? null : +v);
+const pM = (s) => { const [y, m] = String(s).split('-').map(Number); return new Date(y, m - 1, 1); };
+const pQ = (s) => { const t = String(s); return new Date(+t.slice(0, 4), (+t.slice(-1) - 1) * 3 + 1, 15); };
+const pD = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const parseX = (s) => (/Q\d$/.test(String(s)) ? pQ(s) : String(s).length === 7 ? pM(s) : pD(s));
+const fDay = d3.timeFormat('%-d %b %Y');
+const fMon = d3.timeFormat('%b %Y');
+const fQ = (d) => 'Q' + (Math.floor(d.getMonth() / 3) + 1) + ' ' + d.getFullYear();
+const fPeriod = (s) => { s = String(s); if (/Q\d$/.test(s)) return 'Q' + s.slice(-1) + ' ' + s.slice(0, 4); if (s.length === 7) return fMon(pM(s)); return fDay(pD(s)); };
+const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const INLINE = new Set(['P', 'SPAN', 'B', 'SMALL', 'TD']);
+
+function status(ids) {
+  let st = 'ok';
+  for (const id of ids) {
+    const s = dash.data(id).status;
+    if (s === 'loading') { if (st === 'ok') st = 'loading'; } else if (s !== 'ok') st = s;
+  }
+  return st;
+}
+// returns true when the element should not be drawn yet
+function hold(el, st, what) {
+  if (st === 'ok') { el.classList.remove('dash-skeleton'); return false; }
+  if (st === 'loading') { el.classList.add('dash-skeleton'); if (INLINE.has(el.tagName)) el.textContent = '—'; else el.replaceChildren(); return true; }
+  el.classList.remove('dash-skeleton');
+  const msg = st === 'error' && what ? what + ' did not load.' : '—';
+  if (INLINE.has(el.tagName)) el.textContent = msg; else el.replaceChildren(mk(el.tagName === 'TBODY' ? 'tr' : 'p', 'it-fail', msg));
+  return true;
+}
+function emptyNote(el, isEmpty) {
+  const n = el.nextElementSibling;
+  if (n && n.classList.contains('it-empty')) n.hidden = !isEmpty;
+}
+function measure(svg, texts) {
+  const g = svg.append('g');
+  let w = 0;
+  for (const t of texts) { const n = g.append('text').attr('class', 'tick').text(t).node(); w = Math.max(w, n.getComputedTextLength ? n.getComputedTextLength() : t.length * 6); }
+  g.remove();
+  return w;
+}
+
+// ---------- generic charts ----------
+const yearOrMonth = (d) => (d.getMonth() === 0 ? d3.timeFormat('%Y')(d) : d3.timeFormat('%b %y')(d));
+// time axis: a baseline with tick marks, and the latest period in bold under the last data point
+function timeAxis(svg, o) {
+  const g = svg.append('g');
+  g.append('line').attr('class', 'axis').attr('x1', o.left).attr('x2', o.right).attr('y1', o.y0).attr('y2', o.y0);
+  const lw = measure(svg, [o.lastLabel]) * 1.1;
+  const right = Math.min(o.W - 1, o.lastX + lw / 2), left = right - lw;
+  const keep = o.ticks.filter((t) => { const w = measure(svg, [t.label]); return t.x - w / 2 >= 0 && t.x + w / 2 < left - 8; });
+  g.selectAll('line.xt').data(keep).join('line').attr('class', 'axis xt').attr('x1', (t) => t.x).attr('x2', (t) => t.x).attr('y1', o.y0).attr('y2', o.y0 + 4);
+  g.selectAll('text.xl').data(keep).join('text').attr('class', 'tick xl').attr('x', (t) => t.x).attr('y', o.H - 6).attr('text-anchor', 'middle').text((t) => t.label);
+  g.append('line').attr('class', 'axis').attr('x1', o.lastX).attr('x2', o.lastX).attr('y1', o.y0).attr('y2', o.y0 + 6);
+  g.append('text').attr('class', 'tick latest').attr('x', right).attr('y', o.H - 6).attr('text-anchor', 'end').text(o.lastLabel);
+}
+function lineChart(el, cfg) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600);
+  const H = cfg.h || 260;
+  const narrow = W < 520;
+  const series = cfg.series.map((s) => ({ ...s, pts: s.pts.filter((p) => p[0] instanceof Date && !isNaN(p[0])) }));
+  const all = series.flatMap((s) => s.pts.filter((p) => p[1] != null));
+  if (!all.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const xs = d3.extent(all, (p) => p[0]);
+  const yv = all.map((p) => p[1]).concat((cfg.refs || []).map((r) => r.y)).concat(cfg.zero ? [0] : []);
+  let [y0, y1] = d3.extent(yv);
+  const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.1 || 1;
+  const y = d3.scaleLinear().domain([cfg.zero && y0 >= 0 ? 0 : y0 - pad, y1 + pad]).nice(narrow ? 4 : 6);
+  const yt = y.ticks(narrow ? 4 : 6);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const fmtV = cfg.valFmt || cfg.yFmt;
+  const endTexts = cfg.endLabels === false ? [] : series.map((s) => { const l = s.pts.filter((p) => p[1] != null).pop(); return l ? fmtV(l[1]) : ''; });
+  const m = { t: 10, r: (cfg.endLabels === false ? 10 : measure(svg, endTexts) + 12), b: 24, l: Math.ceil(measure(svg, yt.map(cfg.yFmt))) + 10 };
+  const x = d3.scaleTime().domain(xs).range([m.l, W - m.r]);
+  y.range([H - m.b, m.t]);
+  const g = svg.append('g');
+  g.selectAll('line.gr').data(yt).join('line').attr('class', 'gr').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  g.selectAll('text.yl').data(yt).join('text').attr('class', 'tick yl').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt);
+  if (y.domain()[0] < 0 && y.domain()[1] > 0) g.append('line').attr('class', 'zero').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+  const xt = (cfg.xTicks ? cfg.xTicks(x, narrow) : x.ticks(narrow ? 4 : 7)).filter((d) => x(d) >= m.l + 12 && x(d) <= W - m.r - 12);
+  const xf = cfg.xFmt || yearOrMonth;
+  timeAxis(svg, { ticks: xt.map((d) => ({ x: x(d), label: xf(d) })), lastX: x(xs[1]), lastLabel: (cfg.lastFmt || cfg.tipFmt || fMon)(xs[1]), y0: H - m.b, H, W, left: m.l, right: W - m.r });
+  for (const r of cfg.refs || []) {
+    g.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y));
+    if (r.label) g.append('text').attr('class', 'tick').attr('x', W - m.r).attr('y', y(r.y) - 4).attr('text-anchor', 'end').text(r.label);
+  }
+  for (const v of cfg.vrefs || []) {
+    if (!(v.x >= xs[0] && v.x <= xs[1])) continue;
+    g.append('line').attr('class', 'ref').attr('x1', x(v.x)).attr('x2', x(v.x)).attr('y1', m.t).attr('y2', H - m.b);
+    if (v.label) g.append('text').attr('class', 'tick').attr('x', x(v.x) - 4).attr('y', m.t + 8).attr('text-anchor', 'end').text(v.label);
+  }
+  const line = d3.line().defined((p) => p[1] != null).x((p) => x(p[0])).y((p) => y(p[1]));
+  for (const s of series) {
+    const pts = cfg.connectGaps || s.connect ? s.pts.filter((p) => p[1] != null) : s.pts;
+    svg.append('path').attr('fill', 'none').attr('stroke-width', s.width || 2).attr('stroke-linejoin', 'round').style('stroke', s.color).attr('d', line(pts));
+    if (cfg.dots || s.dots) svg.append('g').selectAll('circle').data(s.pts.filter((p) => p[1] != null)).join('circle').attr('r', 2.6).attr('cx', (p) => x(p[0])).attr('cy', (p) => y(p[1])).style('fill', s.color);
+  }
+  if (cfg.endLabels !== false) {
+    const ends = series.map((s) => { const l = s.pts.filter((p) => p[1] != null).pop(); return l ? { s, l, yy: y(l[1]) } : null; }).filter(Boolean).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 12) ends[i].yy = ends[i - 1].yy + 12;
+    for (const e of ends) svg.append('circle').attr('r', 3).attr('cx', x(e.l[0])).attr('cy', y(e.l[1])).style('fill', e.s.color);
+    for (const e of ends) svg.append('text').attr('class', 'end').attr('x', x(e.l[0]) + 5).attr('y', e.yy).attr('dy', '0.32em').style('fill', e.s.color).text(fmtV(e.l[1]));
+  }
+  // tooltip
+  const dates = Array.from(new Set(all.map((p) => +p[0]))).sort((a, b) => a - b).map((t) => new Date(t));
+  const hair = svg.append('line').attr('class', 'hair').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  const tipFmt = cfg.tipFmt || fMon;
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', Math.max(0, H - m.t - m.b)).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const t = x.invert(px);
+      const i = d3.bisector((d) => d).center(dates, t);
+      const d = dates[i]; if (!d) return;
+      hair.attr('x1', x(d)).attr('x2', x(d)).style('opacity', 1);
+      tip.replaceChildren(mk('b', null, tipFmt(d)));
+      for (const s of series) { const p = s.pts.find((q) => +q[0] === +d); if (p && p[1] != null) { const row = mk('div'); const sw = mk('span'); sw.textContent = '■ '; sw.style.color = s.color; row.append(sw, document.createTextNode(s.name + ' ' + fmtV(p[1]) + (p[2] ? ' (' + p[2] + ')' : ''))); tip.append(row); } }
+      tip.hidden = false;
+      const tw = tip.offsetWidth, left = x(d) + 12 + tw > W ? x(d) - 12 - tw : x(d) + 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = m.t + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; hair.style('opacity', 0); });
+}
+
+function groupedBars(el, cfg) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), H = cfg.h || 240, narrow = W < 520;
+  const cats = cfg.cats;
+  const vals = cfg.series.flatMap((s) => s.vals).filter((v) => v != null);
+  if (!vals.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice(narrow ? 4 : 5);
+  const yt = y.ticks(narrow ? 4 : 5);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const m = { t: 10, r: 8, b: 24, l: Math.ceil(measure(svg, yt.map(cfg.yFmt))) + 10 };
+  const x0 = d3.scaleBand().domain(cats).range([m.l, W - m.r]).paddingInner(0.25);
+  const x1 = d3.scaleBand().domain(cfg.series.map((s, i) => i)).range([0, x0.bandwidth()]).padding(0.08);
+  y.range([H - m.b, m.t]);
+  svg.selectAll('line.gr').data(yt).join('line').attr('class', 'gr').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  svg.selectAll('text.yl').data(yt).join('text').attr('class', 'tick').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt);
+  svg.append('line').attr('class', 'zero').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+  const q1 = cats.filter((c) => /Q1$/.test(c)), k = Math.ceil(q1.length / (narrow ? 4 : 7)) || 1;
+  const lastC = cats[cats.length - 1], mid = (c) => x0(c) + x0.bandwidth() / 2;
+  timeAxis(svg, { ticks: q1.filter((c, i) => i % k === 0).map((c) => ({ x: mid(c), label: (cfg.catFmt || ((s) => s))(c) })), lastX: mid(lastC), lastLabel: (cfg.lastFmt || fPeriod)(lastC), y0: H - m.b, H, W, left: m.l, right: W - m.r });
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  cfg.series.forEach((s, i) => {
+    svg.append('g').selectAll('rect').data(cats.map((c, j) => [c, s.vals[j]]).filter((d) => d[1] != null)).join('rect')
+      .attr('x', (d) => x0(d[0]) + x1(i)).attr('width', x1.bandwidth()).attr('y', (d) => y(Math.max(0, d[1]))).attr('height', (d) => Math.abs(y(d[1]) - y(0))).style('fill', s.color)
+      .on('pointerenter', (ev, d) => {
+        const j = cats.indexOf(d[0]);
+        tip.replaceChildren(mk('b', null, (cfg.catTip || ((c) => c))(d[0])));
+        cfg.series.forEach((t) => { if (t.vals[j] != null) { const row = mk('div'); const sw = mk('span', null, '■ '); sw.style.color = t.color; row.append(sw, document.createTextNode(t.name + ' ' + cfg.yFmt(t.vals[j]))); tip.append(row); } });
+        tip.hidden = false;
+        const cx = x0(d[0]), tw = tip.offsetWidth;
+        tip.style.left = Math.max(0, cx + tw + 20 > W ? cx - tw - 6 : cx + x0.bandwidth() + 6) + 'px'; tip.style.top = m.t + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+  // print the latest values
+  const last = cats.length - 1;
+  cfg.series.forEach((s, i) => { const v = s.vals[last]; if (v != null) svg.append('text').attr('class', 'end').attr('x', x0(cats[last]) + x1(i) + x1.bandwidth() / 2).attr('y', y(Math.max(0, v)) - 4).attr('text-anchor', 'middle').style('fill', s.color).text(cfg.yFmt(v)); });
+}
+
+function stackChart(el, cfg) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), H = cfg.h || 300, narrow = W < 520;
+  const rows = cfg.rows;
+  if (!rows.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const stack = d3.stack().keys(cfg.keys)(rows);
+  const y = d3.scaleLinear().domain([0, d3.max(stack[stack.length - 1], (d) => d[1])]).nice(narrow ? 4 : 5);
+  const yt = y.ticks(narrow ? 4 : 5);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const lastRow = rows[rows.length - 1];
+  const endT = cfg.keys.map((k) => cfg.valFmt(lastRow[k]));
+  const m = { t: 10, r: measure(svg, endT) + 12, b: 24, l: Math.ceil(measure(svg, yt.map(cfg.yFmt))) + 10 };
+  const x = d3.scaleTime().domain(d3.extent(rows, (r) => r.date)).range([m.l, W - m.r]);
+  y.range([H - m.b, m.t]);
+  svg.selectAll('line.gr').data(yt).join('line').attr('class', 'gr').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  svg.selectAll('text.yl').data(yt).join('text').attr('class', 'tick').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt);
+  const xt = x.ticks(narrow ? 4 : 7).filter((d) => x(d) >= m.l + 12 && x(d) <= W - m.r - 12);
+  timeAxis(svg, { ticks: xt.map((d) => ({ x: x(d), label: yearOrMonth(d) })), lastX: x(lastRow.date), lastLabel: fQ(lastRow.date), y0: H - m.b, H, W, left: m.l, right: W - m.r });
+  const area = d3.area().x((d) => x(d.data.date)).y0((d) => y(d[0])).y1((d) => y(d[1]));
+  stack.forEach((s, i) => { svg.append('path').attr('d', area(s)).style('fill', cfg.colors[i]).style('fill-opacity', 0.85); });
+  // end labels at band middles
+  const ends = stack.map((s, i) => { const d = s[s.length - 1]; return { i, yy: y((d[0] + d[1]) / 2), v: lastRow[cfg.keys[i]] }; }).sort((a, b) => a.yy - b.yy);
+  for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 12) ends[i].yy = ends[i - 1].yy + 12;
+  for (const e of ends) svg.append('text').attr('class', 'end').attr('x', W - m.r + 5).attr('y', e.yy).attr('dy', '0.32em').style('fill', cfg.colors[e.i]).text(cfg.valFmt(e.v));
+  const hair = svg.append('line').attr('class', 'hair').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', Math.max(0, H - m.t - m.b)).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const i = d3.bisector((r) => r.date).center(rows, x.invert(px));
+      const r = rows[i]; if (!r) return;
+      hair.attr('x1', x(r.date)).attr('x2', x(r.date)).style('opacity', 1);
+      tip.replaceChildren(mk('b', null, fQ(r.date)));
+      cfg.keys.slice().reverse().forEach((k) => { const j = cfg.keys.indexOf(k); const row = mk('div'); const sw = mk('span', null, '■ '); sw.style.color = cfg.colors[j]; row.append(sw, document.createTextNode(cfg.names[j] + ' ' + cfg.valFmt(r[k]))); tip.append(row); });
+      tip.hidden = false;
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, x(r.date) + 12 + tw > W ? x(r.date) - 12 - tw : x(r.date) + 12) + 'px'; tip.style.top = m.t + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; hair.style('opacity', 0); });
+}
+
+
+// ---------- calculations ----------
+dash.calc('spreads', {
+  title: 'Spreads over the Bund',
+  description: 'Monthly 10-year yield minus the German 10-year yield, in basis points, plus Spain minus Italy and Spain minus France.',
+  inputs: ['yields_monthly'],
+  fn: (yields) => yields.map((r) => {
+    const v = (k) => (r[k] === '' || r[k] == null ? null : +r[k]);
+    const bp = (a, b) => (a == null || b == null ? null : Math.round((a - b) * 1000) / 10);
+    return { month: r.month, ES: bp(v('ES'), v('DE')), IT: bp(v('IT'), v('DE')), FR: bp(v('FR'), v('DE')), PT: bp(v('PT'), v('DE')), EL: bp(v('EL'), v('DE')), ES_IT: bp(v('ES'), v('IT')), ES_FR: bp(v('ES'), v('FR')), bono: v('ES') };
+  }),
+});
+
+dash.calc('kpi', {
+  title: 'Headline readings',
+  description: 'Latest value of each headline indicator and its change on the previous month or the same period a year earlier.',
+  inputs: ['spreads', 'fiscal_quarterly', 'macro_monthly', 'gdp_quarterly', 'holders_quarterly'],
+  fn: (spreads, fiscal, macro, gdp, holders) => {
+    const n = (v) => (v === null || v === undefined || v === '' ? null : +v);
+    const rd = (v, dp) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** dp) / 10 ** dp);
+    const out = [];
+    const add = (key, value, prior, period, good, dpV, dpC, mult, other) => out.push({ key, value: rd(value, dpV), change: value != null && prior != null ? rd((value - prior) * (mult || 1), dpC) : null, period, good, other });
+    const yr = (rows, f, key, good, lag, dp, mult) => { const ok = rows.filter((r) => n(r[f]) != null); const x = ok[ok.length - 1], y = ok[ok.length - 1 - lag]; if (x) add(key, n(x[f]), y ? n(y[f]) : null, x.quarter || x.month, good, dp, mult ? 0 : dp, mult); };
+    yr(spreads, 'ES', 'spread', 'down', 1, 1);
+    yr(spreads, 'bono', 'bono10y', 'down', 1, 2, 100);
+    yr(spreads, 'ES_IT', 'esit', 'down', 1, 1);
+    yr(fiscal, 'debt_pc_gdp', 'debt', 'down', 4, 1);
+    yr(fiscal, 'primary_4q_pc_gdp', 'primary', 'up', 4, 1);
+    yr(fiscal, 'interest_4q_pc_gdp', 'interest', 'down', 4, 1);
+    yr(macro, 'hicp_yy_ES', 'hicp', 'down', 12, 1);
+    yr(macro, 'unemp_ES', 'unemp', 'down', 12, 1);
+    yr(macro, 'esi_ES', 'esi', 'up', 12, 1);
+    yr(gdp, 'gdp_yy_ES', 'gdp', 'up', 4, 1);
+    const h = holders.filter((r) => n(r.total) != null);
+    const h1 = h[h.length - 1], h0 = h[h.length - 5];
+    if (h1) add('nonres', (n(h1.nonresidents) / n(h1.total)) * 100, h0 ? (n(h0.nonresidents) / n(h0.total)) * 100 : null, h1.quarter, 'neutral', 1, 1);
+    return out;
+  },
+});
+
+// ---------- tiles ----------
+const f = (spec) => d3.format(spec);
+const KF = {
+  spread: [(v) => f('~f')(v), (c) => f('+~f')(c) + ' bp'],
+  bono10y: [(v) => f('.2f')(v) + '%', (c) => f('+d')(c) + ' bp'],
+  esit: [(v) => f('+~f')(v), (c) => f('+~f')(c) + ' bp'],
+  cds: [(v) => f('.1f')(v), (c) => f('+.1f')(c) + ' bp'],
+  debt: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  primary: [(v) => f('+.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  interest: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  hicp: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  unemp: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  esi: [(v) => f('.1f')(v), (c) => f('+.1f')(c)],
+  gdp: [(v) => f('+.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+  nonres: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
+};
+// the CDS quote in its own reading, so a missing file blanks only its own tile
+const lastTwoBy = (rows, fld) => { const ok = rows.filter((r) => r[fld] !== '' && r[fld] != null).sort((x, y) => (x.date < y.date ? -1 : 1)); return [ok[ok.length - 1], ok[ok.length - 2]]; };
+dash.calc('es-kcds', {
+  title: '5-year CDS, latest quote',
+  description: 'Latest indicative 5-year CDS quote and its change on the previous quote, in basis points.',
+  inputs: ['cds'],
+  fn: (cds) => {
+    const [x, y] = lastTwoBy(cds, 'cds5y');
+    return x ? [{ key: 'cds', value: Math.round(+x.cds5y * 10) / 10, change: y ? Math.round((+x.cds5y - +y.cds5y) * 10) / 10 : null, period: x.date, good: 'down' }] : [];
+  },
+});
+const kpi = (key) => {
+  const d = dash.data('es-kcds');
+  const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
+  if (r) return r;
+  const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((x) => x.key === key) : null;
+};
+dash.draw('kvs', (el) => { const r = kpi(el.dataset.key); el.textContent = r && r.daily ? 'vs previous day' : 'vs previous month'; });
+const markEl = (tag, cls, text, src, field, where) => { const e = mk(tag, cls, text); e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
+dash.draw('kv', (el) => {
+  const key = el.dataset.key;
+  if (hold(el, dash.data('kpi').status, '')) return;
+  const r = kpi(key);
+  el.replaceChildren(r && r.value != null && KF[key] ? markEl('span', null, KF[key][0](r.value), 'kpi', 'value', 'key=' + key) : mk('span', null, '—'));
+});
+dash.draw('kc', (el) => {
+  const key = el.dataset.key;
+  if (hold(el, dash.data('kpi').status, '')) return;
+  const r = kpi(key);
+  el.classList.remove('good', 'bad');
+  if (!r || r.change == null || !KF[key] || !KF[key][1]) { el.textContent = '—'; return; }
+  if (r.good !== 'neutral' && r.change !== 0) el.classList.add((r.change < 0) === (r.good === 'down') ? 'good' : 'bad');
+  el.replaceChildren(markEl('span', null, KF[key][1](r.change), 'kpi', 'change', 'key=' + key), document.createTextNode(KF[key][2] || ''));
+});
+dash.draw('kp', (el) => {
+  if (hold(el, dash.data('kpi').status, '')) return;
+  const r = kpi(el.dataset.key);
+  el.textContent = r && r.period ? fPeriod(r.period) : '—';
+});
+
+// ---------- header, narrative, news, calendar ----------
+const narr = (sec) => { const d = dash.data('narrative'); return d.status === 'ok' ? d.data.find((r) => r.section === sec) : null; };
+dash.draw('verdict', (el) => { if (hold(el, dash.data('narrative').status, 'The summary')) return; const r = narr('verdict'); el.textContent = r ? r.text : '—'; });
+dash.draw('updated', (el) => { if (hold(el, dash.data('narrative').status, '')) return; const r = narr('verdict'); el.textContent = r && r.updated ? fDay(pD(r.updated)) : '—'; });
+dash.draw('lastclose', (el) => {
+  const d = dash.data('markets_daily');
+  if (hold(el, d.status, '')) return;
+  const last = d.data.map((r) => r.date).sort().pop();
+  el.textContent = last ? fDay(pD(last)) : '—';
+});
+dash.draw('narr', (el) => {
+  if (hold(el, dash.data('narrative').status, 'The narrative')) return;
+  const sec = (el.getAttribute('data-where') || '').replace('section=', '');
+  const r = narr(sec);
+  const txt = r ? String(r.text || '') : '';
+  if (el.tagName === 'P') { el.textContent = txt || '—'; return; }
+  el.replaceChildren(...(txt ? txt.split(/\n\s*\n/).map((t) => mk('p', null, t.trim())) : [mk('p', null, '—')]));
+});
+dash.draw('news', (el) => {
+  const d = dash.data('news');
+  if (hold(el, d.status, 'News')) { emptyNote(el, false); return; }
+  const tab = el.dataset.tab, lim = +el.dataset.limit || 8;
+  const rows = d.data.filter((r) => tab === 'all' || r.tab === tab).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, lim);
+  el.replaceChildren(...rows.map((r) => {
+    const li = mk('li');
+    const u = safeUrl(r.url);
+    const t = mk(u ? 'a' : 'span', null, r.title);
+    if (u) { t.href = u; t.target = '_blank'; t.rel = 'noopener'; }
+    li.append(t, mk('p', 's', r.summary || ''), mk('p', 'm', fDay(pD(r.date)) + ' · ' + (r.source || '')));
+    return li;
+  }));
+  emptyNote(el, !rows.length);
+});
+dash.draw('cal', (el) => {
+  const d = dash.data('calendar');
+  if (hold(el, d.status, 'The calendar')) { emptyNote(el, false); return; }
+  const tab = el.dataset.tab, lim = +el.dataset.limit || 8, t = todayStr();
+  const rows = d.data.filter((r) => (tab === 'all' || r.tab === tab) && String(r.date) >= t).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, lim);
+  el.replaceChildren(...rows.map((r) => {
+    const li = mk('li');
+    const body = mk('div');
+    const why = mk('p', 'y', (r.why || '') + ' ');
+    const u = safeUrl(r.url);
+    if (u) { const a = mk('a', null, r.source || 'Source'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'inherit'; why.append(a); }
+    body.append(mk('p', 'e', r.event), why);
+    li.append(mk('span', 'w', r.when || fDay(pD(r.date))), body);
+    return li;
+  }));
+  emptyNote(el, !rows.length);
+});
+
+// ---------- charts ----------
+const LABELS = { ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', EL: 'Greece', hicp_yy_ES: 'Spain', hicp_yy_EA: 'Euro area', unemp_ES: 'Spain', unemp_EA: 'Euro area', esi_ES: 'Spain', esi_EA: 'Euro area', primary_4q_pc_gdp: 'Primary balance', interest_4q_pc_gdp: 'Interest paid', balance_4q_pc_gdp: 'Overall balance', debt_pc_gdp: 'Gross debt' };
+// party names for poll charts, filled in when the polls are added
+const PARTY = {};
+const pcolor = (k) => { const d = dash.data('parties'); const p = d.status === 'ok' ? d.data.find((x) => x.id === k) : null; return p && p.color ? p.color : null; };
+const ref = (key) => { const d = dash.data('reference'); return d.status === 'ok' ? d.data.find((r) => r.key === key) : null; };
+
+dash.draw('ch-line', (el) => {
+  const ds = el.dataset.ds;
+  if (hold(el, dash.data(ds).status, 'This chart')) return;
+  const rows = dash.data(ds).data;
+  const xk = el.dataset.x || 'month';
+  const cols = el.dataset.cols.split(',');
+  const ci = (el.dataset.colors || '').split(',').map(Number);
+  const fm = d3.format(el.dataset.fmt || '.1f'), unit = el.dataset.unit || '';
+  const C = COL();
+  const series = cols.map((c, i) => ({ name: (ds === 'polls_monthly' ? (PARTY[c] || c) : LABELS[c]) || c, color: (ds === 'polls_monthly' && pcolor(c)) || C[(ci[i] ?? i) % C.length], pts: rows.map((r) => [parseX(r[xk]), N(r[c])]) }));
+  const refs = el.dataset.ref != null ? [{ y: +el.dataset.ref }] : [];
+  lineChart(el, { series, refs, yFmt: (v) => fm(v) + unit, h: el.classList.contains('sm') ? 200 : 260, tipFmt: xk === 'quarter' ? fQ : fMon });
+});
+
+dash.draw('ch-spreads', (el) => {
+  if (hold(el, status(['spreads', 'reference']), 'This chart')) return;
+  const rows = dash.data('spreads').data;
+  const keys = el.dataset.keys.split(',');
+  const C = COL();
+  const series = keys.map((k, i) => ({ name: LABELS[k], color: C[i % C.length], width: k === 'ES' ? 2.6 : 1.6, pts: rows.map((r) => [pM(r.month), r[k]]) }));
+  const a = ref('spread_es_20y_avg');
+  lineChart(el, { series, refs: a && a.value != null ? [{ y: +a.value, label: '20y avg ' + d3.format('.0f')(+a.value) }] : [], yFmt: (v) => d3.format('.0f')(v), h: 280, tipFmt: fMon });
+});
+
+dash.draw('ch-gaps', (el) => {
+  if (hold(el, dash.data('spreads').status, 'This chart')) return;
+  const rows = dash.data('spreads').data;
+  const C = COL();
+  lineChart(el, { series: [{ name: 'Spain minus Italy', color: C[1 % C.length], pts: rows.map((r) => [pM(r.month), r.ES_IT]) }, { name: 'Spain minus France', color: C[2 % C.length], pts: rows.map((r) => [pM(r.month), r.ES_FR]) }], zero: false, yFmt: (v) => d3.format('+.0f')(v), valFmt: (v) => d3.format('+.0f')(v), h: 220, tipFmt: fMon });
+});
+
+dash.draw('ch-gdp', (el) => {
+  if (hold(el, dash.data('gdp_quarterly').status, 'This chart')) return;
+  const rows = dash.data('gdp_quarterly').data.filter((r) => r.quarter >= '2022-Q1');
+  const C = COL();
+  groupedBars(el, { cats: rows.map((r) => r.quarter), series: [{ name: 'Spain', color: C[0], vals: rows.map((r) => N(r.gdp_qq_ES)) }, { name: 'Euro area', color: C[4 % C.length], vals: rows.map((r) => N(r.gdp_qq_EA)) }], yFmt: (v) => d3.format('+.1f')(v) + '%', catFmt: (c) => c.slice(0, 4), catTip: (c) => c.replace('-', ' '), h: 240 });
+});
+
+dash.draw('tb-fc', (el) => {
+  if (hold(el, dash.data('forecasts').status, 'The table')) return;
+  const inds = el.dataset.ind.split(',');
+  const fields = [...el.closest('table').querySelectorAll('th[data-field]')].map((th) => th.getAttribute('data-field'));
+  const rows = dash.data('forecasts').data.filter((r) => inds.includes(r.indicator)).sort((a, b) => inds.indexOf(a.indicator) - inds.indexOf(b.indicator));
+  el.replaceChildren(...rows.map((r) => {
+    const tr = mk('tr'); tr.setAttribute('data-key', encodeURIComponent(r.indicator) + ',' + encodeURIComponent(r.source));
+    for (const fd of fields) {
+      if (fd === 'source') { const td = mk('td', 'src'); const u = safeUrl(r.url); if (u) { const a = mk('a', null, r.source); a.href = u; a.target = '_blank'; a.rel = 'noopener'; td.append(a); } else td.textContent = r.source; tr.append(td); }
+      else if (fd === 'label') tr.append(mk('td', 'src', r.label));
+      else if (fd === 'published') tr.append(mk('td', null, r.published ? fDay(pD(r.published)) : ''));
+      else tr.append(mk('td', null, r[fd] == null ? '–' : d3.format('.1f')(r[fd])));
+    }
+    return tr;
+  }));
+});
+
+dash.draw('ch-holders', (el) => {
+  if (hold(el, dash.data('holders_quarterly').status, 'This chart')) return;
+  const C = COL();
+  const keys = ['other', 'households', 'insurers_pensions', 'banks', 'bdi', 'nonresidents'];
+  const names = ['Funds and other', 'Households', 'Insurers and pensions', 'Banks', 'Banco de España', 'Non-residents'];
+  const colors = [C[5 % C.length], C[4 % C.length], C[3 % C.length], C[2 % C.length], C[1 % C.length], C[0]];
+  const rows = dash.data('holders_quarterly').data.map((r) => ({ date: pQ(r.quarter), nonresidents: N(r.nonresidents), bdi: N(r.bdi), banks: N(r.banks), insurers_pensions: N(r.insurers_pensions), households: N(r.households), other: (N(r.funds_otherfin) || 0) + (N(r.nfc) || 0) + (N(r.gov) || 0) })).filter((r) => r.nonresidents != null);
+  stackChart(el, { rows, keys, names, colors, yFmt: (v) => d3.format(',d')(v), valFmt: (v) => d3.format(',.0f')(v), h: 320 });
+});
+
+// ---------- nominal GDP in US dollars, Spain and peers ----------
+const gdpYear = (rows) => { const ys = [...new Set(rows.map((r) => +r.year))].sort((a, b) => a - b); const cap = new Date().getFullYear() - 1; return ys.filter((y) => y <= cap).pop() || ys[ys.length - 1]; };
+dash.draw('gdpusd-year', (el) => { if (hold(el, dash.data('gdp_usd').status, '')) return; el.textContent = String(gdpYear(dash.data('gdp_usd').data)); });
+dash.draw('ch-gdpusd', (el) => {
+  if (hold(el, dash.data('gdp_usd').status, 'This chart')) return;
+  const all = dash.data('gdp_usd').data;
+  const yr = gdpYear(all);
+  const val = (iso, y) => { const r = all.find((q) => q.iso === iso && +q.year === y); return r ? N(r.gdp_usd_bn) : null; };
+  const rows = all.filter((r) => +r.year === yr && r.iso !== 'USA' && N(r.gdp_usd_bn) != null).sort((a, b) => N(b.gdp_usd_bn) - N(a.gdp_usd_bn));
+  el.replaceChildren();
+  if (!rows.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const W = Math.max(280, el.clientWidth || 600), bh = 22, gap = 6, H = rows.length * (bh + gap) + 6;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const fv = (v) => '$' + d3.format(',.0f')(v) + 'bn';
+  const l = Math.ceil(measure(svg, rows.map((q) => q.country))) + 12, r = Math.ceil(measure(svg, rows.map((q) => fv(N(q.gdp_usd_bn))))) + 14;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (q) => N(q.gdp_usd_bn))]).range([l, W - r]);
+  const C = COL();
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  rows.forEach((q, i) => {
+    const y0 = 3 + i * (bh + gap), v = N(q.gdp_usd_bn), it = q.iso === 'ESP';
+    svg.append('text').attr('class', 'tick' + (it ? ' latest' : '')).attr('x', l - 8).attr('y', y0 + bh / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text(q.country);
+    const bar = svg.append('rect').attr('x', l).attr('y', y0).attr('width', Math.max(1, x(v) - l)).attr('height', bh).attr('rx', 2).attr('class', it ? 'own' : 'peer');
+    if (it) bar.style('fill', C[0]);
+    const t = svg.append('text').attr('class', 'end').attr('x', x(v) + 5).attr('y', y0 + bh / 2).attr('dy', '0.32em').text(fv(v));
+    if (it) t.style('fill', C[0]);
+    bar.on('pointerenter', () => {
+      tip.replaceChildren(mk('b', null, q.country));
+      for (const [y, lab] of [[yr - 1, String(yr - 1)], [yr, String(yr)], [yr + 1, (yr + 1) + ', IMF projection']]) { const vv = val(q.iso, y); if (vv != null) tip.append(mk('div', null, lab + ' ' + fv(vv))); }
+      tip.hidden = false; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(v) + 8)) + 'px'; tip.style.top = y0 + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  });
+});
+// ---------- next scheduled Eurostat release under a chart heading ----------
+dash.draw('next', (el) => {
+  const d = dash.data('releases');
+  const keys = el.dataset.key.split(','), today = todayStr();
+  const r = d.status === 'ok' ? d.data.filter((x) => keys.includes(x.chart) && x.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0] : null;
+  el.textContent = r ? 'Next Eurostat release ' + (r.date === today ? 'today' : fDay(pD(r.date))) : '';
+  if (r) el.title = r.release;
+});
+
+// ---------- legends, tabs, printing ----------
+function paintLegends() {
+  const C = COL();
+  for (const i of document.querySelectorAll('.it-leg i[data-c]')) i.style.background = C[(+i.dataset.c || 0) % C.length];
+}
+paintLegends();
+dash.onData(paintLegends);
+
+const tabs = [...document.querySelectorAll('.it-tabs [data-tab]')];
+const secs = [...document.querySelectorAll('section[data-section]')];
+let current = 'overview';
+function show(id, link) {
+  if (!secs.some((s) => s.id === id)) id = 'overview';
+  current = id;
+  for (const s of secs) s.hidden = s.id !== id;
+  for (const b of tabs) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.tabIndex = b.dataset.tab === id ? 0 : -1; }
+  if (link) dash.setLink(id);
+}
+for (const b of tabs) {
+  b.addEventListener('click', () => show(b.dataset.tab, true));
+  b.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = tabs.indexOf(b), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    show(tabs[j].dataset.tab, true); tabs[j].focus();
+  });
+}
+show((location.hash || '').slice(1) || 'overview', false);
+window.addEventListener('hashchange', () => show((location.hash || '').slice(1), false));
+window.addEventListener('beforeprint', () => { for (const s of secs) s.hidden = false; });
+window.addEventListener('afterprint', () => show(current, false));
+}

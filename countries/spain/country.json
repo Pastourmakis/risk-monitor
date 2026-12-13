@@ -1,0 +1,74 @@
+{
+  "name": "Spain",
+  "title": "Spain risk monitor",
+  "output": "Spain_Risk_Monitor.html",
+  "blurb": "Bonds, growth, public finances and the debt.",
+  "geo": "ES",
+  "ecb_geo": "ES",
+  "iso3": "ESP",
+  "peers": [
+    "DE",
+    "FR",
+    "IT",
+    "PT",
+    "EL"
+  ],
+  "benchmark": "DE",
+  "ea_geo_macro": "EA21",
+  "ea_geo_gdp": "EA20",
+  "yields_start": "2018-01",
+  "fiscal_start": "2014-Q1",
+  "gdp_start": "2019-Q1",
+  "macro_start": "2021-01",
+  "holders_start": "2015-Q1",
+  "spread_avg_key": "spread_es_20y_avg",
+  "official": [
+    "yields_monthly.csv",
+    "gdp_usd.csv",
+    "fiscal_quarterly.csv",
+    "gdp_quarterly.csv",
+    "macro_monthly.csv",
+    "holders_quarterly.csv",
+    "releases.csv"
+  ],
+  "content": [
+    "reference.json",
+    "cds.json"
+  ],
+  "gdp_usd": {
+    "countries": {
+      "DEU": "Germany",
+      "FRA": "France",
+      "ITA": "Italy",
+      "ESP": "Spain",
+      "NLD": "Netherlands",
+      "POL": "Poland",
+      "BEL": "Belgium",
+      "SWE": "Sweden",
+      "IRL": "Ireland",
+      "AUT": "Austria"
+    }
+  },
+  "meta": {
+    "yields_monthly": [
+      "10-year yields, monthly",
+      "Eurostat irt_lt_mcby_m",
+      "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
+    ],
+    "gdp_usd": [
+      "Nominal GDP in US dollars, the ten largest EU economies",
+      "IMF World Economic Outlook, NGDPD",
+      "https://www.imf.org/external/datamapper/NGDPD@WEO/ESP"
+    ],
+    "reference": [
+      "Reference levels",
+      "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
+      null
+    ],
+    "cds": [
+      "5-year CDS quotes",
+      "MacroMicro, compiled by Claude",
+      null
+    ]
+  }
+}
