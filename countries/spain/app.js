@@ -759,6 +759,7 @@ dash.draw('es-ch-contrib', (el) => {
   const rows = [...dash.data('contrib_quarterly').data].filter((r) => r.quarter >= '2022-Q1').sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
   contribBars(el, { rows, total: 'gdp', keys: ['households', 'government', 'investment', 'inventories', 'net_exports'], names: ['Households', 'Government', 'Fixed investment', 'Inventories', 'Net exports'], colors: [C[0], C[1 % C.length], C[2 % C.length], C[5 % C.length], C[3 % C.length]], yFmt: (v) => d3.format('+.1f')(v), valFmt: (v) => d3.format('+.2f')(v) + ' pp', h: 280 });
 });
+const moved = (v, unit = '%') => (v === 0 ? 'was flat' : (v > 0 ? 'rose ' : 'fell ') + d3.format('.1f')(Math.abs(v)) + unit);
 const lastWith = (rows, col) => { const ok = rows.filter((r) => N(r[col]) != null); return ok[ok.length - 1] || null; };
 const yearBefore = (rows, r, col) => { if (!r) return null; const q = (+r.quarter.slice(0, 4) - 1) + r.quarter.slice(4); const b = rows.find((x) => x.quarter === q); return b && N(b[col]) != null ? N(b[col]) : null; };
 dash.draw('es-hh-sum', (el) => {
@@ -766,25 +767,25 @@ dash.draw('es-hh-sum', (el) => {
   const rows = hhRows('2000-Q1'), pc = (v) => d3.format('+.1f')(v) + '%';
   const c = lastWith(rows, 'cons_qq_ES'), i = lastWith(rows, 'rhdi_qq_ES'), s = lastWith(rows, 'saving_ES');
   const parts = [];
-  if (c) parts.push('Household spending rose ' + pc(N(c.cons_qq_ES)) + ' on the quarter in ' + fPeriod(c.quarter) + (N(c.cons_qq_EA) != null ? ', against ' + pc(N(c.cons_qq_EA)) + ' in the euro area.' : '.'));
-  if (i) parts.push('Real disposable income per head moved ' + pc(N(i.rhdi_qq_ES)) + ' on the quarter in ' + fPeriod(i.quarter) + (N(i.rhdi_yy_ES) != null ? ' and ' + pc(N(i.rhdi_yy_ES)) + ' on a year earlier.' : '.'));
+  if (c) parts.push('Household spending ' + moved(N(c.cons_qq_ES)) + ' on the quarter in ' + fPeriod(c.quarter) + (N(c.cons_qq_EA) != null ? ', against ' + pc(N(c.cons_qq_EA)) + ' in the euro area.' : '.'));
+  if (i) parts.push('Real disposable income per head ' + moved(N(i.rhdi_qq_ES)) + ' on the quarter in ' + fPeriod(i.quarter) + (N(i.rhdi_yy_ES) != null ? ' and ' + pc(N(i.rhdi_yy_ES)) + ' on a year earlier.' : '.'));
   if (s) { const b = yearBefore(rows, s, 'saving_ES'); parts.push('The saving rate was ' + d3.format('.1f')(N(s.saving_ES)) + '% of disposable income' + (b != null ? ', against ' + d3.format('.1f')(b) + '% a year earlier.' : '.')); }
-  el.textContent = parts.join(' ').replace(/rose -/, 'fell -').replace(/rose −/, 'fell −');
+  el.textContent = parts.join(' ');
 });
 dash.draw('es-contrib-sum', (el) => {
   if (dash.data('contrib_quarterly').status !== 'ok') return;
   const rows = [...dash.data('contrib_quarterly').data].sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
   const r = rows[rows.length - 1]; if (!r) return;
   const pp = (v) => d3.format('+.2f')(N(v)) + 'pp';
-  el.textContent = 'In ' + fPeriod(r.quarter) + ' GDP grew ' + d3.format('+.2f')(N(r.gdp)) + '% on the quarter. Households added ' + pp(r.households) + ', government ' + pp(r.government) + ', fixed investment ' + pp(r.investment) + ', inventories ' + pp(r.inventories) + ' and net exports ' + pp(r.net_exports) + '.';
+  el.textContent = 'In ' + fPeriod(r.quarter) + ' GDP ' + moved(N(r.gdp)) + ' on the quarter. Households added ' + pp(r.households) + ', government ' + pp(r.government) + ', fixed investment ' + pp(r.investment) + ', inventories ' + pp(r.inventories) + ' and net exports ' + pp(r.net_exports) + '.';
 });
 dash.draw('es-jobs-sum', (el) => {
   if (dash.data('households_quarterly').status !== 'ok') return;
   const rows = hhRows('2000-Q1'), pc = (v) => d3.format('+.1f')(v) + '%';
   const e = lastWith(rows, 'emp_yy_ES'), h = lastWith(rows, 'hpi_yy_ES');
   const parts = [];
-  if (e) parts.push('Employment grew ' + pc(N(e.emp_yy_ES)) + ' on a year earlier in ' + fPeriod(e.quarter) + (N(e.emp_qq_ES) != null ? ' (' + pc(N(e.emp_qq_ES)) + ' on the quarter)' : '') + (N(e.emp_yy_EA) != null ? ', against ' + pc(N(e.emp_yy_EA)) + ' in the euro area.' : '.'));
-  if (h) parts.push('House prices were ' + pc(N(h.hpi_yy_ES)) + ' on a year earlier in ' + fPeriod(h.quarter) + (N(h.hpi_yy_EA) != null ? ', against ' + pc(N(h.hpi_yy_EA)) + ' in the euro area.' : '.'));
+  if (e) parts.push('Employment ' + moved(N(e.emp_yy_ES)) + ' on a year earlier in ' + fPeriod(e.quarter) + (N(e.emp_qq_ES) != null ? ' (' + pc(N(e.emp_qq_ES)) + ' on the quarter)' : '') + (N(e.emp_yy_EA) != null ? ', against ' + pc(N(e.emp_yy_EA)) + ' in the euro area.' : '.'));
+  if (h) parts.push('House prices ' + moved(N(h.hpi_yy_ES)) + ' on a year earlier in ' + fPeriod(h.quarter) + (N(h.hpi_yy_EA) != null ? ', against ' + pc(N(h.hpi_yy_EA)) + ' in the euro area.' : '.'));
   el.textContent = parts.join(' ');
 });
 
