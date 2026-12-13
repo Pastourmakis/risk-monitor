@@ -53,7 +53,7 @@ CONTENT_FILES = ["narrative.json", "news.json", "calendar.json", "markets_daily.
                  "reference.json", "forecasts.json",
                  "parties.json", "parliament.json", "electoral_rules.json", "government.json"]
 # Official series built on this PC. A copy may also sit in the content folder as a fallback.
-OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "athex_daily.csv", "ibex_daily.csv", "curve_daily.csv", "curve_monthly.csv", "spreads_daily.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
+OFFICIAL_FILES = ["yields_monthly.csv", "yields_daily.csv", "ftsemib_daily.csv", "equity_daily.csv", "athex_daily.csv", "ibex_daily.csv", "curve_daily.csv", "curve_monthly.csv", "spreads_daily.csv", "households_quarterly.csv", "contrib_quarterly.csv", "gdp_usd.csv", "fiscal_quarterly.csv", "gdp_quarterly.csv",
                   "macro_monthly.csv", "holders_quarterly.csv", "polls_monthly.csv", "poll_latest.csv", "releases.csv"]
 HEADERS = {
     "yields_monthly.csv": ["month", "{geo}", "{peers}"],
@@ -69,6 +69,9 @@ HEADERS = {
     "gdp_usd.csv": ["year", "iso", "country", "gdp_usd_bn"],
     "fiscal_quarterly.csv": ["quarter", "balance_4q_pc_gdp", "interest_4q_pc_gdp", "primary_4q_pc_gdp", "debt_pc_gdp"],
     "gdp_quarterly.csv": ["quarter", "gdp_qq_{geo}", "gdp_yy_{geo}", "gdp_qq_EA", "gdp_yy_EA"],
+    "households_quarterly.csv": ["quarter", "cons_qq_{geo}", "cons_qq_EA", "rhdi_qq_{geo}", "rhdi_qq_EA", "rhdi_yy_{geo}", "rhdi_yy_EA",
+                                 "saving_{geo}", "saving_EA", "emp_qq_{geo}", "emp_qq_EA", "emp_yy_{geo}", "emp_yy_EA", "hpi_yy_{geo}", "hpi_yy_EA"],
+    "contrib_quarterly.csv": ["quarter", "gdp", "households", "government", "investment", "inventories", "net_exports"],
     "macro_monthly.csv": ["month", "hicp_yy_{geo}", "hicp_yy_EA", "unemp_{geo}", "unemp_EA", "esi_{geo}", "esi_EA"],
     "holders_quarterly.csv": ["quarter", "bdi", "banks", "insurers_pensions", "funds_otherfin", "households", "nfc", "gov",
                               "domestic_total", "nonresidents", "total"],
@@ -109,6 +112,8 @@ META = {
     "equity_daily": ("Stock market, daily close", "Borsa Italiana", "https://www.borsaitaliana.it"),
     "ftsemib_daily": ("FTSE MIB, daily close", "Borsa Italiana index data", "https://www.borsaitaliana.it/borsa/indici/indici-in-continua/dettaglio.html?indexCode=FTSEMIB&lang=en"),
     "fiscal_quarterly": ("Fiscal balances and debt", "Eurostat gov_10q_ggnfa, gov_10q_ggdebt, namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggnfa/default/table"),
+    "households_quarterly": ("Households, jobs and house prices", "Eurostat namq_10_gdp, nasq_10_ki, namq_10_pe and prc_hpi_q", "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table"),
+    "contrib_quarterly": ("Contributions to GDP growth", "Eurostat namq_10_gdp, contributions to the change on the previous quarter", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
     "gdp_quarterly": ("Real GDP growth", "Eurostat namq_10_gdp", "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"),
     "macro_monthly": ("Inflation, jobs and sentiment", "Eurostat prc_hicp_minr, une_rt_m, ei_bssi_m_r2", "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table"),
     "holders_quarterly": ("Holders of government bonds", "ECB quarterly sector accounts (QSA)", "https://data.ecb.europa.eu/data/datasets/QSA"),
@@ -882,6 +887,69 @@ def build_gdp(c, prev=None):
     return rows
 
 
+def build_households(c, prev=None):
+    """Quarterly household and labour-market readings for the country and the euro area, seasonally and calendar
+    adjusted. Household final consumption in volume, % on the previous quarter (namq_10_gdp P31_S14). Real gross
+    disposable income of households per head, % on the previous quarter, and its change on a year earlier worked out
+    from the 2010=100 index, and the gross household saving rate (nasq_10_ki, households and non-profit institutions).
+    Employment in persons, domestic concept, % on the previous quarter and year (namq_10_pe). House prices, all
+    dwellings, % on a year earlier (prc_hpi_q, not seasonally adjusted)."""
+    g, ea, start = c["geo"], c.get("ea_geo_households", "EA21"), c["gdp_start"]
+    geos = [("geo", g), ("geo", ea)]
+    t = {}
+
+    def put(cells, col, keep=lambda x: True):
+        for x in cells:
+            if keep(x):
+                t.setdefault(x["time"], {})[(col, "home" if x["geo"] == g else "EA")] = x["value"]
+    put(eurostat("namq_10_gdp", geos + [("unit", "CLV_PCH_PRE"), ("s_adj", "SCA"), ("na_item", "P31_S14"), ("sinceTimePeriod", start)]), "cons")
+    ki = eurostat("nasq_10_ki", geos + [("unit", "PC"), ("s_adj", "SCA"), ("sector", "S14_S15"), ("na_item", "B6G_R_HAB_GR"),
+                                        ("na_item", "B6G_R_HAB_2010"), ("na_item", "SRG_S14_S15"), ("sinceTimePeriod", start)])
+    put(ki, "rhdi", lambda x: x["na_item"] == "B6G_R_HAB_GR")
+    put(ki, "saving", lambda x: x["na_item"] == "SRG_S14_S15")
+    put(ki, "rhdi_ix", lambda x: x["na_item"] == "B6G_R_HAB_2010")
+    pe = eurostat("namq_10_pe", geos + [("unit", "PCH_PRE_PER"), ("unit", "PCH_SM_PER"), ("s_adj", "SCA"), ("na_item", "EMP_DC"), ("sinceTimePeriod", start)])
+    put(pe, "emp_qq", lambda x: x["unit"] == "PCH_PRE_PER")
+    put(pe, "emp_yy", lambda x: x["unit"] == "PCH_SM_PER")
+    put(eurostat("prc_hpi_q", geos + [("unit", "RCH_A"), ("purchase", "TOTAL"), ("sinceTimePeriod", start)]), "hpi")
+    for q, r in t.items():  # real income per head on a year earlier, from the index
+        y, n = int(q[:4]), q[5:]
+        before = t.get(f"{y - 1}-{n}", {})
+        for side in ("home", "EA"):
+            a, b = r.get(("rhdi_ix", side)), before.get(("rhdi_ix", side))
+            if a is not None and b:
+                r[("rhdi_yy", side)] = (a / b - 1) * 100
+    cols = [("cons", 1), ("rhdi", 2), ("rhdi_yy", 1), ("saving", 1), ("emp_qq", 1), ("emp_yy", 1), ("hpi", 1)]
+    rows = []
+    for q in sorted(t):
+        vals = [fmt(t[q].get((k, side)), dp) for k, dp in cols for side in ("home", "EA")]
+        if any(vals):
+            rows.append([q] + vals)
+    return rows
+
+
+def build_contrib(c, prev=None):
+    """Contributions to the country's real GDP growth on the previous quarter, in percentage points, by spending
+    component (namq_10_gdp, unit CON_PPCH_PRE, seasonally and calendar adjusted): households and non-profit
+    institutions, government, gross fixed capital formation, inventories and valuables, and net exports (exports plus
+    imports, whose contribution Eurostat publishes as negative). The parts can differ from GDP growth by rounding."""
+    items = {"B1GQ": "gdp", "P31_S14_S15": "households", "P3_S13": "government", "P51G": "investment", "P52_P53": "inventories", "P6": "exp", "P7": "imp"}
+    cells = eurostat("namq_10_gdp", [("geo", c["geo"]), ("unit", "CON_PPCH_PRE"), ("s_adj", "SCA"), ("sinceTimePeriod", c["gdp_start"])]
+                     + [("na_item", k) for k in items])
+    t = {}
+    for x in cells:
+        t.setdefault(x["time"], {})[items[x["na_item"]]] = x["value"]
+    rows = []
+    for q in sorted(t):
+        r = t[q]
+        if r.get("gdp") is None:
+            continue
+        net = r["exp"] + r["imp"] if r.get("exp") is not None and r.get("imp") is not None else None
+        rows.append([q, fmt(r.get("gdp"), 2), fmt(r.get("households"), 2), fmt(r.get("government"), 2), fmt(r.get("investment"), 2),
+                     fmt(r.get("inventories"), 2), fmt(net, 2)])
+    return rows
+
+
 def build_macro(c, prev=None):
     g, ea, start = c["geo"], c["ea_geo_macro"], c["macro_start"]
     hicp = eurostat("prc_hicp_minr", [("geo", g), ("geo", ea), ("coicop18", "TOTAL"), ("unit", "RCH_A"), ("sinceTimePeriod", start)])
@@ -1198,7 +1266,7 @@ def build_releases(c, prev=None):
 
 
 BUILDERS = {"yields_monthly.csv": build_yields, "yields_daily.csv": build_yields_daily, "ftsemib_daily.csv": build_index_daily, "equity_daily.csv": build_equity_daily, "athex_daily.csv": build_athex_daily, "ibex_daily.csv": build_ibex_daily, "curve_daily.csv": build_curve_daily, "curve_monthly.csv": build_curve_monthly, "spreads_daily.csv": build_spreads_daily, "gdp_usd.csv": build_gdp_usd, "polls_monthly.csv": build_polls_monthly, "poll_latest.csv": build_poll_latest, "fiscal_quarterly.csv": build_fiscal, "gdp_quarterly.csv": build_gdp,
-            "macro_monthly.csv": build_macro, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
+            "macro_monthly.csv": build_macro, "households_quarterly.csv": build_households, "contrib_quarterly.csv": build_contrib, "holders_quarterly.csv": build_holders, "releases.csv": build_releases}
 
 
 # ---------------------------------------------------------------- files and checks
@@ -1276,7 +1344,7 @@ def pull_content(cfg, country, cache, offline, c=None):
 
 
 def official_files(c=None):
-    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f not in ("equity_daily.csv", "athex_daily.csv", "ibex_daily.csv", "curve_daily.csv", "curve_monthly.csv")])
+    return (c or {}).get("official", [f for f in OFFICIAL_FILES if f not in ("equity_daily.csv", "athex_daily.csv", "ibex_daily.csv", "curve_daily.csv", "curve_monthly.csv", "households_quarterly.csv", "contrib_quarterly.csv")])
 
 
 def content_files(c=None):

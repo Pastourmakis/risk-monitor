@@ -32,6 +32,8 @@
   "fiscal_quarterly.csv",
   "gdp_quarterly.csv",
   "macro_monthly.csv",
+  "households_quarterly.csv",
+  "contrib_quarterly.csv",
   "holders_quarterly.csv",
   "polls_monthly.csv",
   "releases.csv"
@@ -130,6 +132,16 @@
    "Yield curve, monthly average",
    "Monthly averages of the Banco de España daily yields; Bundesbank, par yields on Federal securities",
    "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_2.csv"
+  ],
+  "households_quarterly": [
+   "Households, jobs and house prices",
+   "Eurostat: household consumption (namq_10_gdp), real household disposable income per head and saving rate (nasq_10_ki), employment (namq_10_pe), house prices (prc_hpi_q)",
+   "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table"
+  ],
+  "contrib_quarterly": [
+   "Contributions to GDP growth",
+   "Eurostat namq_10_gdp, contributions to the change in real GDP on the previous quarter",
+   "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"
   ]
  },
  "daily": {
@@ -221,5 +233,6 @@
    "CCA": "cca",
    "UPN": "upn"
   }
- }
+ },
+ "ea_geo_households": "EA21"
 }

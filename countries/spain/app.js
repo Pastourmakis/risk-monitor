@@ -398,7 +398,7 @@ dash.draw('cal', (el) => {
 });
 
 // ---------- charts ----------
-const LABELS = { ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', EL: 'Greece', hicp_yy_ES: 'Spain', hicp_yy_EA: 'Euro area', unemp_ES: 'Spain', unemp_EA: 'Euro area', esi_ES: 'Spain', esi_EA: 'Euro area', primary_4q_pc_gdp: 'Primary balance', interest_4q_pc_gdp: 'Interest paid', balance_4q_pc_gdp: 'Overall balance', debt_pc_gdp: 'Gross debt' };
+const LABELS = { saving_ES: 'Spain', saving_EA: 'Euro area', emp_yy_ES: 'Spain', emp_yy_EA: 'Euro area', hpi_yy_ES: 'Spain', hpi_yy_EA: 'Euro area', ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', EL: 'Greece', hicp_yy_ES: 'Spain', hicp_yy_EA: 'Euro area', unemp_ES: 'Spain', unemp_EA: 'Euro area', esi_ES: 'Spain', esi_EA: 'Euro area', primary_4q_pc_gdp: 'Primary balance', interest_4q_pc_gdp: 'Interest paid', balance_4q_pc_gdp: 'Overall balance', debt_pc_gdp: 'Gross debt' };
 // poll columns: party names
 const PARTY = { PP: 'PP', PSOE: 'PSOE', VOX: 'Vox', FA: 'Broad Front', SUMAR: 'Sumar', PODEMOS: 'Podemos', SALF: 'SALF', ERC: 'ERC', JUNTS: 'Junts', BILDU: 'EH Bildu', PNV: 'PNV', BNG: 'BNG', AA: 'Adelante Andalucía', FV: 'Valencian Front', CCA: 'CCa', UPN: 'UPN' };
 const MIN_POLLS = 6;
@@ -701,6 +701,91 @@ dash.draw('es-ibex-sum', (el) => {
   const ytdBase = [...rows].reverse().find((r) => r.date < last.date.slice(0, 4) + '-01-01');
   const pc = (a, b) => (b ? d3.format('+.1f')((N(a.close) / N(b.close) - 1) * 100) + '%' : 'n/a');
   el.textContent = 'Last close ' + d3.format(',.2f')(N(last.close)) + ' on ' + fDay(pD(last.date)) + '. ' + pc(last, prev) + ' on the day, ' + pc(last, ytdBase) + ' this year, ' + pc(last, yearAgo) + ' over twelve months.';
+});
+
+// ---------- households, demand, jobs ----------
+// diverging stacked bars: positive parts stack up from zero, negative parts down; a dot marks the total
+function contribBars(el, cfg) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), H = cfg.h || 280, narrow = W < 520;
+  const rows = cfg.rows;
+  if (!rows.length) { el.append(mk('p', 'it-fail', 'No data yet.')); return; }
+  const cats = rows.map((r) => r.quarter);
+  const segs = [];
+  let lo = 0, hi = 0;
+  for (const r of rows) {
+    let up = 0, dn = 0;
+    cfg.keys.forEach((k, i) => { const v = N(r[k]); if (v == null) return; const a = v >= 0 ? up : dn; const b = a + v; if (v >= 0) up = b; else dn = b; segs.push({ c: r.quarter, i, y0: a, y1: b }); });
+    lo = Math.min(lo, dn, N(r[cfg.total]) ?? 0); hi = Math.max(hi, up, N(r[cfg.total]) ?? 0);
+  }
+  const y = d3.scaleLinear().domain([lo, hi]).nice(narrow ? 4 : 6);
+  const yt = y.ticks(narrow ? 4 : 6);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || 'Chart');
+  const m = { t: 10, r: 8, b: 24, l: Math.ceil(measure(svg, yt.map(cfg.yFmt))) + 10 };
+  const x = d3.scaleBand().domain(cats).range([m.l, W - m.r]).paddingInner(0.25);
+  y.range([H - m.b, m.t]);
+  svg.selectAll('line.gr').data(yt).join('line').attr('class', 'gr').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  svg.selectAll('text.yl').data(yt).join('text').attr('class', 'tick').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt);
+  svg.selectAll('rect.sg').data(segs).join('rect').attr('class', 'sg').attr('x', (d) => x(d.c)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(d.y0, d.y1))).attr('height', (d) => Math.abs(y(d.y0) - y(d.y1))).style('fill', (d) => cfg.colors[d.i]);
+  svg.append('line').attr('class', 'zero').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+  const tot = rows.filter((r) => N(r[cfg.total]) != null);
+  svg.selectAll('circle.tot').data(tot).join('circle').attr('class', 'tot').attr('r', narrow ? 2.6 : 3.4).attr('cx', (r) => x(r.quarter) + x.bandwidth() / 2).attr('cy', (r) => y(N(r[cfg.total]))).style('fill', 'var(--color-fg, #1a1a1a)').style('stroke', 'var(--color-bg, #fff)').style('stroke-width', 1);
+  const q1 = cats.filter((c) => /Q1$/.test(c)), k = Math.ceil(q1.length / (narrow ? 4 : 7)) || 1;
+  const mid = (c) => x(c) + x.bandwidth() / 2, lastC = cats[cats.length - 1];
+  timeAxis(svg, { ticks: q1.filter((c, i) => i % k === 0).map((c) => ({ x: mid(c), label: c.slice(0, 4) })), lastX: mid(lastC), lastLabel: fPeriod(lastC), y0: H - m.b, H, W, left: m.l, right: W - m.r });
+  const tip = mk('div', 'it-tip'); tip.hidden = true; el.append(tip);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.quarter)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', Math.max(0, H - m.t - m.b)).attr('fill', 'transparent')
+    .on('pointerenter', (ev, r) => {
+      tip.replaceChildren(mk('b', null, fPeriod(r.quarter) + ', GDP ' + (N(r[cfg.total]) != null ? cfg.valFmt(N(r[cfg.total])) : 'n/a')));
+      cfg.keys.forEach((kk, i) => { const v = N(r[kk]); if (v == null) return; const row = mk('div'); const sw = mk('span', null, '■ '); sw.style.color = cfg.colors[i]; row.append(sw, document.createTextNode(cfg.names[i] + ' ' + cfg.valFmt(v))); tip.append(row); });
+      tip.hidden = false;
+      const cx = x(r.quarter), tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, cx + tw + 20 > W ? cx - tw - 6 : cx + x.bandwidth() + 6) + 'px'; tip.style.top = m.t + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+}
+const hhRows = (from) => [...dash.data('households_quarterly').data].filter((r) => r.quarter >= from).sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
+const qBars = (el, colES, colEA) => {
+  if (hold(el, dash.data('households_quarterly').status, 'This chart')) return;
+  const C = COL();
+  const rows = hhRows('2022-Q1').filter((r) => N(r[colES]) != null || N(r[colEA]) != null);
+  groupedBars(el, { cats: rows.map((r) => r.quarter), series: [{ name: 'Spain', color: C[0], vals: rows.map((r) => N(r[colES])) }, { name: 'Euro area', color: C[4 % C.length], vals: rows.map((r) => N(r[colEA])) }], yFmt: (v) => d3.format('+.1f')(v) + '%', catFmt: (c) => c.slice(0, 4), catTip: (c) => c.replace('-', ' '), h: 220 });
+};
+dash.draw('es-ch-cons', (el) => qBars(el, 'cons_qq_ES', 'cons_qq_EA'));
+dash.draw('es-ch-rhdi', (el) => qBars(el, 'rhdi_qq_ES', 'rhdi_qq_EA'));
+dash.draw('es-ch-contrib', (el) => {
+  if (hold(el, dash.data('contrib_quarterly').status, 'This chart')) return;
+  const C = COL();
+  const rows = [...dash.data('contrib_quarterly').data].filter((r) => r.quarter >= '2022-Q1').sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
+  contribBars(el, { rows, total: 'gdp', keys: ['households', 'government', 'investment', 'inventories', 'net_exports'], names: ['Households', 'Government', 'Fixed investment', 'Inventories', 'Net exports'], colors: [C[0], C[1 % C.length], C[2 % C.length], C[5 % C.length], C[3 % C.length]], yFmt: (v) => d3.format('+.1f')(v), valFmt: (v) => d3.format('+.2f')(v) + ' pp', h: 280 });
+});
+const lastWith = (rows, col) => { const ok = rows.filter((r) => N(r[col]) != null); return ok[ok.length - 1] || null; };
+const yearBefore = (rows, r, col) => { if (!r) return null; const q = (+r.quarter.slice(0, 4) - 1) + r.quarter.slice(4); const b = rows.find((x) => x.quarter === q); return b && N(b[col]) != null ? N(b[col]) : null; };
+dash.draw('es-hh-sum', (el) => {
+  if (dash.data('households_quarterly').status !== 'ok') return;
+  const rows = hhRows('2000-Q1'), pc = (v) => d3.format('+.1f')(v) + '%';
+  const c = lastWith(rows, 'cons_qq_ES'), i = lastWith(rows, 'rhdi_qq_ES'), s = lastWith(rows, 'saving_ES');
+  const parts = [];
+  if (c) parts.push('Household spending rose ' + pc(N(c.cons_qq_ES)) + ' on the quarter in ' + fPeriod(c.quarter) + (N(c.cons_qq_EA) != null ? ', against ' + pc(N(c.cons_qq_EA)) + ' in the euro area.' : '.'));
+  if (i) parts.push('Real disposable income per head moved ' + pc(N(i.rhdi_qq_ES)) + ' on the quarter in ' + fPeriod(i.quarter) + (N(i.rhdi_yy_ES) != null ? ' and ' + pc(N(i.rhdi_yy_ES)) + ' on a year earlier.' : '.'));
+  if (s) { const b = yearBefore(rows, s, 'saving_ES'); parts.push('The saving rate was ' + d3.format('.1f')(N(s.saving_ES)) + '% of disposable income' + (b != null ? ', against ' + d3.format('.1f')(b) + '% a year earlier.' : '.')); }
+  el.textContent = parts.join(' ').replace(/rose -/, 'fell -').replace(/rose −/, 'fell −');
+});
+dash.draw('es-contrib-sum', (el) => {
+  if (dash.data('contrib_quarterly').status !== 'ok') return;
+  const rows = [...dash.data('contrib_quarterly').data].sort((a, b) => (a.quarter < b.quarter ? -1 : 1));
+  const r = rows[rows.length - 1]; if (!r) return;
+  const pp = (v) => d3.format('+.2f')(N(v)) + 'pp';
+  el.textContent = 'In ' + fPeriod(r.quarter) + ' GDP grew ' + d3.format('+.2f')(N(r.gdp)) + '% on the quarter. Households added ' + pp(r.households) + ', government ' + pp(r.government) + ', fixed investment ' + pp(r.investment) + ', inventories ' + pp(r.inventories) + ' and net exports ' + pp(r.net_exports) + '.';
+});
+dash.draw('es-jobs-sum', (el) => {
+  if (dash.data('households_quarterly').status !== 'ok') return;
+  const rows = hhRows('2000-Q1'), pc = (v) => d3.format('+.1f')(v) + '%';
+  const e = lastWith(rows, 'emp_yy_ES'), h = lastWith(rows, 'hpi_yy_ES');
+  const parts = [];
+  if (e) parts.push('Employment grew ' + pc(N(e.emp_yy_ES)) + ' on a year earlier in ' + fPeriod(e.quarter) + (N(e.emp_qq_ES) != null ? ' (' + pc(N(e.emp_qq_ES)) + ' on the quarter)' : '') + (N(e.emp_yy_EA) != null ? ', against ' + pc(N(e.emp_yy_EA)) + ' in the euro area.' : '.'));
+  if (h) parts.push('House prices were ' + pc(N(h.hpi_yy_ES)) + ' on a year earlier in ' + fPeriod(h.quarter) + (N(h.hpi_yy_EA) != null ? ', against ' + pc(N(h.hpi_yy_EA)) + ' in the euro area.' : '.'));
+  el.textContent = parts.join(' ');
 });
 
 // ---------- daily yields (Banco de España) ----------
