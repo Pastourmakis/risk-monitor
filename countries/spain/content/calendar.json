@@ -1,0 +1,92 @@
+[
+ {
+  "date": "2026-12-17",
+  "when": "17 Dec",
+  "tab": "markets",
+  "event": "ECB Governing Council and new staff projections",
+  "why": "A 25bp hike to a 2.75% deposit rate is expected, the third of 2026.",
+  "source": "Global Banking & Finance Review (Reuters poll)",
+  "url": "https://www.globalbankingandfinance.com/ecb-hike-rates-december-17-next-quarter-economists-say/"
+ },
+ {
+  "date": "2026-12-17",
+  "when": "17 Dec",
+  "tab": "economy",
+  "event": "Final November HICP from Eurostat",
+  "why": "Confirms whether Spanish inflation fell to 4.1% from 4.9% in October.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2026-12-23",
+  "when": "23 Dec",
+  "tab": "politics",
+  "event": "The new Cortes meet and elect their presiding boards",
+  "why": "Feijóo wants a programme agreement with Vox by this date.",
+  "source": "Diari Més",
+  "url": "https://www.diarimes.com/es/actualidad/261206/feijoo-veu-prioritari-fer-govern-coalicio-amb-vox-i-vol-tancar-acord-programatic-abans-23-desembre_245987.html"
+ },
+ {
+  "date": "2027-01-01",
+  "when": "1 Jan",
+  "tab": "budget",
+  "event": "The 2023 budget rolls over into a fourth year",
+  "why": "No 2027 budget was presented before the election, so the 2023 accounts stay in force until a new law passes.",
+  "source": "Euronews",
+  "url": "https://es.euronews.com/2026/11/17/ue-eleva-2-coma-6-por-ciento-crecimiento-previsto-para-espana-2026-dispara-inflacion-a"
+ },
+ {
+  "date": "2027-01-07",
+  "when": "7 Jan",
+  "tab": "economy",
+  "event": "Eurostat unemployment for November",
+  "why": "Spanish unemployment was 10.3% in October, against 6.6% in the euro area.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2027-01-22",
+  "when": "22 Jan",
+  "tab": "budget",
+  "event": "Eurostat quarterly debt and deficit for Q3 2026",
+  "why": "Debt was 101.4% of GDP in the second quarter, and the Commission expects 99.2% at end-2026.",
+  "source": "Eurostat release calendar",
+  "url": "https://ec.europa.eu/eurostat/news/release-calendar"
+ },
+ {
+  "date": "2027-01-25",
+  "when": "By 25 Jan",
+  "tab": "politics",
+  "event": "Definitive election results in the Official State Gazette",
+  "why": "Confirms the seat count, including the A Coruña seat moved by the overseas vote.",
+  "source": "Wikipedia, 2026 Spanish general election, timetable",
+  "url": "https://en.wikipedia.org/wiki/2026_Spanish_general_election#Timetable"
+ },
+ {
+  "date": "2027-01-31",
+  "when": "January 2027",
+  "tab": "politics",
+  "event": "Investiture debate for Feijóo",
+  "why": "Feijóo sees a debate before 6 January as very difficult. A PP–Vox deal gives him 186 votes.",
+  "source": "Diari Més",
+  "url": "https://www.diarimes.com/es/actualidad/261206/feijoo-veu-prioritari-fer-govern-coalicio-amb-vox-i-vol-tancar-acord-programatic-abans-23-desembre_245987.html"
+ },
+ {
+  "date": "2027-05-23",
+  "when": "23 May",
+  "tab": "politics",
+  "event": "Regional and local elections",
+  "why": "All town halls and ten regional parliaments vote, the first test for the new government and the PSOE after Sánchez.",
+  "source": "RTVC",
+  "url": "https://rtvc.es/cuenta-atras-elecciones-autonomicas-y-municipales-de-mayo-202711-diciembre-2026/"
+ },
+ {
+  "date": "2027-05-31",
+  "when": "Spring 2027",
+  "tab": "budget",
+  "event": "Commission decision on a possible excessive deficit procedure",
+  "why": "Brussels says Spain exceeded its 2026 spending limit by about €5.1bn.",
+  "source": "Euronews",
+  "url": "https://es.euronews.com/2026/11/24/bruselas-avisa-de-que-espana-se-expone-a-un-procedimiento-por-deficit-excesivo-en-la-prima"
+ }
+]

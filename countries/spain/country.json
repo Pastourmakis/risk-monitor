@@ -2,7 +2,7 @@
   "name": "Spain",
   "title": "Spain risk monitor",
   "output": "Spain_Risk_Monitor.html",
-  "blurb": "Bonds, growth, public finances and the new Congress.",
+  "blurb": "Bonds, growth, public finances, politics and the new Congress.",
   "geo": "ES",
   "ecb_geo": "ES",
   "iso3": "ESP",
@@ -38,7 +38,10 @@
     "cds.json",
     "parties.json",
     "parliament.json",
-    "government.json"
+    "government.json",
+    "narrative.json",
+    "news.json",
+    "calendar.json"
   ],
   "gdp_usd": {
     "countries": {
@@ -92,6 +95,21 @@
     ],
     "government": [
       "Acting government",
+      "Compiled by Claude",
+      null
+    ],
+    "narrative": [
+      "Narrative",
+      "Written by Claude from official sources, news and the page's own data",
+      null
+    ],
+    "news": [
+      "News",
+      "Spanish and international press, summarised by Claude",
+      null
+    ],
+    "calendar": [
+      "Calendar",
       "Compiled by Claude",
       null
     ]

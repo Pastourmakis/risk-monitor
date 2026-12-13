@@ -142,7 +142,8 @@ body{font-family:var(--font-anthropic-sans)}
 <div class="it">
 <header class="it-head">
   <h1 id="top">Spain risk monitor</h1>
-  <p class="meta"><a class="it-back" href="../">All countries</a> · Page built %%BUILT%%</p>
+  <p class="lede dash-skeleton" data-draw="verdict" data-source="narrative" data-field="text" data-where="section=verdict" data-read lang="en">—</p>
+  <p class="meta"><a class="it-back" href="../">All countries</a> · Narrative updated <span data-draw="updated" data-source="narrative" data-field="updated" data-where="section=verdict">—</span> · Page built %%BUILT%%</p>
 </header>
 <nav class="it-tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="t-overview" data-tab="overview" aria-selected="true">Overview</button>
@@ -166,7 +167,17 @@ body{font-family:var(--font-anthropic-sans)}
   </div>
 
   <h2>The four risks</h2>
-  <div class="it-ph"><b>To come.</b> The written verdict, the four risk boxes, news and a calendar, as on the Italy and Greece pages.</div>
+  <div class="it-boxes">
+    <div class="it-box"><h3>Fiscal stability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_fiscal" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Political roadblocks</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_politics" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Market vulnerability</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_markets" data-read lang="en">—</p></div>
+    <div class="it-box"><h3>Growth and inflation</h3><p class="dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=box_economy" data-read lang="en">—</p></div>
+  </div>
+
+  <div class="it-cols">
+    <div><h2 id="ov-cal">Coming up</h2><ol class="it-cal" data-draw="cal" data-tab="all" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2 id="ov-news">Latest news</h2><ul class="it-news" data-draw="news" data-tab="all" data-limit="7" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 
   <h2 id="ov-spread">10-year spread over the Bund, monthly average, bp</h2>
   <p class="it-leg"><span><i data-c="0"></i>Spain</span><span><i data-c="1"></i>Italy</span><span><i data-c="2"></i>Portugal</span><span><i data-c="3"></i>France</span><span><i class="dash"></i>Spain 20-year average</span></p>
@@ -176,6 +187,9 @@ body{font-family:var(--font-anthropic-sans)}
 
 <!-- ============ POLITICS ============ -->
 <section id="politics" data-section role="tabpanel" aria-labelledby="t-politics" hidden>
+  <h2>Where things stand</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=politics" data-read lang="en">—</div>
+
   <h2 id="po-gov">Government</h2>
   <div class="dash-skeleton" data-draw="es-pm-card" data-source="government parties"></div>
 
@@ -198,11 +212,17 @@ body{font-family:var(--font-anthropic-sans)}
   <h2 id="po-partylist">The parties in the new Congress</h2>
   <div class="it-parties dash-skeleton" data-draw="es-party-cards" data-source="parties parliament polls_monthly"></div>
   <p class="note">Leaders, positions and recent developments compiled by Claude from the sources on each card. Ordered by seats.</p>
+
+  <div class="it-cols">
+    <div><h2>Political calendar</h2><ol class="it-cal" data-draw="cal" data-tab="politics" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Politics news</h2><ul class="it-news" data-draw="news" data-tab="politics" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ ECONOMY ============ -->
 <section id="economy" data-section role="tabpanel" aria-labelledby="t-economy" hidden>
   <h2>Growth and prices</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=economy" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">Real GDP, % y/y</p><span class="v" data-draw="kv" data-key="gdp">—</span><p class="c"><b data-draw="kc" data-key="gdp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="gdp">—</p></div>
     <div class="it-tile"><p class="lb">HICP inflation, % y/y</p><span class="v" data-draw="kv" data-key="hicp">—</span><p class="c"><b data-draw="kc" data-key="hicp">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="hicp">—</p></div>
@@ -228,11 +248,17 @@ body{font-family:var(--font-anthropic-sans)}
     <div><h2 id="ec-esi">Economic sentiment, long-run average 100</h2><p class="it-next" data-draw="next" data-key="esi" data-source="releases"></p><p class="it-leg"><span><i data-c="0"></i>Spain</span><span><i data-c="4"></i>Euro area</span></p>
       <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="macro_monthly" data-cols="esi_ES,esi_EA" data-colors="0,4" data-fmt=".1f" data-unit="" data-ref="100" data-source="macro_monthly" role="img" aria-label="Economic sentiment for Spain and the euro area"></div></div>
   </div>
+
+  <div class="it-cols">
+    <div><h2>Data calendar</h2><ol class="it-cal" data-draw="cal" data-tab="economy" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Economy news</h2><ul class="it-news" data-draw="news" data-tab="economy" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ BUDGET ============ -->
 <section id="budget" data-section role="tabpanel" aria-labelledby="t-budget" hidden>
   <h2>The budget and the debt</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=budget" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">Primary balance, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="primary">—</span><p class="c"><b data-draw="kc" data-key="primary">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="primary">—</p></div>
     <div class="it-tile"><p class="lb">Interest, % of GDP, 4 quarters</p><span class="v" data-draw="kv" data-key="interest">—</span><p class="c"><b data-draw="kc" data-key="interest">—</b> vs a year earlier</p><p class="p" data-draw="kp" data-key="interest">—</p></div>
@@ -252,11 +278,17 @@ body{font-family:var(--font-anthropic-sans)}
   <p class="it-leg"><span><i data-c="0"></i>Non-residents</span><span><i data-c="1"></i>Banco de España</span><span><i data-c="2"></i>Banks</span><span><i data-c="3"></i>Insurers and pensions</span><span><i data-c="4"></i>Households</span><span><i data-c="5"></i>Funds and other</span></p>
   <div class="it-fig dash-skeleton" data-draw="ch-holders" data-source="holders_quarterly" role="img" aria-label="Holdings of Spanish government debt securities by sector since 2015"></div>
   <p class="note">ECB quarterly sector accounts, debt securities only. Non-residents include the ECB's own holdings.</p>
+
+  <div class="it-cols">
+    <div><h2>Budget calendar</h2><ol class="it-cal" data-draw="cal" data-tab="budget" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Budget news</h2><ul class="it-news" data-draw="news" data-tab="budget" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <!-- ============ MARKETS ============ -->
 <section id="markets" data-section role="tabpanel" aria-labelledby="t-markets" hidden>
   <h2>Markets</h2>
+  <div class="it-narr dash-skeleton" data-draw="narr" data-source="narrative" data-field="text" data-where="section=markets" data-read lang="en">—</div>
   <div class="it-tiles">
     <div class="it-tile"><p class="lb">Bono–Bund 10y spread, bp</p><span class="v" data-draw="kv" data-key="spread">—</span><p class="c"><b data-draw="kc" data-key="spread">—</b> <span data-draw="kvs" data-key="spread">vs previous month</span></p><p class="p" data-draw="kp" data-key="spread">—</p></div>
     <div class="it-tile"><p class="lb">10-year Bono yield</p><span class="v" data-draw="kv" data-key="bono10y">—</span><p class="c"><b data-draw="kc" data-key="bono10y">—</b> <span data-draw="kvs" data-key="bono10y">vs previous month</span></p><p class="p" data-draw="kp" data-key="bono10y">—</p></div>
@@ -280,6 +312,11 @@ body{font-family:var(--font-anthropic-sans)}
   <p class="note">The IBEX 35 from the EODHD data service. Each update adds the latest close to the history already saved.</p>
 
   <div class="it-ph"><b>To come.</b> Daily Bono and Bund yields and the yield curve.</div>
+
+  <div class="it-cols">
+    <div><h2>Market calendar</h2><ol class="it-cal" data-draw="cal" data-tab="markets" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>
+    <div><h2>Market news</h2><ul class="it-news" data-draw="news" data-tab="markets" data-limit="10" data-source="news"></ul><p class="note it-empty" hidden>No news items in this file yet.</p></div>
+  </div>
 </section>
 
 <details class="it-about" id="sources">
