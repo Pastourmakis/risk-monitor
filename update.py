@@ -1145,9 +1145,13 @@ def fetch_official(c, cache, offline):
         except Exception as e:
             status[name] = f"failed ({str(e)[:120]})"
             log.warning("official %s: %s", name, status[name])
-    if not offline and "yields_daily.csv" in official_files(c):
+    if not offline:
         try:
             log_digest(c, cache)
+        except Exception as e:
+            log.info("digest skipped: %s", str(e)[:80])
+    if not offline and "yields_daily.csv" in official_files(c):
+        try:
             check_athex_vs_etf(cache)
             check_daily_vs_monthly(c, cache)
         except Exception as e:
