@@ -241,6 +241,7 @@ body{font-family:var(--font-anthropic-sans)}
     <div class="it-tile"><p class="lb">10-year Bono yield</p><span class="v" data-draw="kv" data-key="bono10y">—</span><p class="c"><b data-draw="kc" data-key="bono10y">—</b> <span data-draw="kvs" data-key="bono10y">vs previous month</span></p><p class="p" data-draw="kp" data-key="bono10y">—</p></div>
     <div class="it-tile"><p class="lb">Spain minus Italy, 10y, bp</p><span class="v" data-draw="kv" data-key="esit">—</span><p class="c"><b data-draw="kc" data-key="esit">—</b> <span data-draw="kvs" data-key="esit">vs previous month</span></p><p class="p" data-draw="kp" data-key="esit">—</p></div>
     <div class="it-tile"><p class="lb">5-year CDS, bp (indicative)</p><span class="v" data-draw="kv" data-key="cds">—</span><p class="c">Free-source quote</p><p class="p" data-draw="kp" data-key="cds">—</p></div>
+    <div class="it-tile"><p class="lb">IBEX 35 close</p><span class="v" data-draw="kv" data-key="ibex">—</span><p class="c"><b data-draw="kc" data-key="ibex">—</b> on the day</p><p class="p" data-draw="kp" data-key="ibex">—</p></div>
   </div>
 
   <h2 id="mk-spreads">10-year spreads over the Bund, monthly average, bp</h2>
@@ -252,7 +253,12 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-fig sm dash-skeleton" data-draw="ch-gaps" data-source="spreads" role="img" aria-label="Spain's 10-year yield minus Italy's and France's"></div>
   <p class="note">A negative gap means Spain borrows more cheaply than that country.</p>
 
-  <div class="it-ph"><b>To come.</b> Daily Bono and Bund yields, the yield curve and the IBEX 35.</div>
+  <h2 id="mk-ibex">IBEX 35, daily close</h2>
+  <p class="it-next" data-draw="es-ibex-sum" data-source="ibex_daily"></p>
+  <div class="it-fig sm dash-skeleton" data-draw="es-ch-ibex" data-source="ibex_daily" role="img" aria-label="Daily close of the IBEX 35"></div>
+  <p class="note">The IBEX 35 from the EODHD data service. Each update adds the latest close to the history already saved.</p>
+
+  <div class="it-ph"><b>To come.</b> Daily Bono and Bund yields and the yield curve.</div>
 </section>
 
 <details class="it-about" id="sources">

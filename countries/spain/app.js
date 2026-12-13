@@ -252,6 +252,7 @@ const KF = {
   bono10y: [(v) => f('.2f')(v) + '%', (c) => f('+d')(c) + ' bp'],
   esit: [(v) => f('+~f')(v), (c) => f('+~f')(c) + ' bp'],
   cds: [(v) => f('.1f')(v), (c) => f('+.1f')(c) + ' bp'],
+  ibex: [(v) => f(',.2f')(v), (c) => f('+.2f')(c) + '%'],
   debt: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
   primary: [(v) => f('+.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
   interest: [(v) => f('.1f')(v) + '%', (c) => f('+.1f')(c) + ' pp'],
@@ -272,10 +273,21 @@ dash.calc('es-kcds', {
     return x ? [{ key: 'cds', value: Math.round(+x.cds5y * 10) / 10, change: y ? Math.round((+x.cds5y - +y.cds5y) * 10) / 10 : null, period: x.date, good: 'down' }] : [];
   },
 });
+dash.calc('es-kibex', {
+  title: 'IBEX 35, latest close',
+  description: 'Latest daily close of the IBEX 35 and its percentage change on the day.',
+  inputs: ['ibex_daily'],
+  fn: (rows) => {
+    const [x, y] = lastTwoBy(rows, 'close');
+    return x ? [{ key: 'ibex', value: Math.round(+x.close * 100) / 100, change: y ? Math.round((+x.close / +y.close - 1) * 10000) / 100 : null, period: x.date, good: 'up' }] : [];
+  },
+});
 const kpi = (key) => {
-  const d = dash.data('es-kcds');
-  const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
-  if (r) return r;
+  for (const id of ['es-kcds', 'es-kibex']) {
+    const d = dash.data(id);
+    const r = d.status === 'ok' ? d.data.find((x) => x.key === key) : null;
+    if (r) return r;
+  }
   const k = dash.data('kpi'); return k.status === 'ok' ? (k.data || []).find((x) => x.key === key) : null;
 };
 dash.draw('kvs', (el) => { const r = kpi(el.dataset.key); el.textContent = r && r.daily ? 'vs previous day' : 'vs previous month'; });
@@ -463,6 +475,24 @@ dash.draw('next', (el) => {
   const r = d.status === 'ok' ? d.data.filter((x) => keys.includes(x.chart) && x.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0] : null;
   el.textContent = r ? 'Next Eurostat release ' + (r.date === today ? 'today' : fDay(pD(r.date))) : '';
   if (r) el.title = r.release;
+});
+
+// ---------- the IBEX 35 ----------
+const ibexRows = () => [...dash.data('ibex_daily').data].filter((r) => N(r.close) != null).sort((x, y) => (x.date < y.date ? -1 : 1));
+dash.draw('es-ch-ibex', (el) => {
+  if (hold(el, dash.data('ibex_daily').status, 'This chart')) return;
+  const rows = ibexRows(), C = COL();
+  lineChart(el, { series: [{ name: 'IBEX 35', color: C[0], width: 1.6, pts: rows.map((r) => [pD(r.date), N(r.close)]) }], connectGaps: true, yFmt: (v) => d3.format(',.0f')(v), valFmt: (v) => d3.format(',.2f')(v), h: 240, tipFmt: fDay, xFmt: d3.timeFormat('%b %y'), xTicks: (x, narrow) => x.ticks(d3.timeMonth.every(narrow ? 6 : 3)) });
+});
+dash.draw('es-ibex-sum', (el) => {
+  if (dash.data('ibex_daily').status !== 'ok') return;
+  const rows = ibexRows();
+  if (rows.length < 2) return;
+  const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+  const yearAgo = [...rows].reverse().find((r) => r.date <= (+last.date.slice(0, 4) - 1) + last.date.slice(4));
+  const ytdBase = [...rows].reverse().find((r) => r.date < last.date.slice(0, 4) + '-01-01');
+  const pc = (a, b) => (b ? d3.format('+.1f')((N(a.close) / N(b.close) - 1) * 100) + '%' : 'n/a');
+  el.textContent = 'Last close ' + d3.format(',.2f')(N(last.close)) + ' on ' + fDay(pD(last.date)) + '. ' + pc(last, prev) + ' on the day, ' + pc(last, ytdBase) + ' this year, ' + pc(last, yearAgo) + ' over twelve months.';
 });
 
 // ---------- legends, tabs, printing ----------

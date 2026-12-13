@@ -589,3 +589,14 @@ class BankOfGreeceCurve(unittest.TestCase):
         self.assertEqual(rows[1][8], "2.41")
         self.assertEqual(rows[1][11], "3.21")
         self.assertEqual(rows[1][9], "")
+
+
+class EodhdDue(unittest.TestCase):
+    def test_no_saved_rows_is_due(self):
+        self.assertTrue(update.eodhd_due({}))
+
+    def test_saved_today_is_not_due(self):
+        self.assertFalse(update.eodhd_due({dt.date.today().isoformat(): "1"}))
+
+    def test_old_rows_are_due(self):
+        self.assertTrue(update.eodhd_due({"2020-01-02": "1"}))

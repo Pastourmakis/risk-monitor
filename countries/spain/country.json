@@ -24,6 +24,7 @@
   "spread_avg_key": "spread_es_20y_avg",
   "official": [
     "yields_monthly.csv",
+    "ibex_daily.csv",
     "gdp_usd.csv",
     "fiscal_quarterly.csv",
     "gdp_quarterly.csv",
@@ -70,5 +71,9 @@
       "MacroMicro, compiled by Claude",
       null
     ]
+  },
+  "daily": {
+    "ibex_ticker": "IBEX.INDX",
+    "ibex_start": "2025-01-01"
   }
 }
