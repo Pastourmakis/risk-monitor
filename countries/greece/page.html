@@ -59,6 +59,7 @@ body{font-family:var(--font-anthropic-sans)}
 .it-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
 .it-leg span{display:inline-flex;align-items:center;gap:6px}
 .it-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--cds-chart-muted)}
+.it-leg i.dot{width:8px;height:8px;border-radius:50%;background:var(--color-fg)}
 .it-leg i.dash{height:0;border-top:2px dashed var(--cds-chart-reference);background:none}
 .it-leg i.vdash{width:0;height:12px;border-left:2px dashed var(--cds-chart-reference);border-radius:0;background:none;vertical-align:-1px}
 .it-hemis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-xs)}
@@ -258,6 +259,34 @@ body{font-family:var(--font-anthropic-sans)}
   <div class="it-tbl"><table data-source="forecasts" data-row-key="indicator,source">
     <thead><tr><th data-field="source">Source</th><th data-field="published">Published</th><th data-field="y2026">2026</th><th data-field="y2027">2027</th><th data-field="y2028">2028</th></tr></thead>
     <tbody data-draw="tb-fc" data-ind="gdp"></tbody></table></div>
+
+  <h2 id="ec-demand">What drives growth, contributions to real GDP growth on the previous quarter, pp</h2>
+  <p class="it-next" data-draw="gr-contrib-sum" data-source="contrib_quarterly"></p>
+  <p class="it-leg"><span><i data-c="0"></i>Households</span><span><i data-c="1"></i>Government</span><span><i data-c="2"></i>Fixed investment</span><span><i></i>Inventories</span><span><i data-c="3"></i>Net exports</span><span><i class="dot"></i>GDP growth, %</span></p>
+  <div class="it-fig dash-skeleton" data-draw="gr-ch-contrib" data-source="contrib_quarterly" role="img" aria-label="Contributions of household spending, government spending, fixed investment, inventories and net exports to Greece's quarterly GDP growth"></div>
+  <p class="note">Households include non-profit institutions serving them. Net exports are the contribution of exports plus that of imports, which subtract from growth when they rise. Inventories include valuables and absorb the statistical discrepancy, so they swing more than the rest.</p>
+
+  <h2 id="ec-hh">Households</h2>
+  <p class="it-next" data-draw="gr-hh-sum" data-source="households_quarterly"></p>
+  <div class="it-cols">
+    <div><h2 id="ec-cons">Household consumption, real, % on the previous quarter</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="gr-ch-cons" data-source="households_quarterly" role="img" aria-label="Quarterly growth of real household consumption, Greece and the euro area"></div></div>
+    <div><h2 id="ec-rhdi">Real disposable income per head, % on the previous quarter</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="gr-ch-rhdi" data-source="households_quarterly" role="img" aria-label="Quarterly growth of real household disposable income per head, Greece and the euro area"></div></div>
+  </div>
+  <h2 id="ec-saving">Household saving rate, % of disposable income</h2>
+  <p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+  <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="households_quarterly" data-x="quarter" data-cols="saving_EL,saving_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-source="households_quarterly" role="img" aria-label="Gross household saving rate, Greece and the euro area"></div>
+  <p class="note">Consumption is Eurostat's volume measure of household final consumption. Real disposable income is gross disposable income of households and non-profit institutions per head, deflated by their consumption prices. Income and the saving rate come from the quarterly sector accounts, which Eurostat publishes about a quarter after the GDP figures, so they end one or two quarters earlier. All series are seasonally adjusted, and all but Greek employment also calendar adjusted. Greece's gross saving rate has been below zero, meaning households spend more than their disposable income. The euro area is its 21 members.</p>
+
+  <div class="it-cols">
+    <div><h2 id="ec-emp">Employment, % on a year earlier</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="households_quarterly" data-x="quarter" data-cols="emp_yy_EL,emp_yy_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-ref="0" data-source="households_quarterly" role="img" aria-label="Employment growth on a year earlier, Greece and the euro area"></div></div>
+    <div><h2 id="ec-hpi">House prices, % on a year earlier</h2><p class="it-leg"><span><i data-c="0"></i>Greece</span><span><i data-c="4"></i>Euro area</span></p>
+      <div class="it-fig sm dash-skeleton" data-draw="ch-line" data-ds="households_quarterly" data-x="quarter" data-cols="hpi_yy_EL,hpi_yy_EA" data-colors="0,4" data-fmt=".1f" data-unit="%" data-ref="0" data-source="households_quarterly" role="img" aria-label="House price growth on a year earlier, Greece and the euro area"></div></div>
+  </div>
+  <p class="it-next" data-draw="gr-jobs-sum" data-source="households_quarterly"></p>
+  <p class="note">Employment counts persons employed in Greece from the national accounts. Eurostat publishes no house price index for Greece, so Greek house prices are the Bank of Greece's index of flat prices, new and existing, from the ECB's data portal. The euro area line is Eurostat's index for all dwellings.</p>
 
   <div class="it-cols">
     <div><h2>Data calendar</h2><ol class="it-cal" data-draw="cal" data-tab="economy" data-limit="8" data-source="calendar"></ol><p class="note it-empty" hidden>No dated events in this file yet.</p></div>

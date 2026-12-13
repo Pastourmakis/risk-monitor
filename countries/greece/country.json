@@ -1,246 +1,260 @@
 {
-  "name": "Greece",
-  "title": "Greece risk monitor",
-  "output": "Greece_Risk_Monitor.html",
-  "blurb": "Bonds, growth, public finances, politics and the seat projection.",
-  "geo": "EL",
-  "ecb_geo": "GR",
-  "iso3": "GRC",
-  "peers": [
-    "DE",
-    "FR",
-    "ES",
-    "IT"
-  ],
-  "benchmark": "DE",
-  "ea_geo_macro": "EA21",
-  "ea_geo_gdp": "EA20",
-  "yields_start": "2018-01",
-  "fiscal_start": "2014-Q1",
-  "gdp_start": "2019-Q1",
-  "macro_start": "2021-01",
-  "holders_start": "2015-Q1",
-  "spread_avg_key": "spread_gr_20y_avg",
-  "official": [
-    "yields_monthly.csv",
-    "athex_daily.csv",
-    "equity_daily.csv",
-    "spreads_daily.csv",
-    "yields_daily.csv",
-    "curve_daily.csv",
-    "curve_monthly.csv",
-    "gdp_usd.csv",
-    "fiscal_quarterly.csv",
-    "gdp_quarterly.csv",
-    "macro_monthly.csv",
-    "holders_quarterly.csv",
-    "polls_monthly.csv",
-    "releases.csv"
-  ],
-  "content": [
-    "reference.json",
-    "forecasts.json",
-    "parties.json",
-    "parliament.json",
-    "government.json",
-    "electoral_rules.json",
-    "news.json",
-    "narrative.json",
-    "calendar.json",
-    "cds.json"
-  ],
-  "gdp_usd": {
-    "countries": {
-      "ROU": "Romania",
-      "CZE": "Czechia",
-      "PRT": "Portugal",
-      "FIN": "Finland",
-      "GRC": "Greece",
-      "HUN": "Hungary",
-      "BGR": "Bulgaria",
-      "HRV": "Croatia",
-      "IRL": "Ireland"
-    }
-  },
-  "polls": {
-    "page": "Opinion_polling_for_the_2027_Greek_parliamentary_election",
-    "start": "2025-01",
-    "window_days": 30,
-    "require": [
-      "nd",
-      "pasok"
-    ],
-    "min_rows": 0,
-    "columns": {
-      "New Democracy (Greece)": "nd",
-      "PASOK – Movement for Change": "pasok",
-      "Greek Left Alliance": "elas",
-      "Greek Solution": "el",
-      "Communist Party of Greece": "kke",
-      "Course of Freedom": "pe",
-      "Voice of Reason (political party)": "fl",
-      "New Left (Greece)": "na",
-      "Hope for Democracy": "elpida",
-      "SYRIZA": "syriza",
-      "Victory (Greek political party)": "niki",
-      "MeRA25": "m25",
-      "Spartans (Greek political party)": "sp",
-      "Movement for Democracy (Greece)": "dpk",
-      "Alliance of Greeks (page does not exist)": "se",
-      "Alliance of Greeks": "se",
-      "Alliance of Greeks (Greece)": "se"
-    },
-    "monthly": {
-      "ND": "nd",
-      "PASOK": "pasok",
-      "ELAS": "elas",
-      "EL": "el",
-      "KKE": "kke",
-      "PE": "pe",
-      "FL": "fl",
-      "NA": "na",
-      "ELPIDA": "elpida",
-      "SYRIZA": "syriza",
-      "SE": "se",
-      "M25": "m25",
-      "NIKI": "niki",
-      "DPK": "dpk",
-      "SP": "sp"
-    },
-    "max_tables": 1
-  },
-  "meta": {
-    "yields_monthly": [
-      "10-year yields, monthly",
-      "Eurostat irt_lt_mcby_m",
-      "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
-    ],
-    "gdp_usd": [
-      "Nominal GDP in US dollars, Greece and peers",
-      "IMF World Economic Outlook, NGDPD",
-      "https://www.imf.org/external/datamapper/NGDPD@WEO/GRC"
-    ],
-    "polls_monthly": [
-      "Poll averages",
-      "Monthly means of the national polls listed on Wikipedia, computed by update.py",
-      "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2027_Greek_parliamentary_election"
-    ],
-    "reference": [
-      "Reference levels",
-      "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
-      null
-    ],
-    "parties": [
-      "Party profiles",
-      "Compiled by Claude from the sources on each card",
-      null
-    ],
-    "parliament": [
-      "Seats in Parliament by group",
-      "Hellenic Parliament, compiled by Claude",
-      "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
-    ],
-    "government": [
-      "Government",
-      "Compiled by Claude from the sources on the card",
-      null
-    ],
-    "electoral_rules": [
-      "Electoral law",
-      "Law 4654/2020 as described by Parapolitika and Naftemporiki, compiled by Claude",
-      "https://www.parapolitika.gr/politiki/article/1033453/perase-o-eklogikos-nomos-me-163-psifous"
-    ],
-    "yields_daily": [
-      "10-year GGB and Bund yields, daily",
-      "GGB: yield worked out from the reference price of the benchmark 10-year GGB on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
-      "https://www.borsaitaliana.it/borsa/obbligazioni/mot/euro-obbligazioni/lista.html"
-    ],
-    "spreads_daily": [
-      "10-year spreads over the Bund for Italy, France and Spain, daily",
-      "Borsa Italiana (Teleborsa)",
-      "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.en.htm"
-    ],
-    "equity_daily": [
-      "Greek equities, daily",
-      "Amundi MSCI Greece UCITS ETF (FR0010405431), daily price on Borsa Italiana, as a proxy for the Athens market",
-      "https://www.borsaitaliana.it/borsa/etf/scheda/FR0010405431.html?lang=en"
-    ],
-    "athex_daily": [
-      "Athex Composite Share Price Index, daily close",
-      "EODHD end-of-day data API",
-      "https://eodhd.com"
-    ],
-    "forecasts": [
-      "Official forecasts",
-      "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
-      null
-    ],
-    "curve_daily": [
-      "Yield curve, daily",
-      "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
-      "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
-    ],
-    "curve_monthly": [
-      "Yield curve, monthly average",
-      "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
-      "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
-    ],
-    "cds": [
-      "5-year CDS quotes",
-      "worldgovernmentbonds.com, compiled by Claude",
-      null
-    ],
-    "news": [
-      "News",
-      "Greek and international press, summarised by Claude",
-      null
-    ],
-    "narrative": [
-      "Narrative",
-      "Written by Claude from official sources, working papers, news and the page's own data",
-      null
-    ],
-    "calendar": [
-      "Calendar",
-      "Dated events compiled by Claude",
-      null
-    ]
-  },
-  "daily": {
-    "start": "2025-01-23",
-    "curve_start": "2019",
-    "bond": "ggb",
-    "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
-    "mot_suffixes": [
-      ".MOT",
-      ".MOTX",
-      "-MOTX.MOT"
-    ],
-    "benchmarks": [
-      {
-        "isin": "GR0124041758",
-        "coupon": 3.625,
-        "maturity": "2035-06-15",
-        "from": "2025-01-23",
-        "accrual": "2025-01-21",
-        "freq": 1
-      },
-      {
-        "isin": "GR0124042764",
-        "coupon": 3.375,
-        "maturity": "2036-06-16",
-        "from": "2026-01-21",
-        "accrual": "2026-01-20",
-        "freq": 1
-      }
-    ],
-    "equity_key": "GRC.ETF",
-    "athex_start": "2021-01-01",
-    "athex_ticker": "ATG.INDX"
-  },
-  "spreads": {
-    "btp_bund": "YIELD10_BTP",
-    "oat_bund": "YIELD10_OAT",
-    "bono_bund": "YIELD10_BONO"
+ "name": "Greece",
+ "title": "Greece risk monitor",
+ "output": "Greece_Risk_Monitor.html",
+ "blurb": "Bonds, growth, public finances, politics and the seat projection.",
+ "geo": "EL",
+ "ecb_geo": "GR",
+ "iso3": "GRC",
+ "peers": [
+  "DE",
+  "FR",
+  "ES",
+  "IT"
+ ],
+ "benchmark": "DE",
+ "ea_geo_macro": "EA21",
+ "ea_geo_gdp": "EA20",
+ "yields_start": "2018-01",
+ "fiscal_start": "2014-Q1",
+ "gdp_start": "2019-Q1",
+ "macro_start": "2021-01",
+ "holders_start": "2015-Q1",
+ "spread_avg_key": "spread_gr_20y_avg",
+ "official": [
+  "yields_monthly.csv",
+  "athex_daily.csv",
+  "equity_daily.csv",
+  "spreads_daily.csv",
+  "yields_daily.csv",
+  "curve_daily.csv",
+  "curve_monthly.csv",
+  "gdp_usd.csv",
+  "fiscal_quarterly.csv",
+  "gdp_quarterly.csv",
+  "macro_monthly.csv",
+  "households_quarterly.csv",
+  "contrib_quarterly.csv",
+  "holders_quarterly.csv",
+  "polls_monthly.csv",
+  "releases.csv"
+ ],
+ "content": [
+  "reference.json",
+  "forecasts.json",
+  "parties.json",
+  "parliament.json",
+  "government.json",
+  "electoral_rules.json",
+  "news.json",
+  "narrative.json",
+  "calendar.json",
+  "cds.json"
+ ],
+ "gdp_usd": {
+  "countries": {
+   "ROU": "Romania",
+   "CZE": "Czechia",
+   "PRT": "Portugal",
+   "FIN": "Finland",
+   "GRC": "Greece",
+   "HUN": "Hungary",
+   "BGR": "Bulgaria",
+   "HRV": "Croatia",
+   "IRL": "Ireland"
   }
+ },
+ "polls": {
+  "page": "Opinion_polling_for_the_2027_Greek_parliamentary_election",
+  "start": "2025-01",
+  "window_days": 30,
+  "require": [
+   "nd",
+   "pasok"
+  ],
+  "min_rows": 0,
+  "columns": {
+   "New Democracy (Greece)": "nd",
+   "PASOK – Movement for Change": "pasok",
+   "Greek Left Alliance": "elas",
+   "Greek Solution": "el",
+   "Communist Party of Greece": "kke",
+   "Course of Freedom": "pe",
+   "Voice of Reason (political party)": "fl",
+   "New Left (Greece)": "na",
+   "Hope for Democracy": "elpida",
+   "SYRIZA": "syriza",
+   "Victory (Greek political party)": "niki",
+   "MeRA25": "m25",
+   "Spartans (Greek political party)": "sp",
+   "Movement for Democracy (Greece)": "dpk",
+   "Alliance of Greeks (page does not exist)": "se",
+   "Alliance of Greeks": "se",
+   "Alliance of Greeks (Greece)": "se"
+  },
+  "monthly": {
+   "ND": "nd",
+   "PASOK": "pasok",
+   "ELAS": "elas",
+   "EL": "el",
+   "KKE": "kke",
+   "PE": "pe",
+   "FL": "fl",
+   "NA": "na",
+   "ELPIDA": "elpida",
+   "SYRIZA": "syriza",
+   "SE": "se",
+   "M25": "m25",
+   "NIKI": "niki",
+   "DPK": "dpk",
+   "SP": "sp"
+  },
+  "max_tables": 1
+ },
+ "meta": {
+  "yields_monthly": [
+   "10-year yields, monthly",
+   "Eurostat irt_lt_mcby_m",
+   "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table"
+  ],
+  "gdp_usd": [
+   "Nominal GDP in US dollars, Greece and peers",
+   "IMF World Economic Outlook, NGDPD",
+   "https://www.imf.org/external/datamapper/NGDPD@WEO/GRC"
+  ],
+  "polls_monthly": [
+   "Poll averages",
+   "Monthly means of the national polls listed on Wikipedia, computed by update.py",
+   "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2027_Greek_parliamentary_election"
+  ],
+  "reference": [
+   "Reference levels",
+   "20-year average recomputed from Eurostat; ECB rate compiled by Claude",
+   null
+  ],
+  "parties": [
+   "Party profiles",
+   "Compiled by Claude from the sources on each card",
+   null
+  ],
+  "parliament": [
+   "Seats in Parliament by group",
+   "Hellenic Parliament, compiled by Claude",
+   "https://www.hellenicparliament.gr/en/Organosi-kai-Leitourgia/Koinovouleftikes-Omades/Synthesi-K-Periodou/"
+  ],
+  "government": [
+   "Government",
+   "Compiled by Claude from the sources on the card",
+   null
+  ],
+  "electoral_rules": [
+   "Electoral law",
+   "Law 4654/2020 as described by Parapolitika and Naftemporiki, compiled by Claude",
+   "https://www.parapolitika.gr/politiki/article/1033453/perase-o-eklogikos-nomos-me-163-psifous"
+  ],
+  "yields_daily": [
+   "10-year GGB and Bund yields, daily",
+   "GGB: yield worked out from the reference price of the benchmark 10-year GGB on Borsa Italiana (MOT). Bund: Bundesbank 10-year par yield",
+   "https://www.borsaitaliana.it/borsa/obbligazioni/mot/euro-obbligazioni/lista.html"
+  ],
+  "spreads_daily": [
+   "10-year spreads over the Bund for Italy, France and Spain, daily",
+   "Borsa Italiana (Teleborsa)",
+   "https://www.borsaitaliana.it/obbligazioni/spread/italia/btp-bund.en.htm"
+  ],
+  "equity_daily": [
+   "Greek equities, daily",
+   "Amundi MSCI Greece UCITS ETF (FR0010405431), daily price on Borsa Italiana, as a proxy for the Athens market",
+   "https://www.borsaitaliana.it/borsa/etf/scheda/FR0010405431.html?lang=en"
+  ],
+  "athex_daily": [
+   "Athex Composite Share Price Index, daily close",
+   "EODHD end-of-day data API",
+   "https://eodhd.com"
+  ],
+  "forecasts": [
+   "Official forecasts",
+   "European Commission, OECD, IMF, Bank of Greece and the 2027 budget, compiled by Claude",
+   null
+  ],
+  "curve_daily": [
+   "Yield curve, daily",
+   "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
+   "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
+  ],
+  "curve_monthly": [
+   "Yield curve, monthly average",
+   "Bank of Greece, Greek government benchmark bond yields; Bundesbank, par yields on Federal securities",
+   "https://www.bankofgreece.gr/en/statistics/financial-markets-and-interest-rates/greek-government-securities"
+  ],
+  "cds": [
+   "5-year CDS quotes",
+   "worldgovernmentbonds.com, compiled by Claude",
+   null
+  ],
+  "news": [
+   "News",
+   "Greek and international press, summarised by Claude",
+   null
+  ],
+  "narrative": [
+   "Narrative",
+   "Written by Claude from official sources, working papers, news and the page's own data",
+   null
+  ],
+  "calendar": [
+   "Calendar",
+   "Dated events compiled by Claude",
+   null
+  ],
+  "households_quarterly": [
+   "Households, jobs and house prices",
+   "Eurostat: household consumption (namq_10_gdp), real household disposable income per head and saving rate (nasq_10_ki), employment (namq_10_pe), house prices (prc_hpi_q, euro area; Greece: Bank of Greece index of flat prices via the ECB, series RESR.Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX)",
+   "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table"
+  ],
+  "contrib_quarterly": [
+   "Contributions to GDP growth",
+   "Eurostat namq_10_gdp, contributions to the change in real GDP on the previous quarter",
+   "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"
+  ]
+ },
+ "daily": {
+  "start": "2025-01-23",
+  "curve_start": "2019",
+  "bond": "ggb",
+  "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
+  "mot_suffixes": [
+   ".MOT",
+   ".MOTX",
+   "-MOTX.MOT"
+  ],
+  "benchmarks": [
+   {
+    "isin": "GR0124041758",
+    "coupon": 3.625,
+    "maturity": "2035-06-15",
+    "from": "2025-01-23",
+    "accrual": "2025-01-21",
+    "freq": 1
+   },
+   {
+    "isin": "GR0124042764",
+    "coupon": 3.375,
+    "maturity": "2036-06-16",
+    "from": "2026-01-21",
+    "accrual": "2026-01-20",
+    "freq": 1
+   }
+  ],
+  "equity_key": "GRC.ETF",
+  "athex_start": "2021-01-01",
+  "athex_ticker": "ATG.INDX"
+ },
+ "spreads": {
+  "btp_bund": "YIELD10_BTP",
+  "oat_bund": "YIELD10_OAT",
+  "bono_bund": "YIELD10_BONO"
+ },
+ "ea_geo_households": "EA21",
+ "hpi_ecb": "RESR/Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX"
 }

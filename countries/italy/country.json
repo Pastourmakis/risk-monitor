@@ -1,88 +1,117 @@
 {
-  "name": "Italy",
-  "title": "Italy risk monitor",
-  "output": "Italy_Risk_Monitor.html",
-  "geo": "IT",
-  "peers": [
-    "DE",
-    "FR",
-    "ES",
-    "EL"
+ "name": "Italy",
+ "title": "Italy risk monitor",
+ "output": "Italy_Risk_Monitor.html",
+ "geo": "IT",
+ "peers": [
+  "DE",
+  "FR",
+  "ES",
+  "EL"
+ ],
+ "benchmark": "DE",
+ "ea_geo_macro": "EA21",
+ "ea_geo_gdp": "EA20",
+ "yields_start": "2018-01",
+ "fiscal_start": "2014-Q1",
+ "gdp_start": "2019-Q1",
+ "macro_start": "2021-01",
+ "holders_start": "2015-Q1",
+ "spread_avg_key": "spread_it_20y_avg",
+ "daily": {
+  "start": "2023-11-01",
+  "bdi_cube": "BMK0200",
+  "bdi_series": "MFN_BMK.D.020.922.0.EUR.210",
+  "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
+  "index_key": "FTSEMIB.IDX",
+  "btp_benchmarks": [
+   {
+    "isin": "IT0005676504",
+    "coupon": 3.45,
+    "maturity": "2036-02-01",
+    "from": "2025-11-01"
+   },
+   {
+    "isin": "IT0005706285",
+    "coupon": 3.8,
+    "maturity": "2036-07-01",
+    "from": "2026-04-20"
+   },
+   {
+    "isin": "IT0005729931",
+    "coupon": 4.0,
+    "maturity": "2036-10-01",
+    "from": "2026-08-31"
+   }
+  ]
+ },
+ "iso3": "ITA",
+ "gdp_usd": {
+  "countries": {
+   "DEU": "Germany",
+   "JPN": "Japan",
+   "GBR": "United Kingdom",
+   "FRA": "France",
+   "ITA": "Italy",
+   "CAN": "Canada",
+   "ESP": "Spain",
+   "KOR": "Korea",
+   "NLD": "Netherlands",
+   "USA": "United States"
+  }
+ },
+ "polls": {
+  "page": "Opinion_polling_for_the_next_Italian_general_election",
+  "start": "2025-04",
+  "window_days": 30,
+  "columns": {
+   "Brothers of Italy": "fdi",
+   "Democratic Party (Italy)": "pd",
+   "Five Star Movement": "m5s",
+   "Lega (political party)": "lega",
+   "Forza Italia (2013)": "fi",
+   "Action (Italian political party)": "az",
+   "Italia Viva": "iv",
+   "Greens and Left Alliance": "avs",
+   "More Europe": "pe",
+   "Us Moderates": "nm",
+   "South calls North": "scn",
+   "National Future": "fn"
+  }
+ },
+ "spreads": {
+  "btp_bund": "YIELD10_BTP",
+  "oat_bund": "YIELD10_OAT",
+  "bono_bund": "YIELD10_BONO"
+ },
+ "blurb": "Bonds, growth, public finances, politics and the seat projection.",
+ "official": [
+  "yields_monthly.csv",
+  "yields_daily.csv",
+  "ftsemib_daily.csv",
+  "spreads_daily.csv",
+  "gdp_usd.csv",
+  "fiscal_quarterly.csv",
+  "gdp_quarterly.csv",
+  "macro_monthly.csv",
+  "households_quarterly.csv",
+  "contrib_quarterly.csv",
+  "holders_quarterly.csv",
+  "polls_monthly.csv",
+  "poll_latest.csv",
+  "releases.csv"
+ ],
+ "ea_geo_households": "EA21",
+ "meta": {
+  "households_quarterly": [
+   "Households, jobs and house prices",
+   "Eurostat: household consumption (namq_10_gdp), real household disposable income per head and saving rate (nasq_10_ki), employment (namq_10_pe), house prices (prc_hpi_q)",
+   "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table"
   ],
-  "benchmark": "DE",
-  "ea_geo_macro": "EA21",
-  "ea_geo_gdp": "EA20",
-  "yields_start": "2018-01",
-  "fiscal_start": "2014-Q1",
-  "gdp_start": "2019-Q1",
-  "macro_start": "2021-01",
-  "holders_start": "2015-Q1",
-  "spread_avg_key": "spread_it_20y_avg",
-  "daily": {
-    "start": "2023-11-01",
-    "bdi_cube": "BMK0200",
-    "bdi_series": "MFN_BMK.D.020.922.0.EUR.210",
-    "bund_key": "BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A",
-    "index_key": "FTSEMIB.IDX",
-    "btp_benchmarks": [
-      {
-        "isin": "IT0005676504",
-        "coupon": 3.45,
-        "maturity": "2036-02-01",
-        "from": "2025-11-01"
-      },
-      {
-        "isin": "IT0005706285",
-        "coupon": 3.8,
-        "maturity": "2036-07-01",
-        "from": "2026-04-20"
-      },
-      {
-        "isin": "IT0005729931",
-        "coupon": 4.0,
-        "maturity": "2036-10-01",
-        "from": "2026-08-31"
-      }
-    ]
-  },
-  "iso3": "ITA",
-  "gdp_usd": {
-    "countries": {
-      "DEU": "Germany",
-      "JPN": "Japan",
-      "GBR": "United Kingdom",
-      "FRA": "France",
-      "ITA": "Italy",
-      "CAN": "Canada",
-      "ESP": "Spain",
-      "KOR": "Korea",
-      "NLD": "Netherlands",
-      "USA": "United States"
-    }
-  },
-  "polls": {
-    "page": "Opinion_polling_for_the_next_Italian_general_election",
-    "start": "2025-04",
-    "window_days": 30,
-    "columns": {
-      "Brothers of Italy": "fdi",
-      "Democratic Party (Italy)": "pd",
-      "Five Star Movement": "m5s",
-      "Lega (political party)": "lega",
-      "Forza Italia (2013)": "fi",
-      "Action (Italian political party)": "az",
-      "Italia Viva": "iv",
-      "Greens and Left Alliance": "avs",
-      "More Europe": "pe",
-      "Us Moderates": "nm",
-      "South calls North": "scn",
-      "National Future": "fn"
-    }
-  },
-  "spreads": {
-    "btp_bund": "YIELD10_BTP",
-    "oat_bund": "YIELD10_OAT",
-    "bono_bund": "YIELD10_BONO"
-  },
-  "blurb": "Bonds, growth, public finances, politics and the seat projection."
+  "contrib_quarterly": [
+   "Contributions to GDP growth",
+   "Eurostat namq_10_gdp, contributions to the change in real GDP on the previous quarter",
+   "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table"
+  ]
+ }
 }

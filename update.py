@@ -908,10 +908,20 @@ def build_households(c, prev=None):
     put(ki, "rhdi", lambda x: x["na_item"] == "B6G_R_HAB_GR")
     put(ki, "saving", lambda x: x["na_item"] == "SRG_S14_S15")
     put(ki, "rhdi_ix", lambda x: x["na_item"] == "B6G_R_HAB_2010")
-    pe = eurostat("namq_10_pe", geos + [("unit", "PCH_PRE_PER"), ("unit", "PCH_SM_PER"), ("s_adj", "SCA"), ("na_item", "EMP_DC"), ("sinceTimePeriod", start)])
+    # some countries (Greece) publish employment only seasonally adjusted, without calendar adjustment
+    pe = eurostat("namq_10_pe", geos + [("unit", "PCH_PRE_PER"), ("unit", "PCH_SM_PER"), ("s_adj", "SCA"), ("s_adj", "SA"), ("na_item", "EMP_DC"), ("sinceTimePeriod", start)])
+    sca = {(x["geo"], x["unit"]) for x in pe if x["s_adj"] == "SCA"}
+    pe = [x for x in pe if x["s_adj"] == "SCA" or (x["geo"], x["unit"]) not in sca]
     put(pe, "emp_qq", lambda x: x["unit"] == "PCH_PRE_PER")
     put(pe, "emp_yy", lambda x: x["unit"] == "PCH_SM_PER")
     put(eurostat("prc_hpi_q", geos + [("unit", "RCH_A"), ("purchase", "TOTAL"), ("sinceTimePeriod", start)]), "hpi")
+    if c.get("hpi_ecb"):  # a country missing from Eurostat's house price index: its own index from the ECB, change on a year earlier
+        flow, key = c["hpi_ecb"].split("/", 1)
+        ix = {x["time"]: x["value"] for x in ecb(flow, key, f"{int(start[:4]) - 1}-Q1")}
+        for q, v in ix.items():
+            b = ix.get(f"{int(q[:4]) - 1}-{q[5:]}")
+            if b:
+                t.setdefault(q, {})[("hpi", "home")] = (v / b - 1) * 100
     for q, r in t.items():  # real income per head on a year earlier, from the index
         y, n = int(q[:4]), q[5:]
         before = t.get(f"{y - 1}-{n}", {})
